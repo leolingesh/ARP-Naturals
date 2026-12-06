@@ -1,0 +1,92 @@
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { lazy, Suspense, useEffect } from 'react';
+import { CartProvider } from './context/CartContext';
+import SampleNoticeBanner from './components/SampleNoticeBanner';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import CartDrawer from './components/CartDrawer';
+import SearchModal from './components/SearchModal';
+import Toast from './components/Toast';
+import ErrorBoundary from './components/ErrorBoundary';
+
+import Home from './pages/Home';
+import Shop from './pages/Shop';
+import ProductDetail from './pages/ProductDetail';
+import CartPage from './pages/CartPage';
+
+const Checkout = lazy(() => import('./pages/Checkout'));
+
+const About = lazy(() => import('./pages/About'));
+
+const Contact = lazy(() => import('./pages/Contact'));
+
+const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
+
+const TermsConditions = lazy(() => import('./pages/TermsConditions'));
+
+const ShippingPolicy = lazy(() => import('./pages/ShippingPolicy'));
+
+const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
+
+const AdminArea = lazy(() => import('./pages/AdminArea'));
+
+// Scroll to top automatically when route changes
+function ScrollToTop() {
+  const { pathname, state } = useLocation();
+
+  useEffect(() => {
+    if (state?.keepScroll) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [pathname, state]);
+
+  return null;
+}
+
+export default function App() {
+  return (
+      <CartProvider>
+        <Router useTransitions={false}>
+          <ScrollToTop />
+          <div className="site-wrapper">
+            <SampleNoticeBanner />
+            <Navbar />
+
+            <main id="main-content" className="site-main">
+              <ErrorBoundary>
+                <Suspense fallback={<p role="status" className="route-loading">Loading page…</p>}>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/shop" element={<Shop />} />
+                  <Route path="/product/:id" element={<ProductDetail />} />
+                  <Route path="/cart" element={<CartPage />} />
+                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/contact" element={<Contact />} />
+
+                  {/* Trust, Legal & Delivery Policies */}
+                  <Route path="/shipping-policy" element={<ShippingPolicy />} />
+                  <Route path="/refund-policy" element={<RefundPolicy />} />
+                  <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+                  <Route path="/terms" element={<TermsConditions />} />
+                  <Route path="/terms-and-conditions" element={<TermsConditions />} />
+
+                  <Route path="/admin/*" element={<AdminArea />} />
+
+                  {/* Fallback route */}
+                  <Route path="*" element={<Home />} />
+                </Routes>
+                </Suspense>
+              </ErrorBoundary>
+            </main>
+
+            <Footer />
+
+            {/* Overlays & Modals */}
+            <CartDrawer />
+            <SearchModal />
+            <Toast />
+          </div>
+        </Router>
+      </CartProvider>
+  );
+}

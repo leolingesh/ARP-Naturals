@@ -1,0 +1,193 @@
+import useModalFocus from './useModalFocus';
+import { Link } from 'react-router-dom';
+import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { useCart } from '../context/useCart';
+import Magnet from './reactbits/Magnet';
+
+export default function CartDrawer() {
+  const {
+    isCartOpen,
+    closeCart,
+    cartItems,
+    updateQuantity,
+    removeFromCart,
+    subtotal,
+    totalItems
+  } = useCart();
+
+  const dialogRef = useModalFocus(isCartOpen, closeCart);
+  if (!isCartOpen) return null;
+
+  return (
+    <div className="cart-drawer-backdrop" onClick={closeCart}>
+      <aside
+        className="cart-drawer"
+        ref={dialogRef}
+        role="dialog"
+        aria-label="Shopping Bag"
+        aria-modal="true"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Drawer Header */}
+        <div className="drawer-header">
+          <div className="drawer-title-row">
+            <div className="drawer-title-flex">
+              <ShoppingBag size={20} />
+              <h2 className="drawer-title">Shopping Bag</h2>
+              <span className="drawer-count">({totalItems})</span>
+            </div>
+            <button
+              type="button"
+              className="drawer-close-btn"
+              onClick={closeCart}
+              aria-label="Close bag"
+            >
+              <X size={20} />
+            </button>
+          </div>
+
+          {/* Delivery Policy Note */}
+          <div className="shipping-progress-box">
+            <div className="progress-labels" style={{ justifyContent: 'center' }}>
+              <span style={{ fontSize: '0.82rem', color: '#536B50', textAlign: 'center' }}>
+                <Sparkles size={13} style={{ display: 'inline', marginRight: 4 }} />
+                Delivery charges confirmed by shop on WhatsApp
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Drawer Content */}
+        <div className="drawer-body">
+          {cartItems.length === 0 ? (
+            <div className="empty-cart-state">
+              <div className="empty-cart-icon-wrap">
+                <ShoppingBag size={48} strokeWidth={1.2} />
+              </div>
+              <h3 className="empty-cart-title">Your shopping bag is empty</h3>
+              <p className="empty-cart-desc">
+                Discover our gentle botanical cold-process soaps, crafted with raw unrefined butters and soothing plant extracts.
+              </p>
+              <Link to="/shop" className="btn btn-primary" onClick={closeCart}>
+                Explore All Products
+              </Link>
+            </div>
+          ) : (
+            <div className="drawer-item-list">
+              {cartItems.map((item) => (
+                <div key={item.id} className="drawer-item">
+                  <Link
+                    to={`/product/${item.id}`}
+                    onClick={closeCart}
+                    className="drawer-item-thumb"
+                  >
+                    <img
+                      src={item.image || '/images/products/soap-fallback.svg'}
+                      alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/products/soap-fallback.svg';
+                      }}
+                    />
+                  </Link>
+
+                  <div className="drawer-item-details">
+                    <div className="item-title-row">
+                      <Link
+                        to={`/product/${item.id}`}
+                        onClick={closeCart}
+                        className="item-name"
+                      >
+                        {item.name}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.id)}
+                        className="item-remove-btn"
+                        aria-label={`Remove ${item.name} from bag`}
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+
+                    <span className="item-meta">{item.category} • {item.weight}</span>
+
+                    <div className="item-qty-price-row">
+                      <div className="quantity-stepper mini">
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          aria-label="Decrease quantity"
+                          className="qty-btn"
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span className="qty-value">{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          aria-label="Increase quantity"
+                          className="qty-btn"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+
+                      <div className="item-price-total">
+                        ₹{item.price * item.quantity}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Drawer Footer */}
+        {cartItems.length > 0 && (
+          <div className="drawer-footer">
+            <div className="subtotal-row">
+              <span className="subtotal-label">Product Subtotal</span>
+              <span className="subtotal-amount">₹{subtotal}</span>
+            </div>
+            <div className="subtotal-row" style={{ marginTop: 4, marginBottom: 8 }}>
+              <span style={{ fontSize: '0.85rem', color: '#5F6659' }}>Delivery Charge</span>
+              <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>To be confirmed</span>
+            </div>
+            <p className="subtotal-note">
+              Courier charges calculated upon WhatsApp review. Seed paper wrapping included.
+            </p>
+
+            <div className="drawer-cta-group">
+              <Magnet strength={10} style={{ width: '100%' }}>
+                <Link
+                  to="/checkout"
+                  onClick={closeCart}
+                  className="btn btn-primary drawer-btn"
+                  style={{ width: '100%' }}
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </Magnet>
+
+              <Link
+                to="/cart"
+                onClick={closeCart}
+                className="btn btn-secondary drawer-btn"
+              >
+                <span>View Full Bag</span>
+              </Link>
+            </div>
+
+            <div className="drawer-trust-note">
+              <ShieldCheck size={14} />
+              <span>100% Biodegradable seeded paper wrapping included</span>
+            </div>
+          </div>
+        )}
+      </aside>
+    </div>
+  );
+}

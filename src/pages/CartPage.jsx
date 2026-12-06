@@ -1,0 +1,228 @@
+import { Link } from 'react-router-dom';
+import { Trash2, Plus, Minus, ArrowLeft, ArrowRight, ShoppingBag, ShieldCheck, Sparkles, Heart } from 'lucide-react';
+import { useCart } from '../context/useCart';
+import BlurText from '../components/reactbits/BlurText';
+import ShinyText from '../components/reactbits/ShinyText';
+import Magnet from '../components/reactbits/Magnet';
+
+export default function CartPage() {
+  const { cartItems, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } = useCart();
+
+  if (cartItems.length === 0) {
+    return (
+      <div className="cart-empty-page">
+        <div className="section-container">
+          <div className="empty-cart-card">
+            <div className="empty-cart-icon">
+              <ShoppingBag size={56} strokeWidth={1.2} />
+            </div>
+            <h1 className="empty-page-title">Your Shopping Bag is Currently Empty</h1>
+            <p className="empty-page-subtitle">
+              You haven&apos;t added any natural soaps to your bag yet. Explore our cold-processed bars formulated with raw unrefined butters and plant essences.
+            </p>
+            <div className="empty-page-actions">
+              <Magnet strength={12}>
+                <Link to="/shop" className="btn btn-primary">
+                  <span>Browse All Products</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </Magnet>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cart-page">
+      <div className="section-container">
+        {/* Header */}
+        <div className="cart-page-header">
+          <div>
+            <ShinyText
+              text="Your Selection"
+              className="section-kicker"
+              speed={4.5}
+            />
+            <BlurText
+              text={`Shopping Bag (${totalItems} items)`}
+              delay={35}
+              className="cart-page-title"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={clearCart}
+            className="clear-cart-link"
+            aria-label="Clear all items from bag"
+          >
+            <Trash2 size={15} />
+            <span>Clear Bag</span>
+          </button>
+        </div>
+
+        {/* Delivery Policy Banner */}
+        <div className="cart-shipping-banner">
+          <div className="shipping-text-row">
+            <span>
+              <Sparkles size={16} /> Delivery charges are calculated individually and confirmed directly by ARP Natural&apos;s on WhatsApp based on your destination PIN code.
+            </span>
+          </div>
+        </div>
+
+        {/* Cart Layout: Left Table & Right Summary */}
+        <div className="cart-layout-grid">
+          {/* Items Table */}
+          <div className="cart-items-column">
+            <div className="cart-items-table-header">
+              <span className="col-product">Product</span>
+              <span className="col-price">Price</span>
+              <span className="col-qty">Quantity</span>
+              <span className="col-total">Total</span>
+            </div>
+
+            <div className="cart-items-list">
+              {cartItems.map((item) => (
+                <div key={item.id} className="cart-item-row">
+                  <div className="cart-item-info">
+                    <Link to={`/product/${item.id}`} className="item-thumbnail-link">
+                      <img
+                        src={item.image || '/images/products/soap-fallback.svg'}
+                        alt={item.name}
+                        className="cart-item-img"
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = '/images/products/soap-fallback.svg';
+                        }}
+                      />
+                    </Link>
+                    <div className="item-details-block">
+                      <span className="cart-item-category">{item.category}</span>
+                      <h3 className="cart-item-name">
+                        <Link to={`/product/${item.id}`}>{item.name}</Link>
+                      </h3>
+                      <span className="cart-item-weight">{item.weight}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeFromCart(item.id)}
+                        className="mobile-remove-link"
+                      >
+                        <Trash2 size={13} /> Remove
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="cart-item-unit-price">
+                    ₹{item.price}
+                  </div>
+
+                  <div className="cart-item-quantity">
+                    <div className="quantity-stepper mini">
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        aria-label="Decrease quantity"
+                        className="qty-btn"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="qty-value">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        aria-label="Increase quantity"
+                        className="qty-btn"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="cart-item-subtotal">
+                    <span>₹{item.price * item.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.id)}
+                      className="desktop-remove-btn"
+                      title="Remove item"
+                      aria-label={`Remove ${item.name}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="continue-shopping-row">
+              <Link to="/shop" className="continue-link">
+                <ArrowLeft size={16} />
+                <span>Continue Shopping Soaps</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Order Summary Column */}
+          <div className="cart-summary-column">
+            <div className="order-summary-card">
+              <h2 className="summary-title">Order Summary</h2>
+
+              <div className="summary-row">
+                <span>Bag Subtotal</span>
+                <span className="summary-val bold-text">₹{subtotal}</span>
+              </div>
+
+              <div className="summary-row">
+                <span>Delivery Charge</span>
+                <span className="summary-val" style={{ color: '#536B50', fontWeight: 600 }}>
+                  To be confirmed by shop
+                </span>
+              </div>
+
+              <div className="summary-row">
+                <span>Packaging</span>
+                <span className="summary-val free-tag">Complimentary Seed Paper</span>
+              </div>
+
+              <div className="summary-divider"></div>
+
+              <div className="summary-row grand-total-row">
+                <span>Final Payable Amount</span>
+                <span className="grand-total-val" style={{ fontSize: '1rem', color: '#536B50' }}>
+                  To be confirmed by shop
+                </span>
+              </div>
+              <p className="tax-inclusive-note">
+                * Shop confirms courier delivery charges directly on WhatsApp based on your destination PIN code.
+              </p>
+
+              {/* Checkout CTA */}
+              <Magnet strength={12} style={{ width: '100%' }}>
+                <Link
+                  to="/checkout"
+                  className="btn btn-primary checkout-btn"
+                  style={{ marginTop: 16, width: '100%' }}
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight size={16} />
+                </Link>
+              </Magnet>
+
+              <div className="summary-perks">
+                <div className="perk-item">
+                  <ShieldCheck size={16} />
+                  <span>Plastic-Free Wildflower Seed Paper Wrapping</span>
+                </div>
+                <div className="perk-item">
+                  <Heart size={16} />
+                  <span>Cured for 6 Full Weeks for Extended Bar Life</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

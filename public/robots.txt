@@ -1,0 +1,10 @@
+# robots.txt for ARP Natural's Home Made Product
+User-agent: *
+Allow: /
+
+# Disallow admin portal indexing for security
+Disallow: /admin
+Disallow: /admin/login
+
+# Sitemap
+Sitemap: /sitemap.xml
