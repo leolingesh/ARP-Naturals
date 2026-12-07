@@ -1,5 +1,8 @@
-import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import {useAuth} from '../context/useAuth';
+import {supabase} from '../lib/supabase';
+import {receipt} from '../lib/orders';
+import { useState, useEffect, useRef } from 'react';
+import { Link, Navigate } from 'react-router-dom';
 import {
   ShoppingBag,
   Sparkles,
@@ -13,7 +16,7 @@ import {
 import { useCart } from '../context/useCart';
 import ThermalReceipt from '../components/ThermalReceipt';
 
-const CHECKOUT_DRAFT_KEY = 'arp_naturals_checkout_draft_v1';
+const draftKey = id => 'arp_checkout_v2_' + id;
 
 const EMPTY_FORM_DATA = {
   fullName: '',
@@ -29,41 +32,45 @@ function localMobileNumber(value) {
   return value.trim().replace(/[\s()-]/g, '').replace(/^\+?91(?=[6-9]\d{9}$)/, '');
 }
 
-function getCartSignature(items) {
-  if (!Array.isArray(items)) return '';
-  return items.map((item) => `${item.id}:${item.quantity}:${item.price}`).join('|');
-}
-
-function readCheckoutDraft() {
+function readCheckoutDraft(userId) {
   try {
-    const raw = sessionStorage.getItem(CHECKOUT_DRAFT_KEY);
+    const raw = sessionStorage.getItem(draftKey(userId));
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 }
 
-function writeCheckoutDraft(draft) {
+function writeCheckoutDraft(userId,draft) {
   try {
-    sessionStorage.setItem(CHECKOUT_DRAFT_KEY, JSON.stringify(draft));
+    sessionStorage.setItem(draftKey(userId), JSON.stringify(draft));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-function clearCheckoutDraft() {
+function clearCheckoutDraft(userId) {
   try {
-    sessionStorage.removeItem(CHECKOUT_DRAFT_KEY);
+    sessionStorage.removeItem(draftKey(userId));
   } catch {
     // Ignore storage errors
   }
 }
 
 export default function Checkout() {
+  const {user,loading}=useAuth();
+  if(loading) return <p className="route-loading">Loading account…</p>;
+  if(!user) return <Navigate to="/account?next=checkout" replace />;
+  return <OrderForm key={user.id} userId={user.id}/>;
+}
+function OrderForm({userId}) {
+  const lock=useRef(false);
+  const [busy,setBusy]=useState(false);
+  const [saveError,setSaveError]=useState('');
   const { cartItems, subtotal, totalItems, clearCart } = useCart();
-  const currentCartSignature = useMemo(() => getCartSignature(cartItems), [cartItems]);
 
-  const [initialDraft] = useState(() => readCheckoutDraft());
+
+  const [initialDraft] = useState(() => readCheckoutDraft(userId));
 
   // Form State (preserved across Edit Order & cart edits)
   const [formData, setFormData] = useState(() =>
@@ -72,39 +79,10 @@ export default function Checkout() {
 
   const [formErrors, setFormErrors] = useState({});
 
-  const [lastOrderMeta, setLastOrderMeta] = useState(() =>
-    initialDraft?.lastOrderSnapshot
-      ? {
-          orderSnapshot: initialDraft.lastOrderSnapshot,
-          cartSignature: initialDraft.lastCartSignature || ''
-        }
-      : null
-  );
-
-  const [completedOrder, setCompletedOrder] = useState(() => {
-    if (
-      initialDraft?.isViewingReceipt &&
-      initialDraft?.lastOrderSnapshot &&
-      initialDraft?.lastCartSignature === getCartSignature(cartItems) &&
-      cartItems.length > 0
-    ) {
-      return initialDraft.lastOrderSnapshot;
-    }
-    return null;
-  });
-
-  if (completedOrder && lastOrderMeta?.cartSignature !== currentCartSignature) {
-    setCompletedOrder(null);
-  }
-
+  const [completedOrder,setCompletedOrder]=useState(() => cartItems.length===0 ? initialDraft?.completedOrder : null);
   useEffect(() => {
-    writeCheckoutDraft({
-      formData,
-      lastOrderSnapshot: lastOrderMeta?.orderSnapshot || null,
-      lastCartSignature: lastOrderMeta?.cartSignature || '',
-      isViewingReceipt: Boolean(completedOrder)
-    });
-  }, [formData, lastOrderMeta, completedOrder]);
+    writeCheckoutDraft(userId,{formData,completedOrder});
+  }, [userId,formData,completedOrder]);
 
   // Field change handler
   const handleInputChange = (e) => {
@@ -163,7 +141,7 @@ export default function Checkout() {
   };
 
   // Handle Order Generation
-  const handleSubmitOrder = (e) => {
+  const handleSubmitOrder = async (e) => {
     e.preventDefault();
 
     if (completedOrder) {
@@ -183,57 +161,34 @@ export default function Checkout() {
     }
 
 
-    // Keep the exact same order reference when retrying the same cart snapshot
-    const isSameCart = Boolean(
-      lastOrderMeta?.orderSnapshot?.orderRef &&
-      lastOrderMeta?.cartSignature === currentCartSignature
-    );
-    const currentYear = new Date().getFullYear();
-    const randomSuffix = Math.random().toString(36).substring(2, 7).toUpperCase();
-    const orderRef = isSameCart
-      ? lastOrderMeta.orderSnapshot.orderRef
-      : `ARP-${currentYear}-${randomSuffix}`;
-
-    const formattedDate = new Intl.DateTimeFormat('en-IN', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true
-    }).format(new Date());
-
-    const orderData = {
-      orderRef,
-      orderDate: formattedDate,
-      customer: {
-        name: formData.fullName.trim(),
-        phone: localMobileNumber(formData.phone),
-        email: formData.email.trim(),
-        address: formData.address.trim(),
-        city: formData.city.trim(),
-        state: formData.state.trim(),
-        pincode: formData.pincode.trim()
-      },
-      items: cartItems.map((item) => ({ ...item })),
-      subtotal
-    };
-
-    // Preserve cart so customers can go back, edit quantities, or reopen WhatsApp safely
-    setLastOrderMeta({ orderSnapshot: orderData, cartSignature: currentCartSignature });
-    setCompletedOrder(orderData);
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  };
-
-  const handleEditOrder = () => {
-    setCompletedOrder(null);
-    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    if(lock.current) return;
+    lock.current=true;
+    setBusy(true); setSaveError('');
+    try {
+      const delivery={name:formData.fullName.trim(),phone:localMobileNumber(formData.phone),email:formData.email.trim(),address:formData.address.trim(),city:formData.city.trim(),state:formData.state.trim(),pincode:formData.pincode.trim()};
+      const basket=cartItems.map(({id,quantity,price})=>({id,quantity,price}));
+      const fingerprint=JSON.stringify([delivery,basket]);
+      const key=draftKey(userId)+'_attempt';
+      const previous=JSON.parse(sessionStorage.getItem(key) || 'null');
+      const requestKey=previous?.fingerprint===fingerprint ? previous.id : crypto.randomUUID();
+      sessionStorage.setItem(key, JSON.stringify({id:requestKey,fingerprint}));
+      const {data,error}=await supabase.rpc('place_store_order',{request_key:requestKey,delivery,basket}).single();
+      if(error) throw error;
+      const orderData=receipt(data);
+      writeCheckoutDraft(userId,{formData,completedOrder:orderData});
+      clearCart();
+      sessionStorage.removeItem(key);
+      setCompletedOrder(orderData);
+      window.scrollTo({top:0,behavior:'instant'});
+    } catch(err) {setSaveError(err.message);}
+    finally { lock.current=false; setBusy(false); }
   };
 
   const handleStartNewOrder = () => {
+    sessionStorage.removeItem(draftKey(userId)+'_attempt');
     clearCart();
-    clearCheckoutDraft();
-    setLastOrderMeta(null);
+    clearCheckoutDraft(userId);
+
     setCompletedOrder(null);
     setFormData(EMPTY_FORM_DATA);
     setFormErrors({});
@@ -247,7 +202,6 @@ export default function Checkout() {
         <div className="section-container">
           <ThermalReceipt
             order={completedOrder}
-            onEditOrder={handleEditOrder}
             onStartNewOrder={handleStartNewOrder}
           />
         </div>
@@ -491,13 +445,14 @@ export default function Checkout() {
               </div>
 
               {/* Submit CTA Button */}
+              {saveError && <p role="alert">{saveError}</p>}
               <div className="checkout-submit-bar">
                 <button
-                  type="submit"
+                  type="submit" disabled={busy}
                   className="btn btn-primary btn-lg checkout-generate-btn"
                 >
                   <CheckCircle2 size={18} />
-                  <span>Review order receipt</span>
+                  <span>{busy ? 'Placing order…' : 'Place order and view bill'}</span>
                 </button>
               </div>
             </form>

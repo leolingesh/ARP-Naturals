@@ -1,145 +1,51 @@
-import { Link, useNavigate } from 'react-router-dom';
-import { LogOut, User, Clock, Key, ArrowLeft, AlertCircle, Lock, CheckCircle2 } from 'lucide-react';
-import { useAuth } from '../context/useAuth';
-import { BUSINESS_DETAILS } from '../data/business';
+import {useState} from 'react';
+import {useAuth} from '../context/useAuth';
+import {useCatalog} from '../context/useCatalog';
+import {supabase} from '../lib/supabase';
+import OrderList from '../components/OrderList';
+import {CATEGORIES} from '../data/products';
 
+const empty={name:'',weight:'',category:CATEGORIES[1],price:'',stock:0,description:'',image:''};
+function ProductEditor({product,onSaved}) {
+  const [fields,setFields]=useState(product || empty);
+  const [message,setMessage]=useState('');
+  const [busy,setBusy]=useState(false);
+  function field(key) {
+    return {value:fields[key] ?? '',onChange:e=>setFields({...fields,[key]:e.target.value})};
+  }
+  async function save(e) {
+    e.preventDefault(); setBusy(true); setMessage('');
+    const row=Object.fromEntries(Object.keys(empty).map(key=>[key,fields[key]]));
+    try {
+      const table=supabase.from('store_products');
+      const query=product ? table.update(row).eq('id',product.id).eq('stock',product.stock) :
+        table.insert({...row,id:crypto.randomUUID()});
+      const {error}=await query.select('id').single();
+      if(error) throw Error(error.code==='PGRST116'?'Stock changed. Reopen the product to review the current quantity.':error.message);
+      await onSaved();
+    } catch(err) {setMessage(err.message);}
+    finally {setBusy(false);}
+  }
+  return <form className="store-panel" onSubmit={save}><h3>{product?'Edit product':'Add product'}</h3>
+    {['name','weight','price','stock','image'].map(k=><label key={k}>{({name:'Product name',weight:'Pack size',price:'Unit price (₹)',stock:'Units in stock',image:'Product photo URL or site path'})[k]}
+      <input {...field(k)} type={['price','stock'].includes(k)?'number':'text'} min={k==='price'?0.01:0} step={k==='price'?0.01:1} required={k!=='image'}/></label>)}
+    <label>Category<select {...field('category')}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
+    <label>Description<textarea {...field('description')}/></label>
+    <button className="btn btn-primary" disabled={busy}>Save product</button><p role="status">{message}</p>
+  </form>;
+}
 export default function AdminDashboard() {
-  const { user, session, signOut } = useAuth();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await signOut();
-    navigate('/admin/login', { replace: true });
-  };
-
-  const loginTime = session?.expires_at
-    ? new Date(session.expires_at * 1000).toLocaleString()
-    : 'Active Session';
-
-  return (
-    <div className="admin-dashboard-page">
-      <div className="section-container">
-        {/* Top Bar */}
-        <div className="admin-nav-bar">
-          <div className="admin-brand-cluster">
-            <img
-              src={BUSINESS_DETAILS.logoEmblem || '/images/brand/logo_emblem.png'}
-              alt="ARP Naturals Emblem"
-              className="admin-mini-emblem"
-            />
-            <div>
-              <span className="admin-badge">Authenticated Admin</span>
-              <h1 className="admin-heading">ARP Natural&apos;s Administration</h1>
-            </div>
-          </div>
-
-          <div className="admin-actions">
-            <Link to="/" className="btn btn-secondary btn-sm">
-              <ArrowLeft size={15} />
-              <span>Visit Public Store</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="btn btn-primary btn-sm logout-btn"
-            >
-              <LogOut size={15} />
-              <span>Log Out</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Status Card */}
-        <div className="admin-welcome-card">
-          <div className="welcome-status-badge">
-            <CheckCircle2 size={16} />
-            <span>Supabase Session Active &amp; Verified</span>
-          </div>
-
-          <h2 className="welcome-title">Welcome, Authorized Administrator</h2>
-          <p className="welcome-desc">
-            You are securely authenticated using Supabase Auth. This portal is configured for single authorized access shared strictly between the business owner (R. A. Aruna) and the PIXELFORGE engineering team.
-          </p>
-
-          <div className="admin-meta-grid">
-            <div className="meta-card">
-              <div className="meta-icon"><User size={18} /></div>
-              <div>
-                <span className="meta-label">Admin Email</span>
-                <span className="meta-val">{user?.email || 'Authenticated User'}</span>
-              </div>
-            </div>
-
-            <div className="meta-card">
-              <div className="meta-icon"><Key size={18} /></div>
-              <div>
-                <span className="meta-label">Supabase User ID</span>
-                <span className="meta-val meta-mono">{user?.id || 'Active Session Token'}</span>
-              </div>
-            </div>
-
-            <div className="meta-card">
-              <div className="meta-icon"><Clock size={18} /></div>
-              <div>
-                <span className="meta-label">Session Expires</span>
-                <span className="meta-val">{loginTime}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* REALITY DISCLOSURE: ORDER MANAGEMENT ARCHITECTURE */}
-        <div className="admin-reality-box">
-          <div className="reality-header">
-            <AlertCircle size={22} className="reality-icon" />
-            <div>
-              <h3>Order Management Architecture &amp; Current Reality</h3>
-              <span className="reality-sub">Transparent disclosure for owner and development team</span>
-            </div>
-          </div>
-
-          <div className="reality-points-list">
-            <div className="reality-item">
-              <strong>1. No Central Database Storage Currently Active:</strong>
-              <p>
-                Customer orders are NOT currently written to a permanent database backend. Customer checkout runs purely in the client browser, compiling the order slip and directing the customer to WhatsApp (+91 8489750728).
-              </p>
-            </div>
-
-            <div className="reality-item">
-              <strong>2. Manual WhatsApp Order Processing:</strong>
-              <p>
-                Every order is received directly by Mrs. R. A. Aruna. Reviewing item availability, determining exact courier fees to the customer&apos;s PIN code, sharing the official UPI QR, verifying bank credit, and booking couriers are 100% manual operations.
-              </p>
-            </div>
-
-            <div className="reality-item">
-              <strong>3. No Automated Order Tracking or Fake Dashboards:</strong>
-              <p>
-                This portal does not display fabricated order statistics or simulated sales charts. Order tracking is communicated directly between R. A. Aruna and the customer on WhatsApp with the courier consignment number.
-              </p>
-            </div>
-
-            <div className="reality-item">
-              <strong>4. Future Database Persistence Prerequisites:</strong>
-              <p>
-                Before enabling backend database order storage, the client must deploy an authorized Supabase PostgreSQL schema with strict Row Level Security (RLS) policies, customer PII encryption safeguards, and automated backup compliance to protect customer privacy.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Security Controls */}
-        <div className="admin-security-box">
-          <div className="sec-header">
-            <Lock size={18} />
-            <h4>Security &amp; Account Protection</h4>
-          </div>
-          <p>
-            Public registration is permanently disabled. Never share your master admin credentials or expose the Supabase service-role secret key in frontend code.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+  const {user,signOut}=useAuth();
+  const {products,refresh}=useCatalog();
+  const [editing,setEditing]=useState(null);
+  const [tab,setTab]=useState('orders');
+  const [notice,setNotice]=useState('');
+  return <div className="section-container store-account"><h1>Store management</h1>
+    <button onClick={signOut}>Sign out</button><nav aria-label="Management"><button onClick={()=>setTab('orders')}>Orders</button> <button onClick={()=>setTab('products')}>Products and stock</button></nav>
+    {tab==='orders'?<OrderList admin userId={user.id}/>:
+    <section className="store-panel"><h2>Products and stock</h2><button onClick={()=>{setNotice('');setEditing({});}}>Add product</button>
+    <p role="status">{notice}</p>
+    {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice('Product saved.');}}/><button onClick={()=>{setEditing(null);refresh();}}>Close editor</button></>}
+    {products.map(p=><article className="store-order" key={p.id}><strong>{p.name}</strong><span>₹{p.price} · {p.stock} units</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}}>Edit</button></article>)}</section>}
+  </div>;
 }

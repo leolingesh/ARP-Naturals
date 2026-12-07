@@ -1,13 +1,14 @@
+import { useCatalog } from '../context/useCatalog';
 import { CartContext } from './useCart';
 import { useState, useEffect, useRef } from 'react';
-import { PRODUCTS } from '../data/products';
+
 
 
 
 const STORAGE_KEY = 'arp_naturals_cart_v1';
 const MAX_ITEM_QUANTITY = 99;
 
-function restoreCartFromStorage(raw) {
+function restoreCartFromStorage(raw, PRODUCTS) {
   if (!raw) return [];
   let parsed;
   try {
@@ -51,9 +52,10 @@ function restoreCartFromStorage(raw) {
 }
 
 export function CartProvider({ children }) {
+  const { products: PRODUCTS } = useCatalog();
   const [cartItems, setCartItems] = useState(() => {
     try {
-      return restoreCartFromStorage(localStorage.getItem(STORAGE_KEY));
+      return restoreCartFromStorage(localStorage.getItem(STORAGE_KEY), PRODUCTS);
     } catch (e) {
       console.error('Failed accessing localStorage for cart', e);
       return [];
@@ -102,11 +104,11 @@ export function CartProvider({ children }) {
     const prev = cartRef.current;
     const existingIndex = prev.findIndex((item) => item.id === catalogProduct.id);
     const currentQty = existingIndex > -1 ? prev[existingIndex].quantity : 0;
-    const roomLeft = Math.max(0, MAX_ITEM_QUANTITY - currentQty);
+    const roomLeft = Math.max(0, Math.min(MAX_ITEM_QUANTITY, catalogProduct.stock ?? MAX_ITEM_QUANTITY) - currentQty);
     const actualAdded = Math.min(requestedQty, roomLeft);
 
     if (actualAdded <= 0) {
-      showToast(`Maximum limit of ${MAX_ITEM_QUANTITY} reached for "${catalogProduct.name}"`);
+      showToast(`Available quantity limit reached for "${catalogProduct.name}"`);
       return { added: 0, quantity: currentQty };
     }
 

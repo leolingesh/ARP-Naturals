@@ -49,7 +49,7 @@ export default function PrivacyPolicy() {
                 <li><strong>Full Name:</strong> For address labeling and package recipient identification.</li>
                 <li><strong>Mobile Number:</strong> For WhatsApp order coordination, UPI payment verification, and courier contact.</li>
                 <li><strong>Delivery Postal Address &amp; PIN Code:</strong> For calculating courier charges and delivery.</li>
-                <li><strong>Email (Optional):</strong> If provided, solely for order reference notes.</li>
+                <li><strong>Account email:</strong> Used to sign in and confirm your account. A separate delivery email is optional.</li>
               </ul>
             </div>
           </AnimatedContent>
@@ -81,7 +81,7 @@ export default function PrivacyPolicy() {
               <ul>
                 <li>We do NOT sell, rent, or trade your personal information to third-party advertisers.</li>
                 <li>Delivery address details are used exclusively for package transit and WhatsApp coordination.</li>
-                <li>Your checkout details and receipt are saved in this tab during the session so you can edit your order. Choosing Start a new order clears those details.</li>
+                <li>Supabase stores your account and order history. Your delivery details, itemized bill and status are accessible to you and authorized store administrators. This tab keeps a checkout draft during your session.</li>
                 <li>Local shopping cart data is saved in your browser&apos;s <code>localStorage</code> for your convenience and can be cleared at any time.</li>
                 <li><em>[Pending Owner Confirmation: Formally registered business address and official business email will be documented here upon commercial launch].</em></li>
               </ul>

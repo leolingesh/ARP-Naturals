@@ -1,9 +1,10 @@
+import { useCatalog } from '../context/useCatalog';
 import useModalFocus from './useModalFocus';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, ArrowRight, Sparkles } from 'lucide-react';
 import { useCart } from '../context/useCart';
-import { PRODUCTS, CATEGORIES } from '../data/products';
+import { CATEGORIES } from '../data/products';
 
 const POPULAR_SEARCHES = [
   'Rice Water',
@@ -16,6 +17,7 @@ const POPULAR_SEARCHES = [
 ];
 
 export default function SearchModal() {
+  const { products: PRODUCTS } = useCatalog();
   const { isSearchOpen, closeSearch } = useCart();
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();

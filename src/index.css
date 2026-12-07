@@ -6734,3 +6734,12 @@ ul, ol {
 @media (max-width: 480px) {
   .process-steps-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.store-account { padding-block: 3rem; max-width: 64rem; }
+.store-account nav { margin-block: 1rem; }
+.store-panel { margin-block: 1rem; padding: clamp(1rem,3vw,2rem); background: #faf8f3; border: 1px solid #deded2; border-radius: 12px; }
+.store-panel label { display: grid; gap: .3rem; margin: .8rem 0; max-width: 35rem; }
+.store-panel input,.store-panel textarea,.store-panel select { padding: .65rem; border: 1px solid #a9b3a1; border-radius: 5px; background: white; color: #233626; }
+.store-account button:not([class]) { border: 1px solid #a6ad9f; border-radius: 6px; padding: .5rem .85rem; background: white; color: #324d37; margin: .25rem; cursor: pointer; }
+.store-order { padding-block: .8rem; border-top: 1px solid #d8dfd2; margin-top: .8rem; }
+.store-order > span { display: block; }

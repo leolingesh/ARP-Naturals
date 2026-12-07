@@ -164,7 +164,7 @@ export default function AdminLogin() {
               <span>Protected by Supabase Auth SSL &amp; Row-Level Security</span>
             </div>
             <p className="security-subtext">
-              Authorized personnel only. Public account creation is disabled. Single shared administrator credential for ARP Naturals owner &amp; PIXELFORGE developer.
+              Store administrators can manage customer orders, bills and inventory here.
             </p>
           </div>
         </div>

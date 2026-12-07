@@ -1,3 +1,4 @@
+import { useCatalog } from '../context/useCatalog';
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
@@ -8,7 +9,7 @@ import {
   Minus,
   AlertCircle
 } from 'lucide-react';
-import { PRODUCTS } from '../data/products';
+
 import { useCart } from '../context/useCart';
 import ProductCard from '../components/ProductCard';
 import { buildWhatsAppUrl, LOCAL_WHATSAPP_NUMBER } from '../config/whatsapp.js';
@@ -23,6 +24,7 @@ function formatPackSize(weight) {
 }
 
 export default function ProductDetail() {
+  const { products: PRODUCTS } = useCatalog();
   const { id } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
@@ -74,7 +76,7 @@ export default function ProductDetail() {
     setQtyState((prev) => {
       const base = prev.productId === id ? prev.value : 1;
       const nextVal = typeof updater === 'function' ? updater(base) : updater;
-      return { productId: id, value: Math.max(1, Math.min(99, nextVal)) };
+      return { productId: id, value: Math.max(1, Math.min(99, product.stock ?? 99, nextVal)) };
     });
   };
 
@@ -282,10 +284,10 @@ export default function ProductDetail() {
                     <button
                       type="button"
                       className={`btn btn-primary add-to-bag-btn ${justAdded ? 'btn-added-state' : ''}`}
-                      onClick={handleAddToCart}
+                      disabled={product.stock === 0} onClick={handleAddToCart}
                     >
                       {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
-                      <span>{justAdded ? 'Added to Bag!' : `Add to Cart – ₹${product.price * quantity}`}</span>
+                      <span>{product.stock === 0 ? 'Out of stock' : justAdded ? 'Added to Bag!' : `Add to Cart – ₹${product.price * quantity}`}</span>
                     </button>
                   </Magnet>
                 </div>
@@ -293,6 +295,7 @@ export default function ProductDetail() {
 
               {/* Description */}
               <FadeContent blur={false} duration={0.6}>
+                {product.stock != null && <p>{product.stock} units available</p>}
                 <p className="detail-description">{product.description}</p>
               </FadeContent>
 

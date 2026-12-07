@@ -1,8 +1,9 @@
+import { useCatalog } from '../context/useCatalog';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Search, SlidersHorizontal, Sparkles, X, RotateCcw, MessageCircle } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { PRODUCTS, CATEGORIES, CUSTOM_CREATIONS } from '../data/products';
+import { CATEGORIES, CUSTOM_CREATIONS } from '../data/products';
 import { buildWhatsAppUrl } from '../config/whatsapp.js';
 import BlurText from '../components/reactbits/BlurText';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
@@ -10,6 +11,7 @@ import FadeContent from '../components/reactbits/FadeContent';
 import ShinyText from '../components/reactbits/ShinyText';
 
 export default function Shop() {
+  const { products: PRODUCTS } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const searchInput = searchParams.get('q') || '';
@@ -73,7 +75,7 @@ export default function Shop() {
       if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
       return 0; // Default catalog order
     });
-  }, [selectedCategory, searchInput, sortBy]);
+  }, [selectedCategory, searchInput, sortBy, PRODUCTS]);
 
   const hasActiveFilters = selectedCategory !== 'All' || (searchInput || '').trim() !== '' || sortBy !== 'featured';
 

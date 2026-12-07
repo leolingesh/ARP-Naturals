@@ -478,7 +478,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
               Check the prefilled order in your chat with <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). Please tap <strong>Send</strong> inside WhatsApp to deliver your order.
             </p>
             <p className="instruction-sub">
-              Your bag is preserved in case you need to edit items. The shop will reply on WhatsApp with courier charges and the official UPI QR code.
+              Your order is saved in My orders. The shop will reply on WhatsApp with courier charges and the official UPI QR code.
             </p>
           </div>
         </div>

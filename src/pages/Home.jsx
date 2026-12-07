@@ -1,7 +1,8 @@
+import { useCatalog } from '../context/useCatalog';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { PRODUCTS, CUSTOM_CREATIONS } from '../data/products';
+import { CUSTOM_CREATIONS } from '../data/products';
 import { SITE_ASSETS } from '../config/images.js';
 import { buildWhatsAppUrl, DISPLAY_WHATSAPP_NUMBER } from '../config/whatsapp.js';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
@@ -17,6 +18,7 @@ const FEATURED_PRODUCT_IDS = [
 ];
 
 export default function Home() {
+  const { products: PRODUCTS } = useCatalog();
   // Curated studio-photographed products for the homepage
   const featuredProducts = FEATURED_PRODUCT_IDS
     .map((id) => PRODUCTS.find((p) => p.id === id))

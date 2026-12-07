@@ -49,6 +49,7 @@ export default function Navbar() {
           </div>
         </Link>
 
+        <Link to="/account" onClick={closeMobileMenu} className="nav-link">Account</Link>
         {/* Desktop Navigation Links */}
         <nav className="desktop-nav" aria-label="Main Navigation">
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end>

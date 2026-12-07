@@ -60,11 +60,11 @@ export default function ProductCard({ product }) {
               <button
                 type="button"
                 className={`quick-add-btn ${addedAnim ? 'btn-added-state' : ''}`}
-                onClick={handleQuickAdd}
+                disabled={product.stock === 0} onClick={handleQuickAdd}
                 aria-label={`Quick add ${name} to shopping bag`}
               >
                 {addedAnim ? <Check size={16} /> : <ShoppingBag size={16} />}
-                <span>{addedAnim ? 'Added!' : 'Add to Bag'}</span>
+                <span>{product.stock === 0 ? 'Out of stock' : addedAnim ? 'Added!' : 'Add to Bag'}</span>
               </button>
             </Magnet>
           </div>
@@ -92,11 +92,11 @@ export default function ProductCard({ product }) {
             <button
               type="button"
               className={`mobile-quick-add-btn ${addedAnim ? 'btn-added-state' : ''}`}
-              onClick={handleQuickAdd}
+              disabled={product.stock === 0} onClick={handleQuickAdd}
               aria-label={`Add ${name} to cart`}
             >
               {addedAnim ? <Check size={15} /> : <ShoppingBag size={15} />}
-              <span>{addedAnim ? 'Added' : 'Add to Cart'}</span>
+              <span>{product.stock === 0 ? 'Out of stock' : addedAnim ? 'Added' : 'Add to Cart'}</span>
             </button>
           </div>
         </div>

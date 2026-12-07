@@ -1,0 +1,36 @@
+import {useState} from 'react';
+import {Link, Navigate, useSearchParams} from 'react-router-dom';
+import {useAuth} from '../context/useAuth';
+import {supabase} from '../lib/supabase';
+import OrderList from '../components/OrderList';
+
+export default function Account() {
+  const {user,loading,isConfigured,signOut}=useAuth();
+  const [params]=useSearchParams();
+  const [register,setRegister]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  if(loading) return <p className="route-loading">Loading account…</p>;
+  if(user && params.get('next')==='checkout') return <Navigate to="/checkout" replace />;
+  async function submit(e) {
+    e.preventDefault();
+    const fields=new FormData(e.currentTarget);
+    setBusy(true); setMessage('');
+    try {
+      const credentials={email:fields.get('email').trim(),password:fields.get('password')};
+      const result=register ? await supabase.auth.signUp(credentials) : await supabase.auth.signInWithPassword(credentials);
+      if(result.error) throw result.error;
+      if(register && !result.data.session) setMessage('Check your email to confirm your account, then sign in.');
+    } catch(err) { setMessage(err.message); }
+    finally { setBusy(false); }
+  }
+  return <div className="section-container store-account"><h1>{user?'My account':register?'Create an account':'Customer sign in'}</h1>
+    {user ? <><p>{user.email}</p><button onClick={signOut}>Sign out</button> {user.app_metadata?.store_role==='admin' && <Link to="/admin">Manage store</Link>}<OrderList key={user.id} userId={user.id}/></> :
+    <form className="store-panel" onSubmit={submit}>
+      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
+      <label>Password<input name="password" type="password" minLength={register?8:1} autoComplete={register?'new-password':'current-password'} required /></label>
+      <button className="btn btn-primary" disabled={busy || !isConfigured}>{register?'Create account':'Sign in'}</button>
+      <button type="button" onClick={()=>{setRegister(!register);setMessage('');}}>{register?'Already registered? Sign in':'New customer? Create an account'}</button>
+      <p role="status">{isConfigured?message:'Customer sign-in is waiting for store setup.'}</p>
+    </form>}</div>;
+}

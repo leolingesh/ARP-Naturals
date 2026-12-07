@@ -1,3 +1,6 @@
+import { AuthProvider } from './context/AuthContext';
+import { CatalogProvider } from './context/Catalog';
+import Account from './pages/Account';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
@@ -44,7 +47,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-      <CartProvider>
+      <AuthProvider><CatalogProvider><CartProvider>
         <Router useTransitions={false}>
           <ScrollToTop />
           <div className="site-wrapper">
@@ -59,6 +62,7 @@ export default function App() {
                   <Route path="/shop" element={<Shop />} />
                   <Route path="/product/:id" element={<ProductDetail />} />
                   <Route path="/cart" element={<CartPage />} />
+                  <Route path="/account" element={<Account />} />
                   <Route path="/checkout" element={<Checkout />} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
@@ -87,6 +91,6 @@ export default function App() {
             <Toast />
           </div>
         </Router>
-      </CartProvider>
+      </CartProvider></CatalogProvider></AuthProvider>
   );
 }

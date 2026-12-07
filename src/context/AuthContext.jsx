@@ -82,7 +82,11 @@ export function AuthProvider({ children }) {
 
   const signOut = async () => {
     try {
-      await supabase.auth.signOut();
+      const {error}=await supabase.auth.signOut();
+      if(error) throw error;
+      if(user) {
+        for(const suffix of ['', '_attempt']) sessionStorage.removeItem('arp_checkout_v2_'+user.id+suffix);
+      }
       setSession(null);
       setUser(null);
     } catch (err) {
