@@ -8,6 +8,33 @@ import ThermalReceipt from './ThermalReceipt';
 const statuses = ['New','Confirmed','Packed','Shipped','Delivered'];
 
 export default function OrderList({userId,admin=false}) {
+  const [draft,setDraft]=useState('');
+  const [reference,setReference]=useState('');
+  const [status,setStatus]=useState('');
+  const [validation,setValidation]=useState('');
+  function search(event) {
+    event.preventDefault();
+    const id=draft.trim().replace(/^ARP-/i,'').toLowerCase();
+    if (id && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) {
+      setValidation('Paste the full order reference from the bill.');
+      return;
+    }
+    setValidation('');
+    setReference(id);
+  }
+  const filters=admin && <div className="management-filters">
+    <form onSubmit={search}>
+      <label>Order reference<input type="search" value={draft} placeholder="ARP-…" onChange={e=>{setDraft(e.target.value);setValidation('');if (!e.target.value) setReference('');}} /></label>
+      <button type="submit">Find order</button>
+    </form>
+    <label>Filter by status<select value={status} onChange={e=>setStatus(e.target.value)}><option value="">All statuses</option>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
+    {(draft || reference || status) && <button onClick={()=>{setDraft('');setReference('');setStatus('');setValidation('');}}>Clear filters</button>}
+    {validation && <p role="alert">{validation}</p>}
+  </div>;
+  return <OrderResults key={[userId,admin,reference,status].join('/')} userId={userId} admin={admin} reference={reference} status={status}>{filters}</OrderResults>;
+}
+
+function OrderResults({userId,admin,reference,status,children}) {
   const [orders,setOrders]=useState(null);
   const [error,setError]=useState('');
   const [opened,setOpened]=useState(null);
@@ -17,11 +44,13 @@ export default function OrderList({userId,admin=false}) {
     const current=++requestNumber.current;
     let query=supabase.from('store_orders').select('*').order('created_at',{ascending:false}).order('id').range(page*25,page*25+24);
     if(!admin) query=query.eq('user_id',userId);
+    if(admin && reference) query=query.eq('id',reference);
+    if(admin && status) query=query.eq('status',status);
     const {data,error}=await query;
     if(current !== requestNumber.current) return;
     if(error) setError(error.message);
     else { setOrders(data); setError(''); }
-  },[admin,userId,page]);
+  },[admin,userId,page,reference,status]);
   useEffect(()=>{
     void Promise.resolve().then(refresh);
     const timer=setInterval(refresh,30000);
@@ -41,9 +70,10 @@ export default function OrderList({userId,admin=false}) {
   }
   return <section className="store-panel"><div className={admin ? "management-toolbar" : "account-orders-head"}><h2>{admin?'Customer orders':'My orders'}</h2>
     <button onClick={refresh}><RefreshCw size={15}/> Refresh orders</button></div>
+    {children}
     {error && <p role="alert">{error}</p>}
     {!orders && !error && <p>Loading orders…</p>}
-    {orders?.length===0 && !error && (page===0 ?
+    {orders?.length===0 && !error && (reference || status ? <p role="status">No orders match these filters.</p> : page===0 ?
       <div className={admin ? "orders-empty" : "account-orders-empty"}><ClipboardList size={32} aria-hidden="true"/><h3>No orders yet</h3>{admin ? <p>New orders and their bills will appear here.</p> : <><p>Once you place an order, you can track it and view your bill here.</p><Link to="/shop">Browse products</Link></>}</div> :
       <p>No orders on this page.</p>)}
     {orders?.map(order=><article key={order.id} className="store-order">

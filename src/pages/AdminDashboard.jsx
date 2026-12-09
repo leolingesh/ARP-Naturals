@@ -49,6 +49,14 @@ export default function AdminDashboard() {
   const [editing,setEditing]=useState(null);
   const [tab,setTab]=useState('orders');
   const [notice,setNotice]=useState('');
+  const [search,setSearch]=useState('');
+  const [stockFilter,setStockFilter]=useState('all');
+  const visibleProducts=products.filter(product=>{
+    const matchesName=product.name.toLowerCase().includes(search.trim().toLowerCase());
+    if (stockFilter==='out') return matchesName && product.stock===0;
+    if (stockFilter==='low') return matchesName && product.stock>0 && product.stock<=5;
+    return matchesName;
+  });
   return <div className="section-container admin-workspace">
     <header className="management-header">
       <div><h1>Store management</h1><p>{user.email}</p></div>
@@ -62,6 +70,13 @@ export default function AdminDashboard() {
     <section className="store-panel"><div className="management-toolbar"><h2>Products and stock</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> Add product</button></div>
     <p role="status">{notice}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice('Product saved.');}}/><button onClick={()=>{setEditing(null);refresh();}}>Close editor</button></>}
-    {products.map(p=><article className="inventory-row" key={p.id}><strong>{p.name}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? 'Stock untracked' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock'}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> Edit</button></article>)}</section>}
+    <div className="management-filters">
+      <label>Find product<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Product name" /></label>
+      <label>Stock level<select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}>
+        <option value="all">All stock levels</option><option value="low">Low stock (1–5 units)</option><option value="out">Out of stock</option>
+      </select></label>
+    </div>
+    <p role="status">{visibleProducts.length ? visibleProducts.length + ' of ' + products.length + ' products' : 'No products match these filters.'}</p>
+    {visibleProducts.map(p=><article className="inventory-row" key={p.id}><strong>{p.name}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? 'Stock untracked' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock'}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> Edit</button></article>)}</section>}
   </div>;
 }

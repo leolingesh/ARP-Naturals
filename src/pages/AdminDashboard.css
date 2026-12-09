@@ -68,3 +68,15 @@
   .management-nav { gap: .4rem; }
   .admin-workspace .management-nav button { flex: 1 1 auto; }
 }
+
+.management-filters, .management-filters form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.management-filters { margin: 1rem 0; padding-block: 1rem; border-block: 1px solid #dde4da; }
+.admin-workspace .management-filters label { margin: 0; flex: 1 1 11rem; }
+.management-filters form { flex: 2 1 16rem; min-width: 0; }
+.management-filters input, .management-filters select { width: 100%; min-height: 44px; }
+.management-filters [role="alert"] { width: 100%; color: #923d2d; }
