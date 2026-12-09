@@ -2,6 +2,8 @@ import {useState} from 'react';
 import {Link, Navigate, useSearchParams} from 'react-router-dom';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
+import {ChevronDown, KeyRound, LogOut, Store} from 'lucide-react';
+import './Account.css';
 import OrderList from '../components/OrderList';
 
 function SetStorePassword() {
@@ -28,8 +30,8 @@ function SetStorePassword() {
       setBusy(false);
     }
   }
-  return <details className="store-panel">
-    <summary>Set admin password</summary>
+  return <details className="store-panel account-security">
+    <summary><KeyRound size={19}/> Set admin password <ChevronDown className="account-chevron" size={18}/></summary>
     <form onSubmit={save}>
       <label>New password<input type="password" name="password" autoComplete="new-password" minLength={8} required /></label>
       <label>Confirm new password<input type="password" name="confirm" autoComplete="new-password" minLength={8} required /></label>
@@ -59,13 +61,26 @@ export default function Account() {
     } catch(err) { setMessage(err.message); }
     finally { setBusy(false); }
   }
-  return <div className="section-container store-account"><h1>{user?'My account':register?'Create an account':'Customer sign in'}</h1>
-    {user ? <><p>{user.email}</p><button onClick={signOut}>Sign out</button> {user.app_metadata?.store_role==='admin' && <><Link to="/admin">Manage store</Link><SetStorePassword key={user.id} /></>}<OrderList key={user.id} userId={user.id}/></> :
+  if (user) {
+    const isAdmin = user.app_metadata?.store_role === 'admin';
+    return <div className="section-container account-home">
+      <header className="account-banner">
+        <div><h1>My account</h1><p>{user.email}</p></div>
+        <div className="account-actions">
+          {isAdmin && <Link to="/admin"><Store size={17}/> Manage store</Link>}
+          <button onClick={signOut}><LogOut size={16}/> Sign out</button>
+        </div>
+      </header>
+      {isAdmin && <SetStorePassword key={user.id} />}
+      <OrderList key={user.id} userId={user.id}/>
+    </div>;
+  }
+  return <div className="section-container store-account"><h1>{register?'Create an account':'Customer sign in'}</h1>
     <form className="store-panel" onSubmit={submit}>
       <label>Email<input name="email" type="email" autoComplete="email" required /></label>
       <label>Password<input name="password" type="password" minLength={register?8:1} autoComplete={register?'new-password':'current-password'} required /></label>
       <button className="btn btn-primary" disabled={busy || !isConfigured}>{register?'Create account':'Sign in'}</button>
       <button type="button" onClick={()=>{setRegister(!register);setMessage('');}}>{register?'Already registered? Sign in':'New customer? Create an account'}</button>
       <p role="status">{isConfigured?message:'Customer sign-in is waiting for store setup.'}</p>
-    </form>}</div>;
+    </form></div>;
 }

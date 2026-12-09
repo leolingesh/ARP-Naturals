@@ -1,0 +1,34 @@
+.account-home.section-container { max-width: 70rem; padding-block: clamp(1.5rem,4vw,3.5rem); color: #293d31; }
+.account-banner, .account-actions, .account-orders-head, .account-security summary {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.account-banner, .account-orders-head { justify-content: space-between; }
+.account-banner { padding: clamp(1.35rem,4vw,2.8rem); background: #294b38; border-radius: 1rem; color: #fffdf4; }
+.account-banner h1 { font: 500 clamp(2.1rem,4vw,3.25rem)/1.1 Georgia,serif; margin: 0; color: inherit; }
+.account-banner p { color: #e5eee4; margin: .45rem 0 0; overflow-wrap: anywhere; }
+.account-actions > *, .account-orders-head button, .account-home .store-order > button,
+.account-home .store-panel > button, .account-orders-empty a {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .5rem .9rem; min-height: 44px; border: 1px solid #becbbc;
+  border-radius: .6rem; color: #294b38; background: white; cursor: pointer; font: inherit;
+}
+.account-actions button { color: white; border-color: #aebfae; background: transparent; }
+.account-home .store-panel { background: white; border-radius: .9rem; margin: 1rem 0 0; }
+.account-home .account-security { padding: 0; }
+.account-security summary { padding: 1rem clamp(1rem,3vw,2rem); cursor: pointer; font-weight: 600; list-style: none; }
+.account-security summary::-webkit-details-marker { display: none; }
+.account-chevron { margin-left: auto; }
+.account-security[open] .account-chevron { transform: rotate(180deg); }
+.account-security form { padding: 0 clamp(1rem,3vw,2rem) 1rem; }
+.account-orders-head h2 { margin: 0; }
+.account-orders-empty { text-align: center; background: #f3f6ef; border-radius: .7rem; padding: clamp(1.5rem,4vw,3rem) 1rem; margin-top: 1rem; }
+.account-orders-empty svg { margin: 0 auto .5rem; color: #53735a; }
+.account-orders-empty h3 { margin: 0; }
+.account-orders-empty p { color: #536152; margin: .35rem 0 1rem; }
+.account-orders-empty a { background: #365a40; color: white; }
+.account-home .store-order { overflow-wrap: anywhere; }
+.account-home :is(a,button,summary):focus-visible { outline: 3px solid #be8e3e; outline-offset: 3px; }
+@media(max-width: 540px) {
+  .account-banner { align-items: flex-start; flex-direction: column; }
+  .account-actions { margin-top: .4rem; }
+}

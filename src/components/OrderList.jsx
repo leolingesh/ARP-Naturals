@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from 'react';
 import {supabase} from '../lib/supabase';
 import {receipt} from '../lib/orders';
 import {ClipboardList, RefreshCw} from 'lucide-react';
+import {Link} from 'react-router-dom';
 import ThermalReceipt from './ThermalReceipt';
 
 const statuses = ['New','Confirmed','Packed','Shipped','Delivered'];
@@ -28,12 +29,12 @@ export default function OrderList({userId,admin=false}) {
     if(error) setError('Update failed. Refresh and try again.');
     else await refresh();
   }
-  return <section className="store-panel"><div className={admin ? "management-toolbar" : undefined}><h2>{admin?'Customer orders':'My orders'}</h2>
-    <button onClick={refresh}>{admin && <RefreshCw size={15}/>} Refresh orders</button></div>
+  return <section className="store-panel"><div className={admin ? "management-toolbar" : "account-orders-head"}><h2>{admin?'Customer orders':'My orders'}</h2>
+    <button onClick={refresh}><RefreshCw size={15}/> Refresh orders</button></div>
     {error && <p role="alert">{error}</p>}
     {!orders && !error && <p>Loading orders…</p>}
-    {orders?.length===0 && !error && (admin && page===0 ?
-      <div className="orders-empty"><ClipboardList size={32} aria-hidden="true"/><h3>No orders yet</h3><p>New orders and their bills will appear here.</p></div> :
+    {orders?.length===0 && !error && (page===0 ?
+      <div className={admin ? "orders-empty" : "account-orders-empty"}><ClipboardList size={32} aria-hidden="true"/><h3>No orders yet</h3>{admin ? <p>New orders and their bills will appear here.</p> : <><p>Once you place an order, you can track it and view your bill here.</p><Link to="/shop">Browse products</Link></>}</div> :
       <p>No orders on this page.</p>)}
     {orders?.map(order=><article key={order.id} className="store-order">
       <strong>{order.customer.name} · ₹{order.subtotal}</strong>
