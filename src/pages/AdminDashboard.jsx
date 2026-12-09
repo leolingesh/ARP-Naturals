@@ -1,4 +1,6 @@
 import {useState} from 'react';
+import {ClipboardList, Package, LogOut, Plus, Pencil} from 'lucide-react';
+import './AdminDashboard.css';
 import {useAuth} from '../context/useAuth';
 import {useCatalog} from '../context/useCatalog';
 import {supabase} from '../lib/supabase';
@@ -26,7 +28,7 @@ function ProductEditor({product,onSaved}) {
     } catch(err) {setMessage(err.message);}
     finally {setBusy(false);}
   }
-  return <form className="store-panel" onSubmit={save}><h3>{product?'Edit product':'Add product'}</h3>
+  return <form className="store-panel product-editor" onSubmit={save}><h3>{product?'Edit product':'Add product'}</h3>
     {['name','weight','price','stock','image'].map(k=><label key={k}>{({name:'Product name',weight:'Pack size',price:'Unit price (₹)',stock:'Units in stock',image:'Product photo URL or site path'})[k]}
       <input {...field(k)} type={['price','stock'].includes(k)?'number':'text'} min={k==='price'?0.01:0} step={k==='price'?0.01:1} required={k!=='image'}/></label>)}
     <label>Category<select {...field('category')}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
@@ -40,12 +42,19 @@ export default function AdminDashboard() {
   const [editing,setEditing]=useState(null);
   const [tab,setTab]=useState('orders');
   const [notice,setNotice]=useState('');
-  return <div className="section-container store-account"><h1>Store management</h1>
-    <button onClick={signOut}>Sign out</button><nav aria-label="Management"><button onClick={()=>setTab('orders')}>Orders</button> <button onClick={()=>setTab('products')}>Products and stock</button></nav>
+  return <div className="section-container admin-workspace">
+    <header className="management-header">
+      <div><h1>Store management</h1><p>{user.email}</p></div>
+      <button onClick={signOut}><LogOut size={16}/> Sign out</button>
+    </header>
+    <nav className="management-nav" aria-label="Store management">
+      <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> Orders</button>
+      <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> Products and stock</button>
+    </nav>
     {tab==='orders'?<OrderList admin userId={user.id}/>:
-    <section className="store-panel"><h2>Products and stock</h2><button onClick={()=>{setNotice('');setEditing({});}}>Add product</button>
+    <section className="store-panel"><div className="management-toolbar"><h2>Products and stock</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> Add product</button></div>
     <p role="status">{notice}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice('Product saved.');}}/><button onClick={()=>{setEditing(null);refresh();}}>Close editor</button></>}
-    {products.map(p=><article className="store-order" key={p.id}><strong>{p.name}</strong><span>₹{p.price} · {p.stock} units</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}}>Edit</button></article>)}</section>}
+    {products.map(p=><article className="inventory-row" key={p.id}><strong>{p.name}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? 'Stock untracked' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock'}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> Edit</button></article>)}</section>}
   </div>;
 }
