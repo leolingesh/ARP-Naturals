@@ -20,10 +20,17 @@ function ProductEditor({product,onSaved}) {
     const row=Object.fromEntries(Object.keys(empty).map(key=>[key,fields[key]]));
     try {
       const table=supabase.from('store_products');
-      const query=product ? table.update(row).eq('id',product.id).eq('stock',product.stock) :
-        table.insert({...row,id:crypto.randomUUID()});
+      let query;
+      if (product) {
+        const changed = Object.entries(row).filter(([key,value]) => String(value) !== String(product[key]));
+        if (!changed.length) { await onSaved(); return; }
+        query = table.update(Object.fromEntries(changed)).eq('id',product.id);
+        for (const [key] of changed) query = query.eq(key, product[key]);
+      } else {
+        query = table.insert({...row,id:crypto.randomUUID()});
+      }
       const {error}=await query.select('id').single();
-      if(error) throw Error(error.code==='PGRST116'?'Stock changed. Reopen the product to review the current quantity.':error.message);
+      if(error) throw Error(error.code==='PGRST116'?'This product changed. Close the editor and reopen it to review the latest values.':error.message);
       await onSaved();
     } catch(err) {setMessage(err.message);}
     finally {setBusy(false);}

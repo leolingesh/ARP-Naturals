@@ -2,7 +2,7 @@ import './App.css';
 import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/Catalog';
 import Account from './pages/Account';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import SampleNoticeBanner from './components/SampleNoticeBanner';
@@ -78,7 +78,7 @@ export default function App() {
                   <Route path="/admin/*" element={<AdminArea />} />
 
                   {/* Fallback route */}
-                  <Route path="*" element={<Home />} />
+                  <Route path="*" element={<section className="section-container route-missing"><h1>Page not found</h1><Link className="btn btn-primary" to="/shop">Return to shop</Link></section>} />
                 </Routes>
                 </Suspense>
               </ErrorBoundary>

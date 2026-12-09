@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ShoppingBag, Search, Menu, X, UserRound, Sparkles } from 'lucide-react';
 import { useCart } from '../context/useCart';
@@ -8,6 +8,19 @@ export default function Navbar() {
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+
+  const menuToggle = useRef(null);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    function dismiss(event) {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+        menuToggle.current?.focus();
+      }
+    }
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [mobileMenuOpen]);
 
   // Track scroll for navbar elevation
   useEffect(() => {
@@ -28,6 +41,8 @@ export default function Navbar() {
         {/* Mobile menu button */}
         <button
           type="button"
+          ref={menuToggle}
+          aria-controls="mobile-navigation"
           className="mobile-menu-toggle"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -98,14 +113,14 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Navigation Drawer */}
-      <div inert={!mobileMenuOpen} className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
+      <div id="mobile-navigation" inert={!mobileMenuOpen} className={`mobile-nav-drawer ${mobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-nav-inner">
           <div className="mobile-nav-links">
             <NavLink to="/" onClick={closeMobileMenu} className="mobile-nav-link" end>
               Home
             </NavLink>
             <NavLink to="/shop" onClick={closeMobileMenu} className="mobile-nav-link">
-              Shop (38 Soaps & Hair Oil)
+              Rate Chart & Shop
             </NavLink>
             <NavLink to="/about" onClick={closeMobileMenu} className="mobile-nav-link">
               About & Philosophy

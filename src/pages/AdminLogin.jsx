@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, ShieldCheck, AlertCircle, ArrowLeft, KeyRound, Sparkles } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { BUSINESS_DETAILS } from '../data/business';
@@ -7,7 +7,6 @@ import { BUSINESS_DETAILS } from '../data/business';
 export default function AdminLogin() {
   const { user, signIn, isConfigured } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,12 +14,11 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  const redirectPath = location.state?.from?.pathname || '/admin';
 
   // If already logged in, redirect straight to admin dashboard
   useEffect(() => {
     if (user) {
-      navigate('/admin', { replace: true });
+      navigate(user.app_metadata?.store_role === 'admin' ? '/admin' : '/account', { replace: true });
     }
   }, [user, navigate]);
 
@@ -39,8 +37,6 @@ export default function AdminLogin() {
 
     if (error) {
       setErrorMessage(error.message || 'Invalid administrator login credentials.');
-    } else {
-      navigate(redirectPath, { replace: true });
     }
   };
 
@@ -101,7 +97,7 @@ export default function AdminLogin() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@arpnaturals.com"
+                  placeholder="Enter your administrator email"
                   autoComplete="email"
                   required
                   className="form-input"
