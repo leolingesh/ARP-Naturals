@@ -189,7 +189,7 @@ export default function CartPage() {
 
               <div className="summary-row grand-total-row">
                 <span>Final Payable Amount</span>
-                <span className="grand-total-val" style={{ fontSize: '1rem', color: '#536B50' }}>
+                <span className="grand-total-val pending-note">
                   To be confirmed by shop
                 </span>
               </div>

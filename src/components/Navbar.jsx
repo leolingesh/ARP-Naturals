@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ShoppingBag, Search, Menu, X, Sparkles } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, UserRound, Sparkles } from 'lucide-react';
 import { useCart } from '../context/useCart';
 import Magnet from './reactbits/Magnet';
 
@@ -49,7 +49,6 @@ export default function Navbar() {
           </div>
         </Link>
 
-        <Link to="/account" onClick={closeMobileMenu} className="nav-link">Account</Link>
         {/* Desktop Navigation Links */}
         <nav className="desktop-nav" aria-label="Main Navigation">
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end>
@@ -68,6 +67,9 @@ export default function Navbar() {
 
         {/* Right utility actions */}
         <div className="nav-actions">
+          <Link to="/account" className="action-btn" onClick={closeMobileMenu} aria-label="Account" title="Account">
+            <UserRound size={20} />
+          </Link>
           <Magnet strength={8}>
             <button
               type="button"

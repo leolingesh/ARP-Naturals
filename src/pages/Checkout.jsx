@@ -462,7 +462,10 @@ function OrderForm({userId}) {
           <div className="checkout-summary-column">
             <div className="order-summary-card">
               <div className="summary-header-row">
-                <h2 className="summary-title">Order Summary ({totalItems} items)</h2>
+                <div>
+                  <h2 className="summary-title">Order Summary</h2>
+                  <span className="summary-count">{totalItems} {totalItems === 1 ? 'item' : 'items'}</span>
+                </div>
                 <Link to="/cart" className="edit-bag-inline-link">
                   <Pencil size={13} />
                   <span>Edit Bag</span>
