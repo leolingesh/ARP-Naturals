@@ -131,6 +131,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        disabled={item.quantity >= Math.min(99, item.stock ?? 99)}
                         aria-label="Increase quantity"
                         className="qty-btn"
                       >

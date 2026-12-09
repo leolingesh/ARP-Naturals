@@ -18,6 +18,10 @@ function restoreCartFromStorage(raw, PRODUCTS) {
     return [];
   }
 
+  return reconcileCart(parsed, PRODUCTS);
+}
+
+function reconcileCart(parsed, PRODUCTS) {
   if (!Array.isArray(parsed)) {
     return [];
   }
@@ -39,9 +43,10 @@ function restoreCartFromStorage(raw, PRODUCTS) {
     }
     const existing = mergedById.get(entry.id);
     const nextQty = Math.min(
-      MAX_ITEM_QUANTITY,
+      Math.min(MAX_ITEM_QUANTITY, catalogProduct.stock ?? MAX_ITEM_QUANTITY),
       (existing ? existing.quantity : 0) + parsedQty
     );
+    if (nextQty === 0) continue;
     mergedById.set(entry.id, {
       ...catalogProduct,
       quantity: nextQty,
@@ -66,6 +71,12 @@ export function CartProvider({ children }) {
   useEffect(() => {
     cartRef.current = cartItems;
   }, [cartItems]);
+
+  useEffect(() => {
+    const next = reconcileCart(cartRef.current, PRODUCTS);
+    cartRef.current = next;
+    setCartItems(next);
+  }, [PRODUCTS]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -129,7 +140,7 @@ export function CartProvider({ children }) {
 
     if (actualAdded < requestedQty) {
       showToast(
-        `Added ${actualAdded} × "${catalogProduct.name}" (${MAX_ITEM_QUANTITY} limit reached)`
+        `Added ${actualAdded} × "${catalogProduct.name}" (available quantity reached)`
       );
     } else {
       showToast(`Added ${actualAdded} × "${catalogProduct.name}" to your bag`);
@@ -151,7 +162,9 @@ export function CartProvider({ children }) {
       removeFromCart(productId);
       return;
     }
-    const clampedQty = Math.min(MAX_ITEM_QUANTITY, parsedQty);
+    const product = PRODUCTS.find(item => item.id === productId);
+    if (!product || product.stock === 0) return;
+    const clampedQty = Math.min(MAX_ITEM_QUANTITY, product.stock ?? MAX_ITEM_QUANTITY, parsedQty);
     const next = cartRef.current.map((item) =>
       item.id === productId ? { ...item, quantity: clampedQty } : item
     );

@@ -67,7 +67,7 @@ export default function ProductDetail() {
     ? PRODUCTS.filter((p) => p.variantGroup === product.variantGroup)
     : [];
 
-  const quantity = qtyState.productId === id ? qtyState.value : 1;
+  const quantity = Math.min(qtyState.productId === id ? qtyState.value : 1, Math.max(1, product.stock ?? 99));
   const selectedImageIdx = imageState.productId === id ? imageState.index : 0;
   const rawTab = tabState.productId === id ? tabState.value : 'ingredients';
   const activeTab = isHairOil && rawTab === 'care' ? 'ingredients' : rawTab;
@@ -263,6 +263,7 @@ export default function ProductDetail() {
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        disabled={quantity <= 1}
                         aria-label="Decrease quantity"
                         className="qty-btn"
                       >
@@ -272,6 +273,7 @@ export default function ProductDetail() {
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                        disabled={quantity >= Math.min(99, product.stock ?? 99)}
                         aria-label="Increase quantity"
                         className="qty-btn"
                       >

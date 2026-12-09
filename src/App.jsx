@@ -1,3 +1,4 @@
+import './App.css';
 import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/Catalog';
 import Account from './pages/Account';

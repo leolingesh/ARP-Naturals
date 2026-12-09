@@ -49,9 +49,9 @@ function writeCheckoutDraft(userId,draft) {
   }
 }
 
-function clearCheckoutDraft(userId) {
+function clearCheckoutDraft(userId, suffix = '') {
   try {
-    sessionStorage.removeItem(draftKey(userId));
+    sessionStorage.removeItem(draftKey(userId) + suffix);
   } catch {
     // Ignore storage errors
   }
@@ -169,15 +169,24 @@ function OrderForm({userId}) {
       const basket=cartItems.map(({id,quantity,price})=>({id,quantity,price}));
       const fingerprint=JSON.stringify([delivery,basket]);
       const key=draftKey(userId)+'_attempt';
-      const previous=JSON.parse(sessionStorage.getItem(key) || 'null');
+      let previous;
+      try {
+        previous = JSON.parse(sessionStorage.getItem(key) || 'null');
+      } catch {
+        previous = null;
+      }
       const requestKey=previous?.fingerprint===fingerprint ? previous.id : crypto.randomUUID();
-      sessionStorage.setItem(key, JSON.stringify({id:requestKey,fingerprint}));
+      try {
+        sessionStorage.setItem(key, JSON.stringify({id:requestKey,fingerprint}));
+      } catch {
+        throw new Error('Allow browser storage and try again. Your order has not been submitted.');
+      }
       const {data,error}=await supabase.rpc('place_store_order',{request_key:requestKey,delivery,basket}).single();
       if(error) throw error;
       const orderData=receipt(data);
       writeCheckoutDraft(userId,{formData,completedOrder:orderData});
       clearCart();
-      sessionStorage.removeItem(key);
+      clearCheckoutDraft(userId, '_attempt');
       setCompletedOrder(orderData);
       window.scrollTo({top:0,behavior:'instant'});
     } catch(err) {setSaveError(err.message);}
@@ -185,7 +194,7 @@ function OrderForm({userId}) {
   };
 
   const handleStartNewOrder = () => {
-    sessionStorage.removeItem(draftKey(userId)+'_attempt');
+    clearCheckoutDraft(userId, '_attempt');
     clearCart();
     clearCheckoutDraft(userId);
 

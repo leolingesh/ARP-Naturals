@@ -16,7 +16,7 @@ export function CatalogProvider({children}) {
     setProducts(data.map(row => {
       const base = originals.get(row.id);
       return {ingredients:[], benefits:[], ...base, ...row,
-        images:base?.image === row.image ? base.images : [row.image].filter(Boolean)};
+        images:base && base.image === row.image ? base.images : [row.image].filter(Boolean)};
     }));
   },[]);
   useEffect(() => {
