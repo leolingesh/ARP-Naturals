@@ -160,156 +160,14 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
     setDragOffset({ x: 0, y: 0 });
   };
 
-  // Render PDF content (pass draw=false to measure exact page height first, then draw=true on exact-sized PDF)
-  const renderPdfContent = useCallback(
-    (doc, draw) => {
-      let y = 10;
-      const lineGap = 3.8;
-      const smallLineGap = 3.4;
-
-      const writeCentered = (text, fontStyle, fontSize, gapAfter = 4.2) => {
-        doc.setFont('courier', fontStyle);
-        doc.setFontSize(fontSize);
-        for (const line of doc.splitTextToSize(String(text), 70)) {
-          if (draw) doc.text(line, 40, y, { align: 'center' });
-          y += gapAfter;
-        }
-      };
-
-      const writeWrapped = (text, x, maxWidth, fontStyle, fontSize, lineStep, extraAfter = 0.8) => {
-        doc.setFont('courier', fontStyle);
-        doc.setFontSize(fontSize);
-        const lines = doc.splitTextToSize(String(text || ''), maxWidth);
-        if (draw) {
-          doc.text(lines, x, y);
-        }
-        y += lines.length * lineStep + extraAfter;
-      };
-
-      writeCentered('ARP NATURALS', 'bold', 13, 5);
-      writeCentered('Homemade Products - Pure & Natural', 'normal', 8, 4);
-      writeCentered(
-        `Contact: ${LOCAL_WHATSAPP_NUMBER} | ${BUSINESS_DETAILS.owner || 'R. A. Aruna'}`,
-        'normal',
-        8,
-        5
-      );
-      writeCentered('----------------------------------------', 'normal', 8, 5);
-
-      writeCentered('ORDER REFERENCE', 'normal', 7, 4);
-      writeCentered(orderRef, 'bold', 8, 5);
-      writeCentered(`Date: ${orderDate}`, 'normal', 8, 5);
-      writeCentered('----------------------------------------', 'normal', 8, 5);
-
-      writeWrapped('CUSTOMER DETAILS:', 5, 70, 'bold', 8, lineGap, 0.8);
-      writeWrapped(`Name: ${customer.name || ''}`, 5, 70, 'normal', 8, lineGap, 0.6);
-      writeWrapped(`Phone: ${customer.phone || ''}`, 5, 70, 'normal', 8, lineGap, 0.6);
-      if (customer.email) {
-        writeWrapped(`Email: ${customer.email}`, 5, 70, 'normal', 8, lineGap, 0.6);
-      }
-      writeWrapped(`Address: ${fullAddress}`, 5, 70, 'normal', 8, lineGap, 1.5);
-
-      writeCentered('----------------------------------------', 'normal', 8, 4.5);
-
-      doc.setFont('courier', 'bold');
-      doc.setFontSize(8);
-      if (draw) {
-        doc.text('ITEM', 5, y);
-        doc.text('QTY', 56, y, { align: 'right' });
-        doc.text('TOTAL', 75, y, { align: 'right' });
-      }
-      y += 4;
-      writeCentered('----------------------------------------', 'normal', 8, 4.5);
-
-      items.forEach((item) => {
-        const lineTotal = item.price * item.quantity;
-
-        // Wrap full item name cleanly inside left 43mm column so QTY (56mm) & TOTAL (75mm) never collide
-        doc.setFont('courier', 'bold');
-        doc.setFontSize(8);
-        const nameLines = doc.splitTextToSize(String(item.name || ''), 43);
-        if (draw) {
-          doc.text(nameLines, 5, y);
-          doc.setFont('courier', 'normal');
-          doc.text(String(item.quantity), 56, y, { align: 'right' });
-          doc.text(`Rs. ${lineTotal}`, 75, y, { align: 'right' });
-        }
-        y += nameLines.length * lineGap + 0.6;
-
-        // Pack size & unit price breakdown on dedicated wrapped sub-line
-        doc.setFont('courier', 'normal');
-        doc.setFontSize(7);
-        const detailText = `Pack: ${item.weight || '100g'} | ${item.quantity} x Rs. ${item.price} each`;
-        const detailLines = doc.splitTextToSize(detailText, 68);
-        if (draw) {
-          doc.text(detailLines, 6, y);
-        }
-        y += detailLines.length * smallLineGap + 2.4;
-      });
-
-      y += 1.5;
-      writeCentered('----------------------------------------', 'normal', 8, 5);
-
-      doc.setFont('courier', 'bold');
-      doc.setFontSize(8.5);
-      if (draw) {
-        doc.text('SUBTOTAL:', 5, y);
-        doc.text(`Rs. ${subtotal}`, 75, y, { align: 'right' });
-      }
-      y += 5;
-
-      doc.setFont('courier', 'normal');
-      doc.setFontSize(7.2);
-      if (draw) {
-        doc.text('DELIVERY CHARGE:', 5, y);
-        doc.text(fee.replace('₹','Rs. '), 75, y, { align: 'right' });
-      }
-      y += 4.8;
-
-      doc.setFont('courier', 'bold');
-      doc.setFontSize(7.2);
-      if (draw) {
-        doc.text('FINAL PAYABLE:', 5, y);
-        doc.text(total.replace('₹','Rs. '), 75, y, { align: 'right' });
-      }
-      y += 5.5;
-
-      writeCentered('----------------------------------------', 'normal', 8, 4.8);
-
-      writeWrapped('PAYMENT METHOD: UPI', 5, 70, 'normal', 7.5, smallLineGap, 0.8);
-      writeWrapped('PAYMENT STATUS: '+payment, 5, 70, 'bold', 7.5, smallLineGap, 0.8);
-      writeWrapped('ORDER STATUS: '+status, 5, 70, 'normal', 7.5, smallLineGap, 2);
-
-      writeCentered('Order summary only - NOT a GST tax invoice.', 'normal', 7, 4);
-      writeCentered('THANK YOU FOR SHOPPING WITH ARP NATURALS', 'normal', 7, 4);
-
-      return y;
-    },
-    [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal, payment, status, fee, total]
-  );
-
   // Lazy-load jsPDF only when Download PDF is clicked
   const handleDownloadPDF = async () => {
     if (pdfStatus === 'downloading') return;
     setPdfState({ key: snapshotKey, status: 'downloading' });
 
     try {
-      const { jsPDF } = await import('jspdf');
-      const measureDoc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: [80, 400],
-      });
-      const measuredHeight = renderPdfContent(measureDoc, false);
-
-      const finalHeight = Math.max(165, Math.ceil(measuredHeight + 8));
-      const doc = new jsPDF({
-        orientation: 'portrait',
-        unit: 'mm',
-        format: [80, finalHeight],
-      });
-      renderPdfContent(doc, true);
-      doc.save(pdfFilename);
+      const {saveInvoice}=await import('../lib/invoice');
+      saveInvoice({orderRef,orderDate,customer,fullAddress,items,subtotal,fee,total,payment,status,pdfFilename});
       setPdfState({ key: snapshotKey, status: 'downloaded' });
     } catch (err) {
       console.error('PDF generation error:', err);
@@ -467,7 +325,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                   ? 'Bill PDF downloaded'
                   : pdfStatus === 'failed'
                     ? 'Retry PDF download'
-                    : 'Download bill PDF'}
+                    : 'Download invoice PDF'}
             </span>
           </button>
         </div>
@@ -797,7 +655,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                   ? 'Bill PDF downloaded (Save again)'
                   : pdfStatus === 'failed'
                     ? 'Retry PDF download'
-                    : 'Download bill PDF'}
+                    : 'Download invoice PDF'}
             </span>
           </button>
 

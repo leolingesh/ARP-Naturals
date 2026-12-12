@@ -1,26 +1,38 @@
+import MobileNav from './components/MobileNav';
 import './App.css';
 import {useCatalog} from './context/useCatalog';
 import PreferencesProvider from './context/PreferencesProvider';
 import ShopTools from './components/ShopTools';
 import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/Catalog';
-import Account from './pages/Account';
+
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import SampleNoticeBanner from './components/SampleNoticeBanner';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import CartDrawer from './components/CartDrawer';
-import SearchModal from './components/SearchModal';
+import {useCart} from './context/useCart';
 import Toast from './components/Toast';
 import ErrorBoundary from './components/ErrorBoundary';
 
 import Home from './pages/Home';
-import Shop from './pages/Shop';
-import ProductDetail from './pages/ProductDetail';
-import CartPage from './pages/CartPage';
 
+const CartDrawer = lazy(() => import('./components/CartDrawer'));
+const SearchModal = lazy(() => import('./components/SearchModal'));
+
+function Overlays(){
+  const {isCartOpen,isSearchOpen}=useCart();
+  return <Suspense fallback={null}>
+    {isCartOpen && <CartDrawer/>}
+    {isSearchOpen && <SearchModal/>}
+  </Suspense>;
+}
+
+const Account = lazy(() => import('./pages/Account'));
+const Shop = lazy(() => import('./pages/Shop'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const CartPage = lazy(() => import('./pages/CartPage'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 
 const About = lazy(() => import('./pages/About'));
@@ -39,7 +51,7 @@ const AdminArea = lazy(() => import('./pages/AdminArea'));
 
 // Scroll to top automatically when route changes
 function ScrollToTop() {
-  const { pathname, state } = useLocation();
+  const { pathname, state, hash } = useLocation();
   const {products}=useCatalog();
   useEffect(()=>{
     const product=products.find(item=>pathname==='/product/'+item.id);
@@ -58,9 +70,9 @@ function ScrollToTop() {
   },[pathname,products]);
 
   useEffect(() => {
-    if (state?.keepScroll) return;
+    if (state?.keepScroll || hash==='#reviews') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-  }, [pathname, state]);
+  }, [pathname, state, hash]);
 
   return null;
 }
@@ -77,7 +89,7 @@ export default function App() {
 
             <main id="main-content" className="site-main">
               <ErrorBoundary>
-                <Suspense fallback={<p role="status" className="route-loading">Loading page…</p>}>
+                <Suspense fallback={<div role="status" aria-label="Loading page" className="shop-skeleton"><i/><i/><i/></div>}>
                 <Routes>
                   <Route path="/" element={<Home />} />
                   <Route path="/shop" element={<Shop />} />
@@ -105,10 +117,10 @@ export default function App() {
             </main>
 
             <Footer />
+            <MobileNav />
 
             {/* Overlays & Modals */}
-            <CartDrawer />
-            <SearchModal />
+            <Overlays />
             <Toast />
           </div>
         </Router>

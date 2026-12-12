@@ -1,3 +1,4 @@
+import Reviews from '../components/Reviews';
 import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { useState, useRef, useEffect } from 'react';
@@ -460,6 +461,7 @@ export default function ProductDetail() {
         </div>
       </section>
 
+      <Reviews id={id}/>
       {/* Related Products Section */}
       <section className="related-products-section">
         <div className="section-container">
