@@ -1,3 +1,4 @@
+import {CatalogSection} from '../components/CatalogSection';
 import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { Link } from 'react-router-dom';
@@ -55,6 +56,7 @@ export default function Home() {
             </Link>
           </div>
 
+          <CatalogSection>
           <div className="products-grid">
             {featuredProducts.map((soap, idx) => (
               <AnimatedContent key={soap.id} distance={20} delay={idx * 70} duration={0.5}>
@@ -62,6 +64,7 @@ export default function Home() {
               </AnimatedContent>
             ))}
           </div>
+          </CatalogSection>
         </div>
       </section>
 

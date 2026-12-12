@@ -1,3 +1,4 @@
+import {useCatalog} from '../context/useCatalog';
 import {usePreferences} from '../context/preferences';
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
@@ -7,6 +8,7 @@ import Magnet from './reactbits/Magnet';
 
 export default function Navbar() {
   const {t}=usePreferences();
+  const {ready}=useCatalog();
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -90,7 +92,7 @@ export default function Navbar() {
           <Magnet strength={8}>
             <button
               type="button"
-              className="action-btn search-trigger"
+              className="action-btn search-trigger" disabled={!ready}
               onClick={() => { closeMobileMenu(); openSearch(); }}
               aria-label="Search products"
               title="Search products"
@@ -102,7 +104,7 @@ export default function Navbar() {
           <Magnet strength={8}>
             <button
               type="button"
-              className="action-btn bag-trigger"
+              className="action-btn bag-trigger" disabled={!ready}
               onClick={() => { closeMobileMenu(); openCart(); }}
               aria-label={`Shopping bag with ${totalItems} items`}
               title="Open Cart"

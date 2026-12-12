@@ -29,7 +29,7 @@ function Payment({order, amount}) {
 }
 
 export default function Fulfilment({order,admin,reload}) {
-  const {products,refresh}=useCatalog();
+  const {products,refresh,ready}=useCatalog();
   const {addToCart,openCart}=useCart();
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
@@ -91,7 +91,7 @@ export default function Fulfilment({order,admin,reload}) {
         <button className="btn btn-primary" disabled={busy}>Save details</button>
       </form>
     </details>}
-    {!admin && <button className="store-action" onClick={reorder}>Reorder at current prices</button>}
+    {!admin && <button className="store-action" disabled={!ready} onClick={reorder}>Reorder at current prices</button>}
     {canCancel && <button className="store-action cancel-order" disabled={busy} onClick={()=>{
       if(window.confirm('Cancel this order and return its items to stock?')) void update({status:'Cancelled'});
     }}>Cancel order</button>}

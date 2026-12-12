@@ -1,3 +1,4 @@
+import {CatalogSection, CatalogWarning} from './components/CatalogSection';
 import MobileNav from './components/MobileNav';
 import './App.css';
 import {useCatalog} from './context/useCatalog';
@@ -86,17 +87,18 @@ export default function App() {
             <SampleNoticeBanner />
             <ShopTools/>
             <Navbar />
+            <CatalogWarning/>
 
             <main id="main-content" className="site-main">
               <ErrorBoundary>
                 <Suspense fallback={<div role="status" aria-label="Loading page" className="shop-skeleton"><i/><i/><i/></div>}>
                 <Routes>
                   <Route path="/" element={<Home />} />
-                  <Route path="/shop" element={<Shop />} />
-                  <Route path="/product/:id" element={<ProductDetail />} />
-                  <Route path="/cart" element={<CartPage />} />
+                  <Route path="/shop" element={<CatalogSection><Shop /></CatalogSection>} />
+                  <Route path="/product/:id" element={<CatalogSection><ProductDetail /></CatalogSection>} />
+                  <Route path="/cart" element={<CatalogSection><CartPage /></CatalogSection>} />
                   <Route path="/account" element={<Account />} />
-                  <Route path="/checkout" element={<Checkout />} />
+                  <Route path="/checkout" element={<CatalogSection><Checkout /></CatalogSection>} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
 

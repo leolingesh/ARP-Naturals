@@ -1,6 +1,6 @@
 import { useCatalog } from '../context/useCatalog';
 import { CartContext } from './useCart';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 
 
 
@@ -57,26 +57,23 @@ function reconcileCart(parsed, PRODUCTS) {
 }
 
 export function CartProvider({ children }) {
-  const { products: PRODUCTS } = useCatalog();
-  const [cartItems, setCartItems] = useState(() => {
+  const {products: PRODUCTS, ready} = useCatalog();
+  // A pending catalog is not an empty cart. Restore only after live stock arrives.
+  const [savedItems,setCartItems] = useState(null);
+  const cartItems = useMemo(() => {
+    if (!ready) return [];
+    if (savedItems !== null) return reconcileCart(savedItems, PRODUCTS);
     try {
       return restoreCartFromStorage(localStorage.getItem(STORAGE_KEY), PRODUCTS);
-    } catch (e) {
-      console.error('Failed accessing localStorage for cart', e);
+    } catch {
       return [];
     }
-  });
+  }, [ready, PRODUCTS, savedItems]);
 
   const cartRef = useRef(cartItems);
   useEffect(() => {
     cartRef.current = cartItems;
   }, [cartItems]);
-
-  useEffect(() => {
-    const next = reconcileCart(cartRef.current, PRODUCTS);
-    cartRef.current = next;
-    setCartItems(next);
-  }, [PRODUCTS]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -85,12 +82,13 @@ export function CartProvider({ children }) {
 
   // Sync to localStorage
   useEffect(() => {
+    if (!ready) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
     } catch (e) {
       console.error('Failed writing cart to localStorage', e);
     }
-  }, [cartItems]);
+  }, [cartItems,ready]);
 
   const showToast = (message) => {
     if (toastTimerRef.current) {
@@ -103,7 +101,7 @@ export function CartProvider({ children }) {
   };
 
   const addToCart = (product, quantity = 1) => {
-    if (!product || !product.id) {
+    if (!ready || !product || !product.id) {
       return { added: 0, quantity: 0 };
     }
     const catalogProduct = PRODUCTS.find((p) => p.id === product.id) || product;

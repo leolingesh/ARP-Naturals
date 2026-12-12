@@ -86,3 +86,7 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
   .product-card .product-category { text-transform:none; font-size:.75rem; letter-spacing:0; }
   .product-card .product-price-block { gap:.12rem; }
 }
+
+.catalog-notice { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; justify-content:center; background:#f1f3ea; color:#294631; }
+.catalog-notice .store-action { margin:0; background:white; }
+.action-btn:disabled { opacity:.48; cursor:wait; }
