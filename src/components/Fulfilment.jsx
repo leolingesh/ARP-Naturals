@@ -3,12 +3,14 @@ import {supabase} from '../lib/supabase';
 import {useCatalog} from '../context/useCatalog';
 import {useCart} from '../context/useCart';
 
-import {merchant,online} from '../lib/upi';
+import {merchant,payee,paymentLink} from '../lib/upi';
+import DeliveryEstimate from './DeliveryEstimate';
+import {usePreferences} from '../context/preferences';
 
 function Payment({order, amount}) {
   const [qr,setQr]=useState('');
-  const params=new URLSearchParams({pa:merchant,pn:"ARP Natural's",tn:'ARP-'+order.id,am:amount,cu:'INR'});
-  const link='upi://pay?'+params.toString().replaceAll('+','%20');
+  const {t}=usePreferences();
+  const link=paymentLink(order.id,amount);
   useEffect(()=>{
     let active=true;
     import('qrcode').then(q=>q.default.toDataURL(link,{width:240})).then(value=>{
@@ -16,10 +18,12 @@ function Payment({order, amount}) {
     }).catch(()=>{if(active) setQr('failed');});
     return ()=>{active=false;};
   },[link]);
-  return <details className="upi-box"><summary>Pay ₹{amount} by UPI</summary>
-    <p>Verify the payee and amount in your UPI app. Pay only once.</p>
+  return <details className="upi-box"><summary>{t('Pay by UPI','UPI மூலம் செலுத்தவும்')} · ₹{amount}</summary>
+    <p><strong>{payee}</strong> · {merchant}</p>
+    <p>{t('Check the payee and amount before approving. Pay only once.','பெயரையும் தொகையையும் சரிபார்த்து ஒருமுறை மட்டும் செலுத்தவும்.')}</p>
     {qr && qr!=='failed' && <img src={qr} width="240" alt="Scan to pay with a UPI app" />}
-    <p>{merchant}</p><a className="btn btn-primary" href={link}>Open UPI app</a>
+    {qr==='failed' && <p role="alert">Unable to load QR. Open your UPI app below.</p>}
+    <a className="btn btn-primary" href={link}>{t('Open UPI app','UPI செயலியைத் திறக்க')}</a>
     <p>Use Google Pay, Paytm or another UPI app. The shop will confirm your payment after checking the bank credit.</p>
   </details>;
 }
@@ -74,8 +78,9 @@ export default function Fulfilment({order,admin,reload}) {
   return <div className="fulfilment">
     <p>{cancelled?'Cancelled':quoted?'Delivery ₹'+order.delivery_charge+' · Total ₹'+total:'Awaiting courier charge'} · {cancelled && pending?'No payment due':order.payment_status}</p>
     {!cancelled && (order.courier || order.tracking_id) && <p>Courier: {order.courier} · Tracking ID: {order.tracking_id}</p>}
-    {!admin && online && quoted && pending && !cancelled && <Payment key={total} amount={total} order={order}/>}
+    {!admin && quoted && pending && !cancelled && <Payment key={total} amount={total} order={order}/>}
     {admin && !cancelled && <details><summary>Delivery &amp; payment</summary>
+      {pending && <DeliveryEstimate items={order.items} admin/>}
       <form onSubmit={save}>
         <label>Courier charge (₹)<input type="number" name="delivery_charge" min="0" max="99999999" step="0.01" disabled={!pending} defaultValue={order.delivery_charge ?? ''}/></label>
         <label>Payment status<select name="payment_status" defaultValue={order.payment_status} disabled={order.payment_status==='Refunded'}>

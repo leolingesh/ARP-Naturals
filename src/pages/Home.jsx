@@ -71,7 +71,7 @@ export default function Home() {
           <ol>
             <li><strong>Build your bag</strong><span>Choose your products and add a courier address.</span></li>
             <li><strong>Send your order</strong><span>Review your receipt, then tap Send in WhatsApp.</span></li>
-            <li><strong>Confirm and pay</strong><span>Aruna confirms the courier charge and shares the UPI QR before dispatch.</span></li>
+            <li><strong>Confirm and pay</strong><span>Delivery is ₹50–₹60/kg. Once the shop confirms the total, pay via UPI in My orders.</span></li>
           </ol>
         </div>
       </section>

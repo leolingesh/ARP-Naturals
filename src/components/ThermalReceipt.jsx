@@ -714,7 +714,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                     * <strong>Notice:</strong> This order summary receipt is generated for customer review and is NOT a GST tax invoice.
                   </p>
                   <p className="disclaimer-text">
-                    * Courier charges are confirmed individually by ARP Natural&apos;s on WhatsApp based on parcel weight and PIN code.
+                    * Delivery is estimated at ₹50–₹60/kg. Check My orders for your confirmed total and UPI payment.
                   </p>
                   <p className="signoff-text">Pure • Natural • Handmade • With Love</p>
                   <p className="biz-signoff">Thanks &amp; Regards, {BUSINESS_DETAILS.owner || 'R. A. Aruna'}</p>

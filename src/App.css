@@ -28,3 +28,9 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
   .night body { background:#faf7f2; min-height:100vh; }
   .night img,.night .thermal-receipt-paper { filter:invert(1) hue-rotate(180deg); }
 }
+
+.delivery-estimate, .upi-box { padding: 1rem; border-radius: .75rem; background: #f0f4eb; color: #294b38; margin-block: .85rem; font-size: .94rem; }
+.delivery-estimate p, .upi-box p { margin: .35rem 0; }
+.upi-box img { display: block; margin: .75rem auto; height: auto; }
+.upi-box summary { font-size: 1.05rem; }
+.upi-box a { margin-block: .5rem; }

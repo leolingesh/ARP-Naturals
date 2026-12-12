@@ -48,14 +48,14 @@ export default function ShippingPolicy() {
                 <h2>1. Delivery Charges Policy</h2>
               </div>
               <p>
-                Because ARP Natural&apos;s operates on genuine handcrafted micro-batch production, <strong>delivery charges are not an arbitrary flat fee</strong>.
+                Delivery costs approximately <strong>₹50–₹60 per kg</strong> based on packed parcel weight.
               </p>
               <div className="policy-highlight-box">
                 <AlertCircle size={20} className="highlight-icon" />
                 <div>
-                  <strong>Confirmed Directly on WhatsApp:</strong>
+                  <strong>Final delivery charge</strong>
                   <p>
-                    Courier shipping charges depend directly on your destination PIN code and parcel weight (in grams). The exact fee is calculated transparently and confirmed with you directly on WhatsApp (+91 {BUSINESS_DETAILS.phone}) before payment.
+                    The bag estimate uses labelled product weights. Bottles sold by volume and packaging are weighed before dispatch. Check My orders for the confirmed charge before paying.
                   </p>
                 </div>
               </div>
@@ -85,7 +85,7 @@ export default function ShippingPolicy() {
                 <h2>3. Cash on Delivery (COD) Policy</h2>
               </div>
               <p>
-                <strong>Cash on Delivery (COD) is NOT available.</strong> As a small homemade business crafting authentic natural goods with raw botanical butters and herbs, all orders are prepaid via official UPI QR codes shared directly by the founder.
+                <strong>Cash on Delivery (COD) is NOT available.</strong> As a small homemade business crafting authentic natural goods with raw botanical butters and herbs, orders are prepaid using the UPI link or QR in My orders.
               </p>
             </div>
           </AnimatedContent>

@@ -1,5 +1,5 @@
 import {usePreferences} from '../context/preferences';
-import {online} from '../lib/upi';
+import DeliveryEstimate from '../components/DeliveryEstimate';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
 import {receipt} from '../lib/orders';
@@ -10,7 +10,6 @@ import {
   Sparkles,
   ArrowLeft,
   QrCode,
-  AlertCircle,
   Truck,
   CheckCircle2,
   Pencil
@@ -471,7 +470,7 @@ function OrderForm({userId,saved}) {
                     </div>
                   </div>
                   <p className="method-subtext">
-                    {online?'After the shop adds the courier charge, open My orders to pay by UPI.':'Send your receipt on WhatsApp. The shop will confirm the total and share the UPI QR.'} The shop dispatches after verifying payment.
+                    {t('Once the shop confirms delivery, open My orders to pay via UPI app or QR.','கடை கட்டணத்தை உறுதி செய்ததும் என் ஆர்டர்கள் பகுதியில் UPI அல்லது QR மூலம் பணம் செலுத்தவும்.')} The shop dispatches after verifying payment.
                   </p>
                 </div>
               </div>
@@ -551,13 +550,7 @@ function OrderForm({userId,saved}) {
                 <span className="grand-total-val pending-note">{t('To be confirmed by shop','கடை உறுதி செய்யும்')}</span>
               </div>
 
-              {/* Delivery Charge Clarification Note */}
-              <div className="delivery-policy-note">
-                <AlertCircle size={16} className="note-icon" />
-                <p>
-                  <strong>Delivery Charge Policy:</strong> Courier charges depend on your delivery PIN code and package weight. ARP Natural&apos;s will calculate the exact charge and confirm your final payable total directly on WhatsApp.
-                </p>
-              </div>
+              <DeliveryEstimate items={cartItems}/>
 
               {/* Customization Note */}
               <div className="customization-reminder">

@@ -53,7 +53,7 @@ export default function CartDrawer() {
             <div className="progress-labels" style={{ justifyContent: 'center' }}>
               <span style={{ fontSize: '0.82rem', color: '#536B50', textAlign: 'center' }}>
                 <Sparkles size={13} style={{ display: 'inline', marginRight: 4 }} />
-                Delivery charges confirmed by shop on WhatsApp
+                {t('Delivery ₹50–₹60/kg','விநியோகம் கிலோவுக்கு ₹50–₹60')}
               </span>
             </div>
           </div>
@@ -159,7 +159,7 @@ export default function CartDrawer() {
               <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>{t('To be confirmed','உறுதிப்படுத்தப்படும்')}</span>
             </div>
             <p className="subtotal-note">
-              Courier charges calculated upon WhatsApp review. Seed paper wrapping included.
+              The shop confirms the final charge after weighing the parcel.
             </p>
 
             <div className="drawer-cta-group">

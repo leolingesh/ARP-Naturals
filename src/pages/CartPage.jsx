@@ -1,3 +1,4 @@
+import DeliveryEstimate from '../components/DeliveryEstimate';
 import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ArrowLeft, ArrowRight, ShoppingBag, ShieldCheck, Sparkles, Heart } from 'lucide-react';
@@ -68,7 +69,7 @@ export default function CartPage() {
         <div className="cart-shipping-banner">
           <div className="shipping-text-row">
             <span>
-              <Sparkles size={16} /> Delivery charges are calculated individually and confirmed directly by ARP Natural&apos;s on WhatsApp based on your destination PIN code.
+              <Sparkles size={16} /> {t('Delivery ₹50–₹60 per kg, based on packed weight.','பார்சல் எடைக்கு ஏற்ப கிலோவுக்கு ₹50–₹60.')}
             </span>
           </div>
         </div>
@@ -188,6 +189,7 @@ export default function CartPage() {
                 <span className="summary-val free-tag">Complimentary Seed Paper</span>
               </div>
 
+              <DeliveryEstimate items={cartItems}/>
               <div className="summary-divider"></div>
 
               <div className="summary-row grand-total-row">
@@ -197,7 +199,7 @@ export default function CartPage() {
                 </span>
               </div>
               <p className="tax-inclusive-note">
-                * Shop confirms courier delivery charges directly on WhatsApp based on your destination PIN code.
+                * Check My orders for the confirmed total before paying.
               </p>
 
               {/* Checkout CTA */}
