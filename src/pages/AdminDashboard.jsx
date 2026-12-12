@@ -43,7 +43,7 @@ function ProductEditor({product,onSaved}) {
         const changed = Object.entries(row).filter(([key,value]) => String(value) !== String(product[key]));
         if (!changed.length) { await onSaved(); return; }
         query = table.update(Object.fromEntries(changed)).eq('id',product.id);
-        for (const [key] of changed) query = query.eq(key, product[key]);
+        for (const [key] of changed) query = query.eq(key, product.storedValues?.[key] ?? product[key]);
       } else {
         query = table.insert({...row,id:crypto.randomUUID()});
       }

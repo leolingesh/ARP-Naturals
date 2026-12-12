@@ -4844,7 +4844,7 @@ ul, ol {
   position: relative;
   user-select: none;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y pinch-zoom;
   transition: transform 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28), box-shadow 0.2s ease, margin-top 0.4s ease;
 }
 
@@ -6805,4 +6805,43 @@ ul, ol {
 @media (max-width: 640px) {
   .receipt-action-banner { padding: 16px; }
   .banner-left { max-width: 100%; }
+}
+
+/* Keep the subject in frame for portrait and panoramic product photos. */
+img[src$="/abc-soap.webp"] { object-position: 50% 28%; }
+img[src$="/honey-soap.webp"], img[src$="/fresh-goat-milk-soap.webp"] { object-position: 50% 95%; }
+img[src$="/herbal-soap.webp"] { object-position: 39% 50%; }
+
+.receipt-meta-row { gap:.6rem; }
+.receipt-meta-row .mono-val { min-width:0; overflow-wrap:anywhere; }
+.receipt-action-banner .copy-ref-btn { min-height:36px; padding:.35rem .65rem; }
+.receipt-bottom-actions .whatsapp-primary-btn {
+  background:#17633f !important;
+  border-color:#17633f !important;
+  box-shadow:none;
+}
+@media (max-width: 700px) {
+  .receipt-action-banner .receipt-quick-buttons,
+  .receipt-bottom-actions .receipt-secondary-actions {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    width:100%;
+    gap:.65rem;
+  }
+  .receipt-quick-buttons .btn, .receipt-bottom-actions .btn {
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    padding:.75rem .5rem;
+    text-transform:none;
+    letter-spacing:normal;
+    white-space:normal;
+    font-size:.95rem;
+    line-height:1.35;
+    text-align:center;
+  }
+  .receipt-quick-buttons svg, .receipt-bottom-actions svg { flex:none; }
+  .receipt-action-banner .banner-left { gap:.6rem; align-items:flex-start; }
+  .banner-left .ref-code { letter-spacing:normal; font-size:.84rem; }
+  .receipt-meta-row .mono-label { flex-shrink:0; }
 }

@@ -1,12 +1,19 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {DEFAULT_FALLBACK_IMAGE} from '../config/images';
 import {PRODUCTS} from '../data/products';
 import {supabase,isSupabaseConfigured} from '../lib/supabase';
 
 import { Catalog } from './useCatalog';
-const originals = new Map(PRODUCTS.map(p => [p.id,p]));
+// Keep the local catalogue and older database seeds consistent.
+const correctABC = text => text?.replace(/\bApple\b/g, 'Amla');
+const catalog = PRODUCTS.map(p => p.id === 'soap-1' ? {
+  ...p, subtitle:correctABC(p.subtitle), description:correctABC(p.description),
+  ingredients:p.ingredients.map(correctABC)
+} : p);
+const originals = new Map(catalog.map(p => [p.id,p]));
 
 export function CatalogProvider({children}) {
-  const [products,setProducts] = useState(isSupabaseConfigured ? null : PRODUCTS);
+  const [products,setProducts] = useState(isSupabaseConfigured ? null : catalog);
   const [error,setError] = useState('');
   const requestNumber = useRef(0);
   const refresh = useCallback(async () => {
@@ -18,8 +25,16 @@ export function CatalogProvider({children}) {
     setError('');
     setProducts(data.map(row => {
       const base = originals.get(row.id);
-      return {ingredients:[], benefits:[], ...base, ...row,
-        images:base && base.image === row.image ? base.images : [row.image].filter(Boolean)};
+      // Resolve legacy seed values without replacing an admin's custom photo.
+      const legacy = row.image === DEFAULT_FALLBACK_IMAGE ||
+        (row.id === 'soap-8' && row.image === '/images/products/charcoal-soap-real.jpg');
+      const image = legacy && base ? base.image : row.image;
+      const description = row.id === 'soap-1'
+        ? correctABC(row.description)
+        : row.description;
+      return {ingredients:[], benefits:[], ...base, ...row, image, description,
+        storedValues:{image:row.image, description:row.description},
+        images:base && base.image === image ? base.images : [image].filter(Boolean)};
     }));
   },[]);
   useEffect(() => {

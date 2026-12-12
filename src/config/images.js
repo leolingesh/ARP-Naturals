@@ -77,9 +77,9 @@ export const PRODUCT_IMAGE_REGISTRY = {
     label: 'Carrot soap 100g (Original Photo)',
   },
   'soap-8': {
-    src: '/images/products/charcoal-soap-real.jpg',
+    src: '/images/products/charcoal-soap.webp',
     isOriginalPhoto: true,
-    label: 'Charcoal soap 100g (Original Studio Photo)',
+    label: 'Charcoal soap 100g (Original Photo)',
   },
   'soap-9': {
     src: '/images/products/goat-milk-saffron-soap.jpg',
@@ -218,15 +218,15 @@ export const PRODUCT_IMAGE_REGISTRY = {
     label: 'Herbal Hair Growth Oil 1000ml (Original Photo)',
   },
 
-  // --- 2. Rate Chart 100g Soaps Pending Client Photos (Fallback Illustration, Never Substituted) ---
-  'soap-1': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'ABC soap 100g' },
-  'soap-5': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Antibiotic soap 100g' },
-  'soap-11': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Goat milk soap 100g' },
-  'soap-13': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Honey soap 100g' },
-  'soap-14': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Herbal soap 100g' },
-  'soap-15': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Hibiscus soap 100g' },
-  'soap-19': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Moringa soap 100g' },
-  'soap-21': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Mysore dal soap 100g' },
+  'soap-1': { src: '/images/products/abc-soap.webp', isOriginalPhoto: true, label: 'ABC soap 100g' },
+  'soap-5': { src: '/images/products/antibiotic-soap.webp', isOriginalPhoto: true, label: 'Antibiotic soap 100g' },
+  'soap-11': { src: '/images/products/fresh-goat-milk-soap.webp', isOriginalPhoto: true, label: 'Goat milk soap 100g' },
+  'soap-13': { src: '/images/products/honey-soap.webp', isOriginalPhoto: true, label: 'Honey soap 100g' },
+  'soap-14': { src: '/images/products/herbal-soap.webp', isOriginalPhoto: true, label: 'Herbal soap 100g' },
+  'soap-15': { src: '/images/products/hibiscus-soap.webp', isOriginalPhoto: true, label: 'Hibiscus soap 100g' },
+  'soap-19': { src: '/images/products/moringa-soap.webp', isOriginalPhoto: true, label: 'Moringa soap 100g' },
+  'soap-21': { src: '/images/products/mysore-dal-soap.webp', isOriginalPhoto: true, label: 'Mysore dal soap 100g' },
+  // Soaps awaiting photos
   'soap-23': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Nalungu maavu soap 100g' },
   'soap-25': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Orange peel powder soap 100g' },
   'soap-27': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Potato soap 100g' },

@@ -4,7 +4,7 @@ import {useState} from 'react';
 import {Link, Navigate, useSearchParams} from 'react-router-dom';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
-import {ChevronDown, KeyRound, LogOut, Store} from 'lucide-react';
+import {Eye, EyeOff, Leaf, ChevronDown, KeyRound, LogOut, Store} from 'lucide-react';
 import './Account.css';
 import OrderList from '../components/OrderList';
 
@@ -47,6 +47,7 @@ export default function Account() {
   const {t}=usePreferences();
   const {user,loading,isConfigured,signOut}=useAuth();
   const [params]=useSearchParams();
+  const [visible,setVisible]=useState(false);
   const [register,setRegister]=useState(false);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState('');
@@ -86,12 +87,29 @@ export default function Account() {
       <OrderList key={user.id} userId={user.id}/>
     </div>;
   }
-  return <div className="section-container store-account"><h1>{register?t('Create an account','கணக்கு உருவாக்கவும்'):t('Customer sign in','வாடிக்கையாளர் உள்நுழைவு')}</h1>
-    <form className="store-panel" onSubmit={submit}>
-      <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-      <label>Password<input name="password" type="password" minLength={register?8:1} autoComplete={register?'new-password':'current-password'} required /></label>
-      <button className="btn btn-primary" disabled={busy || !isConfigured}>{register?t('Create account','கணக்கை உருவாக்கு'):t('Sign in','உள்நுழைக')}</button>
-      <button type="button" onClick={()=>{setRegister(!register);setMessage('');}}>{register?'Already registered? Sign in':'New customer? Create an account'}</button>
+  return <section className="customer-access store-panel">
+    <header>
+      <Leaf size={26} aria-hidden="true"/>
+      <h1>{register?t('Create an account','கணக்கு உருவாக்கவும்'):t('Customer sign in','வாடிக்கையாளர் உள்நுழைவு')}</h1>
+      <p>{params.get('next')==='checkout' ? t('Continue to checkout','ஆர்டரைத் தொடரவும்') :
+        t('Track your orders, payments and deliveries.','ஆர்டர், கட்டணம் மற்றும் டெலிவரி விவரங்களைப் பார்க்கவும்.')}</p>
+    </header>
+    <form onSubmit={submit}>
+      <label>{t('Email','மின்னஞ்சல்')}<input name="email" type="email" autoComplete="email" required /></label>
+      <label htmlFor="customer-password">{t('Password','கடவுச்சொல்')}</label>
+      <div className="password-entry">
+        <input id="customer-password" key={String(register)} name="password" type={visible?'text':'password'} minLength={register?8:1} autoComplete={register?'new-password':'current-password'} required />
+        <button type="button" aria-label={visible?t('Hide password','கடவுச்சொல்லை மறை'):t('Show password','கடவுச்சொல்லைக் காட்டு')} onClick={()=>setVisible(!visible)}>
+          {visible?<EyeOff size={19}/>:<Eye size={19}/>}
+        </button>
+      </div>
+      {register && <small>{t('Use at least 8 characters.','குறைந்தது 8 எழுத்துகள் தேவை.')}</small>}
+      <button className="btn btn-primary" disabled={busy || !isConfigured}>{busy?t('Please wait…','காத்திருக்கவும்…'):register?t('Create account','கணக்கை உருவாக்கு'):t('Sign in','உள்நுழைக')}</button>
       <p role="status">{isConfigured?message:'Customer sign-in is waiting for store setup.'}</p>
-    </form>{!register && isConfigured && <ForgotPassword/>}</div>;
+    </form>
+    {!register && isConfigured && <ForgotPassword/>}
+    <button className="access-switch" type="button" disabled={busy} onClick={()=>{setRegister(!register);setVisible(false);setMessage('');}}>
+      {register?t('Already registered? Sign in','ஏற்கனவே கணக்கு உள்ளதா? உள்நுழைக'):t('New customer? Create an account','புதியவரா? கணக்கு உருவாக்கவும்')}
+    </button>
+  </section>;
 }

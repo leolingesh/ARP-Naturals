@@ -114,7 +114,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
   }, [isValidOrder, isTorn, printState]);
 
   const handlePointerDown = (e) => {
-    if (isTorn || printState !== 'printed') return;
+    if (e.pointerType !== 'mouse' || e.button !== 0 || isTorn || printState !== 'printed') return;
     setIsDragging(true);
     startPointerRef.current = { x: e.clientX, y: e.clientY };
     if (e.currentTarget?.setPointerCapture) {
@@ -170,10 +170,10 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       const writeCentered = (text, fontStyle, fontSize, gapAfter = 4.2) => {
         doc.setFont('courier', fontStyle);
         doc.setFontSize(fontSize);
-        if (draw) {
-          doc.text(text, 40, y, { align: 'center' });
+        for (const line of doc.splitTextToSize(String(text), 70)) {
+          if (draw) doc.text(line, 40, y, { align: 'center' });
+          y += gapAfter;
         }
-        y += gapAfter;
       };
 
       const writeWrapped = (text, x, maxWidth, fontStyle, fontSize, lineStep, extraAfter = 0.8) => {
@@ -196,7 +196,8 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       );
       writeCentered('----------------------------------------', 'normal', 8, 5);
 
-      writeCentered(`ORDER REF: ${orderRef}`, 'bold', 8.5, 4.2);
+      writeCentered('ORDER REFERENCE', 'normal', 7, 4);
+      writeCentered(orderRef, 'bold', 8, 5);
       writeCentered(`Date: ${orderDate}`, 'normal', 8, 5);
       writeCentered('----------------------------------------', 'normal', 8, 5);
 
@@ -734,7 +735,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                 title="Tear off receipt"
               >
                 <Scissors size={16} />
-                <span>Drag paper or Click to Tear Receipt (optional)</span>
+                <span>Tear off receipt (optional)</span>
                 <ChevronDown size={14} className="bounce-arrow" />
               </button>
             </div>
@@ -755,11 +756,11 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
           className="btn btn-primary btn-lg whatsapp-primary-btn"
         >
           <MessageCircle size={22} />
-          <span>Continue to WhatsApp ({DISPLAY_WHATSAPP_NUMBER})</span>
+          <span>Continue to WhatsApp</span>
         </a>
 
         <p className="pdf-whatsapp-note">
-          Opens WhatsApp with one itemized order message pre-filled. You still need to tap <strong>Send</strong> inside WhatsApp.
+          Your order will open in a chat with {DISPLAY_WHATSAPP_NUMBER}. Tap <strong>Send</strong> inside WhatsApp.
         </p>
 
         {pdfStatus === 'failed' && (
