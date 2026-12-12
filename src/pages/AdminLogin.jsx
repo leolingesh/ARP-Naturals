@@ -1,3 +1,4 @@
+import {ForgotPassword} from '../components/AccountSecurity';
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Lock, Mail, Eye, EyeOff, ShieldCheck, AlertCircle, ArrowLeft, KeyRound, Sparkles } from 'lucide-react';
@@ -152,6 +153,7 @@ export default function AdminLogin() {
               )}
             </button>
           </form>
+          {isConfigured && <ForgotPassword/>}
 
           {/* Security Notice */}
           <div className="admin-security-footer">

@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -11,9 +12,11 @@ import FadeContent from '../components/reactbits/FadeContent';
 import ShinyText from '../components/reactbits/ShinyText';
 
 export default function Shop() {
+  const {t,wishlist}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const savedOnly=searchParams.get('saved')==='1';
   const searchInput = searchParams.get('q') || '';
   const categoryParam = searchParams.get('category');
   const selectedCategory = CATEGORIES.includes(categoryParam) ? categoryParam : 'All';
@@ -37,6 +40,7 @@ export default function Shop() {
     return PRODUCTS.filter((item) => {
       if (!item || typeof item !== 'object') return false;
 
+      if(savedOnly && !wishlist.includes(item.id)) return false;
       // 1. Category check
       const itemCat = typeof item.category === 'string' ? item.category : '';
       const matchesCategory = selectedCategory === 'All' || itemCat.toLowerCase() === selectedCategory.toLowerCase();
@@ -75,9 +79,9 @@ export default function Shop() {
       if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
       return 0; // Default catalog order
     });
-  }, [selectedCategory, searchInput, sortBy, PRODUCTS]);
+  }, [selectedCategory, searchInput, sortBy, PRODUCTS, savedOnly, wishlist]);
 
-  const hasActiveFilters = selectedCategory !== 'All' || (searchInput || '').trim() !== '' || sortBy !== 'featured';
+  const hasActiveFilters = savedOnly || selectedCategory !== 'All' || (searchInput || '').trim() !== '' || sortBy !== 'featured';
 
   return (
     <div className="shop-page">
@@ -89,11 +93,11 @@ export default function Shop() {
               <ShinyText text="Original Rate Chart & Catalog" speed={4} />
             </span>
             <h1 className="shop-banner-title">
-              <BlurText text="ARP Natural's Homemade Products" delay={60} animateBy="words" />
+              <BlurText text={savedOnly?t('Wishlist','விருப்பங்கள்'):t("ARP Natural's Homemade Products","ARP இயற்கைப் பொருட்கள்")} delay={60} animateBy="words" />
             </h1>
             <FadeContent blur={true} duration={0.7} delay={150}>
               <p className="shop-banner-desc">
-                All 38 natural handmade soaps (100g), specialty Three Layer Soap, and Herbal Hair Growth Oil. Made with natural herbs and oils. All customized soaps extra Rs. 10.
+                {savedOnly?t('Saved on this device.','இந்தச் சாதனத்தில் சேமிக்கப்பட்டவை.'):t('Handmade soaps and herbal hair oils. Custom soaps cost ₹10 extra.','கைவினை சோப்புகள் மற்றும் மூலிகை எண்ணெய்கள். தனிப்பயன் சோப்புக்கு ₹10 கூடுதல்.')}
               </p>
             </FadeContent>
           </div>
@@ -112,7 +116,7 @@ export default function Shop() {
                 type="text"
                 value={searchInput}
                 onChange={(event) => updateFilter('q', event.target.value)}
-                placeholder="Search by ingredient, aroma, or skin type..."
+                placeholder={t('Search products or ingredients','பொருட்களைத் தேடுங்கள்')}
                 className="shop-search-input"
                 aria-label="Search soaps"
               />
@@ -132,7 +136,7 @@ export default function Shop() {
             <div className="shop-sort-wrap">
               <label htmlFor="shop-sort-select" className="sort-label">
                 <SlidersHorizontal size={15} />
-                <span>Sort by:</span>
+                <span>{t('Sort by:','வரிசை')}</span>
               </label>
               <select
                 id="shop-sort-select"
@@ -140,10 +144,10 @@ export default function Shop() {
                 onChange={(event) => updateFilter('sort', event.target.value === 'featured' ? '' : event.target.value)}
                 className="shop-sort-select"
               >
-                <option value="featured">Featured Collection</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="name">Alphabetical (A-Z)</option>
+                <option value="featured">{t('Featured Collection','சிறப்பு பொருட்கள்')}</option>
+                <option value="price-low">{t('Price: Low to High','விலை குறைவிலிருந்து அதிகம்')}</option>
+                <option value="price-high">{t('Price: High to Low','விலை அதிகத்திலிருந்து குறைவு')}</option>
+                <option value="name">{t('Alphabetical (A-Z)','அகர வரிசை')}</option>
               </select>
             </div>
           </div>
@@ -199,7 +203,7 @@ export default function Shop() {
               <div className="empty-icon-wrap">
                 <Sparkles size={40} />
               </div>
-              <h3 className="empty-title">No products found matching your search</h3>
+              <h3 className="empty-title">{savedOnly?t('No matching saved products','பொருத்தமான பொருட்கள் இல்லை'):t('No matching products','பொருட்கள் இல்லை')}</h3>
               <p className="empty-desc">
                 We couldn&apos;t find any soaps or products matching &quot;{searchInput}&quot; in the &quot;{selectedCategory}&quot; collection. Try checking your spelling, using broader keywords, or clearing your filters.
               </p>

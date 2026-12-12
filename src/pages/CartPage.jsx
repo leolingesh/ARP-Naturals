@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
 import { Trash2, Plus, Minus, ArrowLeft, ArrowRight, ShoppingBag, ShieldCheck, Sparkles, Heart } from 'lucide-react';
 import { useCart } from '../context/useCart';
@@ -6,6 +7,7 @@ import ShinyText from '../components/reactbits/ShinyText';
 import Magnet from '../components/reactbits/Magnet';
 
 export default function CartPage() {
+  const {t}=usePreferences();
   const { cartItems, updateQuantity, removeFromCart, clearCart, subtotal, totalItems } = useCart();
 
   if (cartItems.length === 0) {
@@ -16,14 +18,14 @@ export default function CartPage() {
             <div className="empty-cart-icon">
               <ShoppingBag size={56} strokeWidth={1.2} />
             </div>
-            <h1 className="empty-page-title">Your Shopping Bag is Currently Empty</h1>
+            <h1 className="empty-page-title">{t('Your Shopping Bag is Currently Empty','உங்கள் பை காலியாக உள்ளது')}</h1>
             <p className="empty-page-subtitle">
               You haven&apos;t added any natural soaps to your bag yet. Explore our cold-processed bars formulated with raw unrefined butters and plant essences.
             </p>
             <div className="empty-page-actions">
               <Magnet strength={12}>
                 <Link to="/shop" className="btn btn-primary">
-                  <span>Browse All Products</span>
+                  <span>{t('Browse All Products','அனைத்தையும் காண்க')}</span>
                   <ArrowRight size={16} />
                 </Link>
               </Magnet>
@@ -58,7 +60,7 @@ export default function CartPage() {
             aria-label="Clear all items from bag"
           >
             <Trash2 size={15} />
-            <span>Clear Bag</span>
+            <span>{t('Clear Bag','பையை காலி செய்க')}</span>
           </button>
         </div>
 
@@ -76,10 +78,10 @@ export default function CartPage() {
           {/* Items Table */}
           <div className="cart-items-column">
             <div className="cart-items-table-header">
-              <span className="col-product">Product</span>
-              <span className="col-price">Price</span>
-              <span className="col-qty">Quantity</span>
-              <span className="col-total">Total</span>
+              <span className="col-product">{t('Product','பொருள்')}</span>
+              <span className="col-price">{t('Price','விலை')}</span>
+              <span className="col-qty">{t('Quantity','அளவு')}</span>
+              <span className="col-total">{t('Total','மொத்தம்')}</span>
             </div>
 
             <div className="cart-items-list">
@@ -167,17 +169,17 @@ export default function CartPage() {
           {/* Order Summary Column */}
           <div className="cart-summary-column">
             <div className="order-summary-card">
-              <h2 className="summary-title">Order Summary</h2>
+              <h2 className="summary-title">{t('Order Summary','ஆர்டர் விவரம்')}</h2>
 
               <div className="summary-row">
-                <span>Bag Subtotal</span>
+                <span>{t('Bag Subtotal','பொருட்களின் விலை')}</span>
                 <span className="summary-val bold-text">₹{subtotal}</span>
               </div>
 
               <div className="summary-row">
-                <span>Delivery Charge</span>
+                <span>{t('Delivery Charge','விநியோகக் கட்டணம்')}</span>
                 <span className="summary-val" style={{ color: '#536B50', fontWeight: 600 }}>
-                  To be confirmed by shop
+                  {t('To be confirmed by shop','கடை உறுதி செய்யும்')}
                 </span>
               </div>
 
@@ -189,9 +191,9 @@ export default function CartPage() {
               <div className="summary-divider"></div>
 
               <div className="summary-row grand-total-row">
-                <span>Final Payable Amount</span>
+                <span>{t('Final Payable Amount','செலுத்த வேண்டிய தொகை')}</span>
                 <span className="grand-total-val pending-note">
-                  To be confirmed by shop
+                  {t('To be confirmed by shop','கடை உறுதி செய்யும்')}
                 </span>
               </div>
               <p className="tax-inclusive-note">
@@ -205,7 +207,7 @@ export default function CartPage() {
                   className="btn btn-primary checkout-btn"
                   style={{ marginTop: 16, width: '100%' }}
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{t('Proceed to Checkout','ஆர்டர் செய்ய')}</span>
                   <ArrowRight size={16} />
                 </Link>
               </Magnet>

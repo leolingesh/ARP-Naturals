@@ -35,6 +35,9 @@ export function AuthProvider({ children }) {
     const { data: authListener } = supabase.auth.onAuthStateChange(
       (_event, updatedSession) => {
         if (mounted) {
+          if (_event === 'PASSWORD_RECOVERY' && !window.location.search.includes('reset=1')) {
+            window.location.replace('/account?reset=1');
+          }
           setSession(updatedSession || null);
           setUser(updatedSession?.user || null);
           setLoading(false);

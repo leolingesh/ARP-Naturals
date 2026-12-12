@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import useModalFocus from './useModalFocus';
 import { Link } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useCart } from '../context/useCart';
 import Magnet from './reactbits/Magnet';
 
 export default function CartDrawer() {
+  const {t}=usePreferences();
   const {
     isCartOpen,
     closeCart,
@@ -33,7 +35,7 @@ export default function CartDrawer() {
           <div className="drawer-title-row">
             <div className="drawer-title-flex">
               <ShoppingBag size={20} />
-              <h2 className="drawer-title">Shopping Bag</h2>
+              <h2 className="drawer-title">{t('Shopping Bag','பொருள் பை')}</h2>
               <span className="drawer-count">({totalItems})</span>
             </div>
             <button
@@ -64,7 +66,7 @@ export default function CartDrawer() {
               <div className="empty-cart-icon-wrap">
                 <ShoppingBag size={48} strokeWidth={1.2} />
               </div>
-              <h3 className="empty-cart-title">Your shopping bag is empty</h3>
+              <h3 className="empty-cart-title">{t('Your shopping bag is empty','உங்கள் பை காலியாக உள்ளது')}</h3>
               <p className="empty-cart-desc">
                 Discover our gentle botanical cold-process soaps, crafted with raw unrefined butters and soothing plant extracts.
               </p>
@@ -149,12 +151,12 @@ export default function CartDrawer() {
         {cartItems.length > 0 && (
           <div className="drawer-footer">
             <div className="subtotal-row">
-              <span className="subtotal-label">Product Subtotal</span>
+              <span className="subtotal-label">{t('Product Subtotal','பொருட்களின் விலை')}</span>
               <span className="subtotal-amount">₹{subtotal}</span>
             </div>
             <div className="subtotal-row" style={{ marginTop: 4, marginBottom: 8 }}>
-              <span style={{ fontSize: '0.85rem', color: '#5F6659' }}>Delivery Charge</span>
-              <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>To be confirmed</span>
+              <span style={{ fontSize: '0.85rem', color: '#5F6659' }}>{t('Delivery Charge','விநியோகக் கட்டணம்')}</span>
+              <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>{t('To be confirmed','உறுதிப்படுத்தப்படும்')}</span>
             </div>
             <p className="subtotal-note">
               Courier charges calculated upon WhatsApp review. Seed paper wrapping included.
@@ -168,7 +170,7 @@ export default function CartDrawer() {
                   className="btn btn-primary drawer-btn"
                   style={{ width: '100%' }}
                 >
-                  <span>Proceed to Checkout</span>
+                  <span>{t('Proceed to Checkout','ஆர்டர் செய்ய')}</span>
                   <ArrowRight size={16} />
                 </Link>
               </Magnet>
@@ -178,7 +180,7 @@ export default function CartDrawer() {
                 onClick={closeCart}
                 className="btn btn-secondary drawer-btn"
               >
-                <span>View Full Bag</span>
+                <span>{t('View Full Bag','பையைப் பார்க்க')}</span>
               </Link>
             </div>
 

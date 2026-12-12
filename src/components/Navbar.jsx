@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ShoppingBag, Search, Menu, X, UserRound, Sparkles } from 'lucide-react';
@@ -5,6 +6,7 @@ import { useCart } from '../context/useCart';
 import Magnet from './reactbits/Magnet';
 
 export default function Navbar() {
+  const {t}=usePreferences();
   const { totalItems, openCart, openSearch } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -67,16 +69,16 @@ export default function Navbar() {
         {/* Desktop Navigation Links */}
         <nav className="desktop-nav" aria-label="Main Navigation">
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end>
-            Home
+            {t('Home','முகப்பு')}
           </NavLink>
           <NavLink to="/shop" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Rate Chart & Shop
+            {t('Rate Chart & Shop','விலைப்பட்டியல்')}
           </NavLink>
           <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            About
+            {t('About','எங்களைப் பற்றி')}
           </NavLink>
           <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            Contact
+            {t('Contact','தொடர்பு')}
           </NavLink>
         </nav>
 
@@ -117,10 +119,10 @@ export default function Navbar() {
         <div className="mobile-nav-inner">
           <div className="mobile-nav-links">
             <NavLink to="/" onClick={closeMobileMenu} className="mobile-nav-link" end>
-              Home
+              {t('Home','முகப்பு')}
             </NavLink>
             <NavLink to="/shop" onClick={closeMobileMenu} className="mobile-nav-link">
-              Rate Chart & Shop
+              {t('Rate Chart & Shop','விலைப்பட்டியல்')}
             </NavLink>
             <NavLink to="/about" onClick={closeMobileMenu} className="mobile-nav-link">
               About & Philosophy

@@ -44,7 +44,11 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
   );
   const subtotal = isValidOrder && typeof order.subtotal === 'number' ? order.subtotal : 0;
 
-  const snapshotKey = `${orderRef}:${subtotal}:${items.map((i) => `${i.id}x${i.quantity}`).join(',')}`;
+  const fee=order?.delivery==null ? 'Pending shop confirmation' : '₹'+order.delivery;
+  const total=order?.status==='Cancelled' ? 'Cancelled' : order?.delivery==null ? fee : '₹'+(subtotal+Number(order.delivery)).toFixed(2);
+  const payment=order?.status==='Cancelled' && order.payment==='Pending' ? 'No payment due' : order?.payment || 'Pending';
+  const status=order?.status || 'New';
+  const snapshotKey = `${orderRef}:${subtotal}:${status}:${payment}:${total}:${items.map((i) => `${i.id}x${i.quantity}`).join(',')}`;
 
   // Animation & Interaction States: 'intro' | 'printing' | 'printed' | 'tearing' | 'torn'
   const [printState, setPrintState] = useState(() => (prefersReducedMotion ? 'printed' : 'intro'));
@@ -257,7 +261,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       doc.setFontSize(7.2);
       if (draw) {
         doc.text('DELIVERY CHARGE:', 5, y);
-        doc.text('Pending shop confirmation', 75, y, { align: 'right' });
+        doc.text(fee.replace('₹','Rs. '), 75, y, { align: 'right' });
       }
       y += 4.8;
 
@@ -265,22 +269,22 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       doc.setFontSize(7.2);
       if (draw) {
         doc.text('FINAL PAYABLE:', 5, y);
-        doc.text('Pending shop confirmation', 75, y, { align: 'right' });
+        doc.text(total.replace('₹','Rs. '), 75, y, { align: 'right' });
       }
       y += 5.5;
 
       writeCentered('----------------------------------------', 'normal', 8, 4.8);
 
-      writeWrapped('PAYMENT METHOD: UPI QR (WhatsApp)', 5, 70, 'normal', 7.5, smallLineGap, 0.8);
-      writeWrapped('PAYMENT STATUS: PAYMENT PENDING', 5, 70, 'bold', 7.5, smallLineGap, 0.8);
-      writeWrapped('ORDER STATUS:   ORDER READY', 5, 70, 'normal', 7.5, smallLineGap, 2);
+      writeWrapped('PAYMENT METHOD: UPI', 5, 70, 'normal', 7.5, smallLineGap, 0.8);
+      writeWrapped('PAYMENT STATUS: '+payment, 5, 70, 'bold', 7.5, smallLineGap, 0.8);
+      writeWrapped('ORDER STATUS: '+status, 5, 70, 'normal', 7.5, smallLineGap, 2);
 
       writeCentered('Order summary only - NOT a GST tax invoice.', 'normal', 7, 4);
       writeCentered('THANK YOU FOR SHOPPING WITH ARP NATURALS', 'normal', 7, 4);
 
       return y;
     },
-    [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal]
+    [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal, payment, status, fee, total]
   );
 
   // Lazy-load jsPDF only when Download PDF is clicked
@@ -337,14 +341,14 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       '',
       'BILL SUMMARY',
       `Product Subtotal: ₹${subtotal}`,
-      'Delivery Charge: Pending shop confirmation',
-      'Final Payable: Pending shop confirmation',
-      'Payment Method: UPI QR (sent manually on WhatsApp)',
-      'Payment Status: PAYMENT PENDING',
+      'Delivery Charge: '+fee,
+      'Final Payable: '+total,
+      'Order status: '+status,
+      'Payment Status: '+payment,
       '',
-      'Please confirm the courier charge and share your UPI QR code so I can complete payment.'
+      'Please confirm the details of this order.'
     ].join('\n');
-  }, [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal]);
+  }, [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal, payment, status, fee, total]);
 
   const whatsAppUrl = useMemo(() => {
     if (!isValidOrder) return '#';
@@ -478,7 +482,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
               Check the prefilled order in your chat with <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). Please tap <strong>Send</strong> inside WhatsApp to deliver your order.
             </p>
             <p className="instruction-sub">
-              Your order is saved in My orders. The shop will reply on WhatsApp with courier charges and the official UPI QR code.
+              Your order is saved in My orders. Check My orders for updated payment and delivery details.
             </p>
           </div>
         </div>
@@ -486,12 +490,12 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
         <div className="receipt-status-callout callout-info">
           <ShieldCheck size={22} className="callout-icon" />
           <div className="callout-content">
-            <strong className="callout-title">Next Step: Continue to WhatsApp</strong>
+            <strong className="callout-title">Contact the shop on WhatsApp</strong>
             <p className="instruction-highlight">
               Review your receipt below, then tap <strong>Continue to WhatsApp</strong> to open the shop chat with your itemized order pre-filled. You will still need to tap <strong>Send</strong> inside WhatsApp.
             </p>
             <p className="instruction-sub">
-              Shop WhatsApp: <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). Your cart remains saved if you choose <strong>Edit order</strong>.
+              Shop WhatsApp: <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). See My orders for current payment and tracking details.
             </p>
           </div>
         </div>
@@ -614,7 +618,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                   <div className="receipt-meta-row">
                     <span className="mono-label">ORDER STATUS:</span>
                     <span className={`mono-val ${whatsappOpened ? 'badge-pending' : 'badge-ready'}`}>
-                      {whatsappOpened ? 'TAP SEND IN WHATSAPP' : 'ORDER READY'}
+                      {status}
                     </span>
                   </div>
                 </div>
@@ -677,12 +681,12 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
 
                   <div className="receipt-summary-row notice-row">
                     <span className="mono-label">DELIVERY CHARGE:</span>
-                    <span className="mono-val pending-text">Pending shop confirmation</span>
+                    <span className="mono-val pending-text">{fee}</span>
                   </div>
 
                   <div className="receipt-summary-row grand-row">
                     <span className="mono-label bold-text">FINAL PAYABLE:</span>
-                    <span className="mono-val pending-text bold-text">Pending shop confirmation</span>
+                    <span className="mono-val pending-text bold-text">{total}</span>
                   </div>
                 </div>
 
@@ -691,11 +695,11 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                 <div className="receipt-payment-block">
                   <div className="receipt-meta-row">
                     <span className="mono-label">PAYMENT METHOD:</span>
-                    <span className="mono-val">UPI QR (Sent manually on WhatsApp)</span>
+                    <span className="mono-val">UPI</span>
                   </div>
                   <div className="receipt-meta-row">
                     <span className="mono-label">PAYMENT STATUS:</span>
-                    <span className="mono-val badge-pending">PAYMENT PENDING</span>
+                    <span className="mono-val badge-pending">{payment}</span>
                   </div>
                   <div className="receipt-meta-row">
                     <span className="mono-label">COD FACILITY:</span>

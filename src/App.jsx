@@ -1,4 +1,7 @@
 import './App.css';
+import {useCatalog} from './context/useCatalog';
+import PreferencesProvider from './context/PreferencesProvider';
+import ShopTools from './components/ShopTools';
 import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/Catalog';
 import Account from './pages/Account';
@@ -37,6 +40,22 @@ const AdminArea = lazy(() => import('./pages/AdminArea'));
 // Scroll to top automatically when route changes
 function ScrollToTop() {
   const { pathname, state } = useLocation();
+  const {products}=useCatalog();
+  useEffect(()=>{
+    const product=products.find(item=>pathname==='/product/'+item.id);
+    const pages={'/':'Handmade soaps and herbal hair oil','/shop':'Shop and rate chart','/about':'About','/contact':'Contact','/shipping-policy':'Shipping policy','/refund-policy':'Refund policy','/privacy-policy':'Privacy policy','/terms':'Terms'};
+    const title=product?.name || pages[pathname];
+    document.title=title ? title+" | ARP Naturals" : "ARP Naturals";
+    const canonical=document.createElement('link');
+    canonical.rel='canonical';
+    canonical.href=location.origin+pathname;
+    const robots=document.createElement('meta');
+    robots.name='robots';
+    robots.content=title?'index,follow':'noindex,nofollow';
+    document.head.append(robots);
+    if(title) document.head.append(canonical);
+    return ()=>{robots.remove();canonical.remove();};
+  },[pathname,products]);
 
   useEffect(() => {
     if (state?.keepScroll) return;
@@ -48,11 +67,12 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-      <AuthProvider><CatalogProvider><CartProvider>
+      <PreferencesProvider><AuthProvider><CatalogProvider><CartProvider>
         <Router useTransitions={false}>
           <ScrollToTop />
           <div className="site-wrapper">
             <SampleNoticeBanner />
+            <ShopTools/>
             <Navbar />
 
             <main id="main-content" className="site-main">
@@ -92,6 +112,6 @@ export default function App() {
             <Toast />
           </div>
         </Router>
-      </CartProvider></CatalogProvider></AuthProvider>
+      </CartProvider></CatalogProvider></AuthProvider></PreferencesProvider>
   );
 }

@@ -1,11 +1,13 @@
+import {usePreferences} from '../context/preferences';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ShoppingBag, Sparkles, Check } from 'lucide-react';
+import { ShoppingBag, Sparkles, Check, Heart } from 'lucide-react';
 import { useCart } from '../context/useCart';
 import TiltedCard from './reactbits/TiltedCard';
 import Magnet from './reactbits/Magnet';
 
 export default function ProductCard({ product }) {
+  const {t,wishlist,toggle}=usePreferences();
   const { addToCart } = useCart();
   const [addedAnim, setAddedAnim] = useState(false);
 
@@ -49,6 +51,9 @@ export default function ProductCard({ product }) {
             }}
           />
           </Link>
+          <button className="save-product" type="button" onClick={()=>toggle(id)} aria-pressed={wishlist.includes(id)} aria-label={t('Save ','சேமி ')+name}>
+            <Heart size={18} fill={wishlist.includes(id)?'currentColor':'none'}/>
+          </button>
           {badge && (
             <span className="product-badge">
               <Sparkles size={12} className="badge-icon" />
@@ -64,7 +69,7 @@ export default function ProductCard({ product }) {
                 aria-label={`Quick add ${name} to shopping bag`}
               >
                 {addedAnim ? <Check size={16} /> : <ShoppingBag size={16} />}
-                <span>{product.stock === 0 ? 'Out of stock' : addedAnim ? 'Added!' : 'Add to Bag'}</span>
+                <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? 'Added!' : t('Add to Bag','சேர்க்க')}</span>
               </button>
             </Magnet>
           </div>
@@ -96,7 +101,7 @@ export default function ProductCard({ product }) {
               aria-label={`Add ${name} to cart`}
             >
               {addedAnim ? <Check size={15} /> : <ShoppingBag size={15} />}
-              <span>{product.stock === 0 ? 'Out of stock' : addedAnim ? 'Added' : 'Add to Cart'}</span>
+              <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? 'Added' : t('Add to Cart','சேர்க்க')}</span>
             </button>
           </div>
         </div>

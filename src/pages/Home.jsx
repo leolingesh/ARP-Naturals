@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
@@ -18,6 +19,7 @@ const FEATURED_PRODUCT_IDS = [
 ];
 
 export default function Home() {
+  const {t}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
   // Curated studio-photographed products for the homepage
   const featuredProducts = FEATURED_PRODUCT_IDS
@@ -29,11 +31,11 @@ export default function Home() {
       <section className="store-intro" aria-labelledby="store-heading">
         <div className="store-intro-inner">
           <div className="store-intro-copy">
-            <h1 id="store-heading">Handmade soaps<br /><em>&amp; herbal hair oil.</em></h1>
-            <p>From Aavaram poo to goat milk and saffron, explore the small-batch collection made by R. A. Aruna.</p>
+            <h1 id="store-heading"> {t('Handmade soaps','கைவினை சோப்புகள்')}<br /><em>{t('& herbal hair oil.','மூலிகை தலை எண்ணெய்')}</em></h1>
+            <p>{t('From Aavaram poo to goat milk and saffron, explore the small-batch collection made by R. A. Aruna.','ஆவாரம்பூ முதல் ஆட்டுப்பால் மற்றும் குங்குமப்பூ வரை, ஆர். ஏ. அருணா தயாரிக்கும் கைவினைப் பொருட்கள்.')}</p>
             <div className="store-intro-links">
-              <Link to="/shop" className="btn btn-primary">Shop all products <ArrowRight size={17} /></Link>
-              <Link to="/product/oil-250" className="store-text-link">Explore hair oil</Link>
+              <Link to="/shop" className="btn btn-primary">{t('Shop all products','அனைத்தையும் காண்க')} <ArrowRight size={17} /></Link>
+              <Link to="/product/oil-250" className="store-text-link">{t('Explore hair oil','தலை எண்ணெய்')}</Link>
             </div>
           </div>
           <img className="store-intro-photo" src={SITE_ASSETS.heroShowcase} alt="Handmade floral soaps in red, gold and green" width={760} height={600} fetchPriority="high" />

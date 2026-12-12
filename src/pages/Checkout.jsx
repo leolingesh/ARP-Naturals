@@ -1,3 +1,5 @@
+import {usePreferences} from '../context/preferences';
+import {online} from '../lib/upi';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
 import {receipt} from '../lib/orders';
@@ -61,9 +63,11 @@ export default function Checkout() {
   const {user,loading}=useAuth();
   if(loading) return <p className="route-loading">Loading account…</p>;
   if(!user) return <Navigate to="/account?next=checkout" replace />;
-  return <OrderForm key={user.id} userId={user.id}/>;
+  return <OrderForm key={user.id} userId={user.id} saved={user.user_metadata?.deliveryAddress}/>;
 }
-function OrderForm({userId}) {
+function OrderForm({userId,saved}) {
+  const {t}=usePreferences();
+  const [saveAddress,setSaveAddress]=useState(false);
   const lock=useRef(false);
   const [busy,setBusy]=useState(false);
   const [saveError,setSaveError]=useState('');
@@ -74,7 +78,7 @@ function OrderForm({userId}) {
 
   // Form State (preserved across Edit Order & cart edits)
   const [formData, setFormData] = useState(() =>
-    initialDraft?.formData ? { ...EMPTY_FORM_DATA, ...initialDraft.formData } : EMPTY_FORM_DATA
+    initialDraft?.formData ? { ...EMPTY_FORM_DATA, ...initialDraft.formData } : { ...EMPTY_FORM_DATA,...saved }
   );
 
   const [formErrors, setFormErrors] = useState({});
@@ -83,6 +87,19 @@ function OrderForm({userId}) {
   useEffect(() => {
     writeCheckoutDraft(userId,{formData,completedOrder});
   }, [userId,formData,completedOrder]);
+
+  const completedId=completedOrder?.orderRef?.replace(/^ARP-/, '');
+  useEffect(()=>{
+    if(!completedId) return;
+    let active=true;
+    async function syncReceipt(){
+      const {data}=await supabase.from('store_orders').select('*').eq('id',completedId).eq('user_id',userId).maybeSingle();
+      if(active && data) setCompletedOrder(receipt(data));
+    }
+    void syncReceipt();
+    const timer=setInterval(syncReceipt,30000);
+    return ()=>{active=false;clearInterval(timer);};
+  },[completedId,userId]);
 
   // Field change handler
   const handleInputChange = (e) => {
@@ -184,6 +201,11 @@ function OrderForm({userId}) {
       const {data,error}=await supabase.rpc('place_store_order',{request_key:requestKey,delivery,basket}).single();
       if(error) throw error;
       const orderData=receipt(data);
+      if(saveAddress) {
+        supabase.auth.updateUser({data:{deliveryAddress:formData}}).then(({error})=>{
+          if(error) window.alert('Order saved. Your address could not be saved for next time.');
+        });
+      }
       writeCheckoutDraft(userId,{formData,completedOrder:orderData});
       clearCart();
       clearCheckoutDraft(userId, '_attempt');
@@ -209,6 +231,7 @@ function OrderForm({userId}) {
     return (
       <div className="checkout-page receipt-mode">
         <div className="section-container">
+          <Link className="store-action" to="/account">My orders · Payment &amp; tracking</Link>
           <ThermalReceipt
             order={completedOrder}
             onStartNewOrder={handleStartNewOrder}
@@ -233,7 +256,7 @@ function OrderForm({userId}) {
             </p>
             <Link to="/shop" className="btn btn-primary">
               <ArrowLeft size={16} />
-              <span>Browse Products</span>
+              <span>{t('Browse Products','பொருட்களைப் பார்க்க')}</span>
             </Link>
           </div>
         </div>
@@ -248,16 +271,16 @@ function OrderForm({userId}) {
         <div className="checkout-top-nav">
           <Link to="/cart" className="checkout-back-link">
             <ArrowLeft size={16} />
-            <span>Back to Shopping Bag</span>
+            <span>{t('Back to Shopping Bag','பைக்குத் திரும்பு')}</span>
           </Link>
           <span className="checkout-step-badge">Step 2 of 2: Shipping &amp; Review</span>
         </div>
 
         <div className="checkout-header-block">
           <span className="section-kicker">Direct Artisan Checkout</span>
-          <h1 className="checkout-page-title">Delivery Details &amp; Order Review</h1>
+          <h1 className="checkout-page-title">{t('Delivery Details & Order Review','முகவரி மற்றும் ஆர்டர் விவரம்')}</h1>
           <p className="checkout-page-subtitle">
-            Provide your courier delivery destination. We do not ask for bank credentials or card details. Payment is completed securely via UPI QR through WhatsApp.
+            Enter your delivery address. The shop will confirm the courier charge before payment.
           </p>
         </div>
 
@@ -270,7 +293,7 @@ function OrderForm({userId}) {
                 <div className="card-section-header">
                   <span className="section-num">1</span>
                   <div>
-                    <h2 className="card-section-title">Delivery Address &amp; Contact</h2>
+                    <h2 className="card-section-title">{t('Delivery Address & Contact','முகவரி மற்றும் தொடர்பு')}</h2>
                     <p className="card-section-desc">Enter your accurate postal details for parcel dispatch.</p>
                   </div>
                 </div>
@@ -279,7 +302,7 @@ function OrderForm({userId}) {
                   {/* Full Name */}
                   <div className={`form-field-wrap full-width ${formErrors.fullName ? 'has-error' : ''}`}>
                     <label htmlFor="fullName" className="field-label">
-                      Full Name <span className="req">*</span>
+                      {t('Full Name','முழுப் பெயர்')} <span className="req">*</span>
                     </label>
                     <input
                       id="fullName"
@@ -300,7 +323,7 @@ function OrderForm({userId}) {
                   {/* Mobile Number */}
                   <div className={`form-field-wrap half-width ${formErrors.phone ? 'has-error' : ''}`}>
                     <label htmlFor="phone" className="field-label">
-                      Mobile Number (WhatsApp) <span className="req">*</span>
+                      {t('Mobile Number (WhatsApp)','கைபேசி எண் (WhatsApp)')} <span className="req">*</span>
                     </label>
                     <input
                       id="phone"
@@ -321,7 +344,7 @@ function OrderForm({userId}) {
                   {/* Email */}
                   <div className={`form-field-wrap half-width ${formErrors.email ? 'has-error' : ''}`}>
                     <label htmlFor="email" className="field-label">
-                      Email Address <span className="opt">(Optional)</span>
+                      {t('Email Address','மின்னஞ்சல்')} <span className="opt">(Optional)</span>
                     </label>
                     <input
                       id="email"
@@ -341,7 +364,7 @@ function OrderForm({userId}) {
                   {/* Full Street Address */}
                   <div className={`form-field-wrap full-width ${formErrors.address ? 'has-error' : ''}`}>
                     <label htmlFor="address" className="field-label">
-                      Delivery Street Address (House / Door / Locality) <span className="req">*</span>
+                      {t('Delivery Street Address (House / Door / Locality)','வீட்டு எண், தெரு, பகுதி')} <span className="req">*</span>
                     </label>
                     <textarea
                       id="address"
@@ -362,7 +385,7 @@ function OrderForm({userId}) {
                   {/* City */}
                   <div className={`form-field-wrap third-width ${formErrors.city ? 'has-error' : ''}`}>
                     <label htmlFor="city" className="field-label">
-                      City / Town <span className="req">*</span>
+                      {t('City / Town','நகரம்')} <span className="req">*</span>
                     </label>
                     <input
                       id="city"
@@ -383,7 +406,7 @@ function OrderForm({userId}) {
                   {/* State */}
                   <div className={`form-field-wrap third-width ${formErrors.state ? 'has-error' : ''}`}>
                     <label htmlFor="state" className="field-label">
-                      State <span className="req">*</span>
+                      {t('State','மாநிலம்')} <span className="req">*</span>
                     </label>
                     <input
                       id="state"
@@ -404,7 +427,7 @@ function OrderForm({userId}) {
                   {/* PIN Code */}
                   <div className={`form-field-wrap third-width ${formErrors.pincode ? 'has-error' : ''}`}>
                     <label htmlFor="pincode" className="field-label">
-                      PIN Code <span className="req">*</span>
+                      {t('PIN Code','அஞ்சல் குறியீடு')} <span className="req">*</span>
                     </label>
                     <input
                       id="pincode"
@@ -426,13 +449,13 @@ function OrderForm({userId}) {
                 </div>
               </div>
 
-              {/* Payment Workflow Explanation Card */}
+              <label className="remember-address"><input type="checkbox" checked={saveAddress} onChange={e=>setSaveAddress(e.target.checked)}/> Save this address to my account for next time</label>
               <div className="checkout-card payment-policy-card">
                 <div className="card-section-header">
                   <span className="section-num">2</span>
                   <div>
-                    <h2 className="card-section-title">Payment on WhatsApp</h2>
-                    <p className="card-section-desc">Pay by UPI after the shop confirms your total.</p>
+                    <h2 className="card-section-title">{t('Payment after confirmation','உறுதிப்படுத்திய பின் பணம் செலுத்தவும்')}</h2>
+                    <p className="card-section-desc">{t('Pay by UPI after the shop confirms your total.','கடை தொகையை உறுதிசெய்த பின் UPI மூலம் செலுத்தவும்.')}</p>
                   </div>
                 </div>
 
@@ -448,7 +471,7 @@ function OrderForm({userId}) {
                     </div>
                   </div>
                   <p className="method-subtext">
-                    Review your receipt and send it in WhatsApp. Aruna will confirm availability and the courier charge, then share the UPI QR. The shop dispatches your order after verifying payment.
+                    {online?'After the shop adds the courier charge, open My orders to pay by UPI.':'Send your receipt on WhatsApp. The shop will confirm the total and share the UPI QR.'} The shop dispatches after verifying payment.
                   </p>
                 </div>
               </div>
@@ -461,7 +484,7 @@ function OrderForm({userId}) {
                   className="btn btn-primary btn-lg checkout-generate-btn"
                 >
                   <CheckCircle2 size={18} />
-                  <span>{busy ? 'Placing order…' : 'Place order and view bill'}</span>
+                  <span>{busy ? 'Placing order…' : t('Place order and view bill','ஆர்டர் செய்து ரசீதைப் பார்க்க')}</span>
                 </button>
               </div>
             </form>
@@ -472,12 +495,12 @@ function OrderForm({userId}) {
             <div className="order-summary-card">
               <div className="summary-header-row">
                 <div>
-                  <h2 className="summary-title">Order Summary</h2>
+                  <h2 className="summary-title">{t('Order Summary','ஆர்டர் விவரம்')}</h2>
                   <span className="summary-count">{totalItems} {totalItems === 1 ? 'item' : 'items'}</span>
                 </div>
                 <Link to="/cart" className="edit-bag-inline-link">
                   <Pencil size={13} />
-                  <span>Edit Bag</span>
+                  <span>{t('Edit Bag','மாற்று')}</span>
                 </Link>
               </div>
 
@@ -509,23 +532,23 @@ function OrderForm({userId}) {
 
               {/* Pricing Breakdown */}
               <div className="summary-row">
-                <span>Product Subtotal</span>
+                <span>{t('Product Subtotal','பொருட்களின் விலை')}</span>
                 <span className="summary-val bold-text">₹{subtotal}</span>
               </div>
 
               <div className="summary-row delivery-pending-row">
                 <div className="delivery-label-group">
                   <Truck size={15} />
-                  <span>Delivery Charge</span>
+                  <span>{t('Delivery Charge','விநியோகக் கட்டணம்')}</span>
                 </div>
-                <span className="summary-val pending-pill">To be confirmed</span>
+                <span className="summary-val pending-pill">{t('To be confirmed','உறுதிப்படுத்தப்படும்')}</span>
               </div>
 
               <div className="summary-divider"></div>
 
               <div className="summary-row grand-total-row">
-                <span>Final Payable Amount</span>
-                <span className="grand-total-val pending-note">To be confirmed by shop</span>
+                <span>{t('Final Payable Amount','செலுத்த வேண்டிய தொகை')}</span>
+                <span className="grand-total-val pending-note">{t('To be confirmed by shop','கடை உறுதி செய்யும்')}</span>
               </div>
 
               {/* Delivery Charge Clarification Note */}

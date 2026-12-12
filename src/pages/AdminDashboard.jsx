@@ -1,3 +1,4 @@
+import {Sales,OrderAlert} from '../components/Sales';
 import {useState} from 'react';
 import {ClipboardList, Package, LogOut, Plus, Pencil} from 'lucide-react';
 import './AdminDashboard.css';
@@ -12,6 +13,23 @@ function ProductEditor({product,onSaved}) {
   const [fields,setFields]=useState(product || empty);
   const [message,setMessage]=useState('');
   const [busy,setBusy]=useState(false);
+  async function photo(event) {
+    const file=event.target.files?.[0];
+    if(!file) return;
+    if(!['image/webp','image/jpeg','image/png'].includes(file.type) || file.size>5242880) {
+      setMessage('Choose a JPG, PNG or WebP photo up to 5 MB.');return;
+    }
+    setBusy(true);
+    try {
+      const bucket=supabase.storage.from('store-photos');
+      const path=crypto.randomUUID()+'.'+file.type.split('/')[1];
+      const {error}=await bucket.upload(path,file);
+      if(error) throw error;
+      setFields(previous=>({...previous,image:bucket.getPublicUrl(path).data.publicUrl}));
+      setMessage('Photo uploaded. Save the product to publish it.');
+    } catch(err) {setMessage(err.message);}
+    finally {setBusy(false);}
+  }
   function field(key) {
     return {value:fields[key] ?? '',onChange:e=>setFields({...fields,[key]:e.target.value})};
   }
@@ -39,6 +57,8 @@ function ProductEditor({product,onSaved}) {
     {['name','weight','price','stock','image'].map(k=><label key={k}>{({name:'Product name',weight:'Pack size',price:'Unit price (₹)',stock:'Units in stock',image:'Product photo URL or site path'})[k]}
       <input {...field(k)} type={['price','stock'].includes(k)?'number':'text'} min={k==='price'?0.01:0} step={k==='price'?0.01:1} required={k!=='image'}/></label>)}
     <label>Category<select {...field('category')}>{CATEGORIES.slice(1).map(c=><option key={c}>{c}</option>)}</select></label>
+    <label>Upload product photo (5 MB max)<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={photo}/>
+      {fields.image && <img alt="Product preview" src={fields.image} width="90"/>}</label>
     <label>Description<textarea {...field('description')}/></label>
     <button className="btn btn-primary" disabled={busy}>Save product</button><p role="status">{message}</p>
   </form>;
@@ -51,6 +71,8 @@ export default function AdminDashboard() {
   const [notice,setNotice]=useState('');
   const [search,setSearch]=useState('');
   const [stockFilter,setStockFilter]=useState('all');
+  const low=products.filter(p=>p.stock>0 && p.stock<=5).length;
+  const out=products.filter(p=>p.stock===0).length;
   const visibleProducts=products.filter(product=>{
     const matchesName=product.name.toLowerCase().includes(search.trim().toLowerCase());
     if (stockFilter==='out') return matchesName && product.stock===0;
@@ -65,8 +87,15 @@ export default function AdminDashboard() {
     <nav className="management-nav" aria-label="Store management">
       <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> Orders</button>
       <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> Products and stock</button>
+      <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>Sales</button>
+      <OrderAlert/>
     </nav>
-    {tab==='orders'?<OrderList admin userId={user.id}/>:
+    {(low>0 || out>0) && <div className="stock-alerts">
+      <button onClick={()=>{setTab('products');setSearch('');setStockFilter('low');}}>{low} low stock</button>
+      <button onClick={()=>{setTab('products');setSearch('');setStockFilter('out');}}>{out} out of stock</button>
+    </div>}
+
+    {tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
     <section className="store-panel"><div className="management-toolbar"><h2>Products and stock</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> Add product</button></div>
     <p role="status">{notice}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice('Product saved.');}}/><button onClick={()=>{setEditing(null);refresh();}}>Close editor</button></>}

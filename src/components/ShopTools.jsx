@@ -1,0 +1,12 @@
+import {Heart,Sun,Moon} from 'lucide-react';
+import {Link} from 'react-router-dom';
+import {usePreferences} from '../context/preferences';
+
+export default function ShopTools() {
+  const {dark,setDark,tamil,setTamil,t,wishlist}=usePreferences();
+  return <div className="shop-tools">
+    <Link to="/shop?saved=1"><Heart size={15}/>{t('Wishlist','விருப்பங்கள்')} ({wishlist.length})</Link>
+    <button onClick={()=>setTamil(!tamil)}>{tamil?'English':'தமிழ்'}</button>
+    <button aria-label={dark?'Light mode':'Dark mode'} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
+  </div>;
+}

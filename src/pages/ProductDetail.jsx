@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
@@ -24,6 +25,7 @@ function formatPackSize(weight) {
 }
 
 export default function ProductDetail() {
+  const {t}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
   const { id } = useParams();
   const navigate = useNavigate();
@@ -258,7 +260,7 @@ export default function ProductDetail() {
 
                 <div className="purchase-action-area">
                   <div className="quantity-control-group">
-                    <span className="quantity-label">Quantity:</span>
+                    <span className="quantity-label">{t('Quantity','அளவு')}</span>
                     <div className="quantity-stepper">
                       <button
                         type="button"
@@ -289,7 +291,7 @@ export default function ProductDetail() {
                       disabled={product.stock === 0} onClick={handleAddToCart}
                     >
                       {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
-                      <span>{product.stock === 0 ? 'Out of stock' : justAdded ? 'Added to Bag!' : `Add to Cart – ₹${product.price * quantity}`}</span>
+                      <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : justAdded ? t('Added to Bag!','சேர்க்கப்பட்டது') : `${t('Add to Cart','பையில் சேர்')} – ₹${product.price * quantity}`}</span>
                     </button>
                   </Magnet>
                 </div>
