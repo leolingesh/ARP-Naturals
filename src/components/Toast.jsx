@@ -1,7 +1,9 @@
+import {usePreferences} from '../context/preferences';
 import { CheckCircle2, X } from 'lucide-react';
 import { useCart } from '../context/useCart';
 
 export default function Toast() {
+  const {t}=usePreferences();
   const { toast, hideToast } = useCart();
 
   if (!toast.visible) return null;
@@ -16,7 +18,7 @@ export default function Toast() {
         type="button"
         onClick={hideToast}
         className="toast-close"
-        aria-label="Dismiss notification"
+        aria-label={t("Dismiss notification","அறிவிப்பை மூடு")}
       >
         <X size={14} />
       </button>

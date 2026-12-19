@@ -1,3 +1,4 @@
+import {tamilCreations,label,searchTamil,tamilProduct} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
 import { useMemo } from 'react';
@@ -12,7 +13,7 @@ import FadeContent from '../components/reactbits/FadeContent';
 import ShinyText from '../components/reactbits/ShinyText';
 
 export default function Shop() {
-  const {t,wishlist}=usePreferences();
+  const {t,tamil,wishlist}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -54,6 +55,7 @@ export default function Shop() {
 
       // Collect all searchable textual fields from the product safely
       const searchFields = [
+          ...searchTamil(item),
         item.name,
         item.subtitle,
         item.description,
@@ -76,10 +78,10 @@ export default function Shop() {
       if (!a || !b) return 0;
       if (sortBy === 'price-low') return (Number(a.price) || 0) - (Number(b.price) || 0);
       if (sortBy === 'price-high') return (Number(b.price) || 0) - (Number(a.price) || 0);
-      if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
+      if (sortBy === 'name') return tamil?tamilProduct(a).name.localeCompare(tamilProduct(b).name,'ta'):(a.name || '').localeCompare(b.name || '');
       return 0; // Default catalog order
     });
-  }, [selectedCategory, searchInput, sortBy, PRODUCTS, savedOnly, wishlist]);
+  }, [selectedCategory, searchInput, sortBy, PRODUCTS, savedOnly, wishlist, tamil]);
 
   const hasActiveFilters = savedOnly || selectedCategory !== 'All' || (searchInput || '').trim() !== '' || sortBy !== 'featured';
 
@@ -90,7 +92,7 @@ export default function Shop() {
         <div className="section-container">
           <div className="shop-banner-content">
             <span className="section-kicker">
-              <ShinyText text="Original Rate Chart & Catalog" speed={4} />
+              <ShinyText text={t("Original Rate Chart & Catalog","விலைப்பட்டியல் மற்றும் பொருட்கள்")} speed={4} />
             </span>
             <h1 className="shop-banner-title">
               <BlurText text={savedOnly?t('Wishlist','விருப்பங்கள்'):t("ARP Natural's Homemade Products","ARP இயற்கைப் பொருட்கள்")} delay={60} animateBy="words" />
@@ -118,14 +120,14 @@ export default function Shop() {
                 onChange={(event) => updateFilter('q', event.target.value)}
                 placeholder={t('Search products or ingredients','பொருட்களைத் தேடுங்கள்')}
                 className="shop-search-input"
-                aria-label="Search soaps"
+                aria-label={t("Search soaps","சோப்புகளைத் தேடு")}
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={() => updateFilter('q', '')}
                   className="shop-clear-input"
-                  aria-label="Clear search input"
+                  aria-label={t("Clear search input","தேடலை அழி")}
                 >
                   <X size={16} />
                 </button>
@@ -163,7 +165,7 @@ export default function Shop() {
                   onClick={() => updateFilter('category', cat === 'All' ? '' : cat)}
                   className={`category-tab-btn ${selectedCategory === cat ? 'active' : ''}`}
                 >
-                  {cat}
+                  {t(cat,label(cat))}
                 </button>
               ))}
             </div>
@@ -172,9 +174,9 @@ export default function Shop() {
           {/* Active Filters Summary & Count */}
           <div className="shop-status-row">
             <div className="products-count-label">
-              Showing <strong>{filteredProducts.length}</strong> of {PRODUCTS.length} botanical products
-              {selectedCategory !== 'All' && <span> in <em>&quot;{selectedCategory}&quot;</em></span>}
-              {searchInput.trim() && <span> matching <em>&quot;{searchInput.trim()}&quot;</em></span>}
+              {t("Showing","காட்டப்படுபவை")} <strong>{filteredProducts.length}</strong> {t("of","/")} {PRODUCTS.length} {t("botanical products","பொருட்கள்")}
+              {selectedCategory !== 'All' && <span> {t("in","வகை")} <em>&quot;{t(selectedCategory,label(selectedCategory))}&quot;</em></span>}
+              {searchInput.trim() && <span> {t("matching","தேடல்")} <em>&quot;{searchInput.trim()}&quot;</em></span>}
             </div>
 
             {hasActiveFilters && (
@@ -184,7 +186,7 @@ export default function Shop() {
                 className="reset-filters-btn"
               >
                 <RotateCcw size={14} />
-                <span>Reset Filters</span>
+                <span>{t("Reset Filters","வடிகட்டிகளை நீக்கு")}</span>
               </button>
             )}
           </div>
@@ -205,14 +207,14 @@ export default function Shop() {
               </div>
               <h3 className="empty-title">{savedOnly?t('No matching saved products','பொருத்தமான பொருட்கள் இல்லை'):t('No matching products','பொருட்கள் இல்லை')}</h3>
               <p className="empty-desc">
-                We couldn&apos;t find any soaps or products matching &quot;{searchInput}&quot; in the &quot;{selectedCategory}&quot; collection. Try checking your spelling, using broader keywords, or clearing your filters.
+                {t("We couldn't find any soaps or products matching \"","பொருந்தும் பொருள் இல்லை. தேடல் “")}{searchInput}{t("\" in the \"","” · வகை “")}{t(selectedCategory,label(selectedCategory))}{t("\" collection. Try checking your spelling, using broader keywords, or clearing your filters.","”. வேறு சொல்லை முயலுங்கள் அல்லது வடிகட்டிகளை நீக்குங்கள்.")}
               </p>
               <button
                 type="button"
                 onClick={handleClearFilters}
                 className="btn btn-primary"
               >
-                View All {PRODUCTS.length} Products
+                {t("View All","அனைத்தையும் காண்க")} {PRODUCTS.length} {t("Products","பொருட்கள்")}
               </button>
             </FadeContent>
           )}
@@ -220,14 +222,14 @@ export default function Shop() {
           {/* Custom & Studio Creations */}
           <div className="shop-custom-creations">
             <div className="shop-custom-header">
-              <span className="section-kicker">Specialty &amp; Layered Batches</span>
-              <h2 className="section-heading">Custom &amp; Studio Creations</h2>
+              <span className="section-kicker">{t("Specialty & Layered Batches","சிறப்பு மற்றும் அடுக்குச் சோப்புகள்")}</span>
+              <h2 className="section-heading">{t("Custom & Studio Creations","தனிப்பயன் சிறப்புத் தயாரிப்புகள்")}</h2>
               <p className="section-subtext">
-                Special small-batch herbal, floral, and multi-layer soaps along with herbal powders and facial care crafted on request. Tap below to enquire or order directly on WhatsApp.
+                {t("Special small-batch herbal, floral, and multi-layer soaps along with herbal powders and facial care crafted on request. Tap below to enquire or order directly on WhatsApp.","மூலிகை, மலர், அடுக்குச் சோப்புகள், மூலிகைப் பொடிகள் மற்றும் முகப் பராமரிப்புப் பொருட்களை வாட்ஸ்அப்பில் கேட்கலாம்.")}
               </p>
             </div>
             <div className="custom-creations-grid">
-              {CUSTOM_CREATIONS.map((item) => (
+              {t(CUSTOM_CREATIONS,tamilCreations).map((item) => (
                 <article key={item.id} className="creation-card">
                   <div className="creation-img-wrap">
                     <img src={item.image} alt={item.name} loading="lazy" />
@@ -243,7 +245,7 @@ export default function Shop() {
                       className="creation-enquire-link"
                     >
                       <MessageCircle size={15} />
-                      <span>Enquire on WhatsApp</span>
+                      <span>{t("Enquire on WhatsApp","வாட்ஸ்அப்பில் கேளுங்கள்")}</span>
                     </a>
                   </div>
                 </article>
@@ -254,7 +256,7 @@ export default function Shop() {
           {/* Sample Catalog Disclaimer Bar */}
           <div className="shop-sample-disclaimer">
             <p>
-              * <strong>Catalog Information:</strong> Check pack sizes and current prices before ordering. For custom soaps, contact the shop on WhatsApp. Customization costs ₹10 extra per bar.
+              * <strong>{t("Catalog Information:","பொருள் விவரங்கள்")}</strong> {t("Check pack sizes and current prices before ordering. For custom soaps, contact the shop on WhatsApp. Customization costs ₹10 extra per bar.","ஆர்டர் செய்யும் முன் அளவையும் விலையையும் சரிபாருங்கள். தனிப்பயன் சோப்புக்கு வாட்ஸ்அப்பில் தொடர்புகொள்ளுங்கள். ஒன்றுக்கு ₹10 கூடுதல்.")}
             </p>
           </div>
         </div>

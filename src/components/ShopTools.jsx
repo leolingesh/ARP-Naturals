@@ -7,6 +7,6 @@ export default function ShopTools() {
   return <div className="shop-tools">
     <Link to="/shop?saved=1"><Heart size={15}/>{t('Wishlist','விருப்பங்கள்')} ({wishlist.length})</Link>
     <button onClick={()=>setTamil(!tamil)}>{tamil?'English':'தமிழ்'}</button>
-    <button aria-label={dark?'Light mode':'Dark mode'} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
+    <button aria-label={dark?t('Light mode','வெளிச்சம்'):t('Dark mode','இருள்')} onClick={()=>setDark(!dark)}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
   </div>;
 }

@@ -113,3 +113,16 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
 .availability-note p { line-height:1.55; }
 .availability-note .store-action { margin-bottom:0; overflow-wrap:anywhere; }
 .purchase-action-area .quantity-control-group[hidden] { display:none; }
+
+/* Allow longer Tamil labels to wrap without clipping vowel signs or badges. */
+html[lang=ta] :is(.product-title,.product-subtitle,.product-category,.product-badge,.brand-tagline,.section-heading,.creation-title,.tab-btn,.detail-product-title,.footer-heading,.category-tab-btn,.nav-link) {
+  letter-spacing:normal; line-height:1.55;
+}
+html[lang=ta] .product-card .product-badge {white-space:normal;overflow:visible;font-size:.73rem}
+html[lang=ta] .product-meta-row {gap:.5rem;flex-wrap:wrap}
+html[lang=ta] .product-card .product-subtitle {height:auto;max-height:none;-webkit-line-clamp:unset}
+html[lang=ta] .tabs-header {flex-wrap:wrap}
+html[lang=ta] .tab-btn {white-space:normal}
+html[lang=ta] .brand-tagline {font-size:.68rem}
+html[lang=ta] .product-weight {white-space:normal}
+html[lang=ta] .receipt-body * {letter-spacing:normal;overflow-wrap:anywhere}

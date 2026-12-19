@@ -1,3 +1,5 @@
+import {usePreferences} from '../context/preferences';
+import {label,searchTamil,tamilProduct} from '../data/tamil';
 import { useCatalog } from '../context/useCatalog';
 import useModalFocus from './useModalFocus';
 import { useState } from 'react';
@@ -17,6 +19,7 @@ const POPULAR_SEARCHES = [
 ];
 
 export default function SearchModal() {
+  const {t}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
   const { isSearchOpen, closeSearch } = useCart();
   const [searchTerm, setSearchTerm] = useState('');
@@ -36,6 +39,7 @@ export default function SearchModal() {
         const queryWords = cleanQuery.split(/\s+/).filter(Boolean);
 
         const searchFields = [
+          ...searchTamil(item),
           item.name,
           item.subtitle,
           item.description,
@@ -79,7 +83,7 @@ export default function SearchModal() {
         className="search-modal"
         ref={dialogRef}
         role="dialog"
-        aria-label="Search ARP Natural's products"
+        aria-label={t("Search ARP Natural's products","பொருட்களைத் தேடு")}
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
@@ -90,16 +94,16 @@ export default function SearchModal() {
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search soaps, herbs, or hair oil (e.g. rice water, neem)..."
+              placeholder={t("Search soaps, herbs, or hair oil (e.g. rice water, neem)...","சோப்பு, மூலிகை, தலை எண்ணெய் தேடுங்கள்")}
               className="search-input"
-              aria-label="Search query"
+              aria-label={t("Search query","தேடல்")}
             />
             {searchTerm && (
               <button
                 type="button"
                 onClick={() => setSearchTerm('')}
                 className="search-clear-btn"
-                aria-label="Clear search query"
+                aria-label={t("Clear search query","தேடலை அழி")}
               >
                 <X size={18} />
               </button>
@@ -109,7 +113,7 @@ export default function SearchModal() {
             type="button"
             onClick={() => handleClose()}
             className="search-close-btn"
-            aria-label="Close search"
+            aria-label={t("Close search","தேடலை மூடு")}
           >
             <X size={22} />
           </button>
@@ -117,15 +121,15 @@ export default function SearchModal() {
 
         {/* Quick Suggestion Tags */}
         <div className="quick-tags-container">
-          <span className="quick-tags-title">Popular searches:</span>
+          <span className="quick-tags-title">{t("Popular searches:","பிரபலமான தேடல்கள்")}</span>
           {POPULAR_SEARCHES.map((tag) => (
             <button
               key={tag}
               type="button"
               className="quick-tag-chip"
-              onClick={() => setSearchTerm(tag)}
+              onClick={() => setSearchTerm(t(tag,label(tag)))}
             >
-              {tag}
+              {t(tag,label(tag))}
             </button>
           ))}
         </div>
@@ -135,7 +139,7 @@ export default function SearchModal() {
           {cleanQuery ? (
             results.length > 0 ? (
               <div className="search-results-grid">
-                {results.map((product) => (
+                {results.map(p=>t(p,tamilProduct(p))).map((product) => (
                   <button
                     key={product.id}
                     type="button"
@@ -168,21 +172,21 @@ export default function SearchModal() {
                   className="view-all-results-btn"
                   onClick={handleSearchSubmit}
                 >
-                  <span>View all results for &quot;{searchTerm.trim()}&quot; in Shop</span>
+                  <span>{t("View all results for \"","எல்லா முடிவுகளையும் காண்க “")}{searchTerm.trim()}{t("\" in Shop","”")}</span>
                   <ArrowRight size={16} />
                 </button>
               </div>
             ) : (
               <div className="search-no-results">
-                <p>No products found matching &quot;<strong>{searchTerm.trim()}</strong>&quot;.</p>
+                <p>{t("No products found matching \"","பொருந்தும் பொருள் இல்லை “")}<strong>{searchTerm.trim()}</strong>{t("\".","”.")}</p>
                 <p className="no-results-hint">
-                  Try searching for ingredients like <em>rice water</em>, <em>aavaram poo</em>, <em>papaya</em>, or <em>hair oil</em>.
+                  {t("Try searching for ingredients like","இவற்றைத் தேடுங்கள்")} <em>{t("rice water","அரிசி நீர்")}</em>, <em>{t("aavaram poo","ஆவாரம்பூ")}</em>, <em>{t("papaya","பப்பாளி")}</em>{t(", or","அல்லது")} <em>{t("hair oil","தலை எண்ணெய்")}</em>.
                 </p>
               </div>
             )
           ) : (
             <div className="search-categories-prompt">
-              <span className="prompt-label">Or explore by collection:</span>
+              <span className="prompt-label">{t("Or explore by collection:","வகைப்படி தேடுங்கள்")}</span>
               <div className="category-chips">
                 {CATEGORIES.filter((cat) => cat !== 'All').map((cat) => (
                   <button
@@ -192,7 +196,7 @@ export default function SearchModal() {
                     onClick={() => handleCategorySearch(cat)}
                   >
                     <Sparkles size={14} />
-                    <span>{cat}</span>
+                    <span>{t(cat,label(cat))}</span>
                   </button>
                 ))}
               </div>

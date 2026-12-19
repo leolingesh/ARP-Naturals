@@ -1,3 +1,4 @@
+import {tamilProduct,label} from '../data/tamil';
 import Reviews from '../components/Reviews';
 import {usePreferences} from '../context/preferences';
 import { useCatalog } from '../context/useCatalog';
@@ -47,17 +48,18 @@ export default function ProductDetail() {
     };
   }, []);
 
-  const product = PRODUCTS.find((p) => p.id === id);
+  const source = PRODUCTS.find((p) => p.id === id);
+  const product=source && t(source,tamilProduct(source));
 
   if (!product) {
     return (
       <div className="product-not-found-section">
         <div className="section-container">
           <div className="not-found-box">
-            <h2>Product Not Found</h2>
-            <p>The requested product does not exist in our catalog.</p>
+            <h2>{t("Product Not Found","பொருள் கிடைக்கவில்லை")}</h2>
+            <p>{t("The requested product does not exist in our catalog.","இந்தப் பொருள் பட்டியலில் இல்லை.")}</p>
             <Link to="/shop" className="btn btn-primary">
-              Return to Shop
+              {t("Return to Shop","கடைக்குத் திரும்பு")}
             </Link>
           </div>
         </div>
@@ -95,12 +97,12 @@ export default function ProductDetail() {
     item.id !== product.id && (!product.variantGroup || item.variantGroup !== product.variantGroup)
   );
   const relatedProducts = [
-    ...otherProducts.filter((item) => item.category === product.category),
-    ...otherProducts.filter((item) => item.category !== product.category)
+    ...otherProducts.filter((item) => item.category === source.category),
+    ...otherProducts.filter((item) => item.category !== source.category)
   ].slice(0, 4);
 
   const handleAddToCart = () => {
-    const result = addToCart(product, quantity);
+    const result = addToCart(source, quantity);
     if (result?.added > 0) {
       if (addedTimerRef.current) {
         clearTimeout(addedTimerRef.current);
@@ -121,12 +123,12 @@ export default function ProductDetail() {
       {/* Breadcrumb Bar */}
       <div className="detail-breadcrumb-bar">
         <div className="section-container">
-          <nav className="breadcrumbs" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
+          <nav className="breadcrumbs" aria-label={t("Breadcrumb","வழித்தடம்")}>
+            <Link to="/">{t("Home","முகப்பு")}</Link>
             <span className="crumb-sep">/</span>
-            <Link to="/shop">Shop</Link>
+            <Link to="/shop">{t("Shop","கடை")}</Link>
             <span className="crumb-sep">/</span>
-            <Link to={`/shop?category=${encodeURIComponent(product.category)}`}>
+            <Link to={`/shop?category=${encodeURIComponent(source.category)}`}>
               {product.category}
             </Link>
             <span className="crumb-sep">/</span>
@@ -163,7 +165,7 @@ export default function ProductDetail() {
                 </div>
 
                 {galleryImages.length > 1 && (
-                  <div className="product-thumbnail-strip" role="group" aria-label="Product photo gallery">
+                  <div className="product-thumbnail-strip" role="group" aria-label={t("Product photo gallery","பொருள் படங்கள்")}>
                     {galleryImages.map((imgSrc, idx) => (
                       <button
                         key={`${product.id}-${imgSrc}-${idx}`}
@@ -195,7 +197,7 @@ export default function ProductDetail() {
             <div className="product-info-column">
               <div className="product-header-meta">
                 <span className="detail-category">{product.category}</span>
-                <span className="detail-artisan-chip">Handmade by R. A. Aruna</span>
+                <span className="detail-artisan-chip">{t("Handmade by R. A. Aruna","ஆர். ஏ. அருணாவின் கைவினை")}</span>
               </div>
 
               <h1 className="detail-product-title">
@@ -215,13 +217,13 @@ export default function ProductDetail() {
                     <span className="amount">{product.price}</span>
                   </div>
                   <span className="detail-weight-badge">{formatPackSize(product.weight)}</span>
-                  <span className="tax-inclusive">Delivery confirmed on WhatsApp</span>
+                  <span className="tax-inclusive">{t("Delivery confirmed on WhatsApp","விநியோகம் வாட்ஸ்அப்பில் உறுதி செய்யப்படும்")}</span>
                 </div>
 
                 {sizeVariants.length > 1 && (
                   <div className="detail-size-selector">
                     <span className="size-selector-label" id="pack-size-label">
-                      Select Size:
+                      {t("Select Size:","அளவைத் தேர்வு செய்க")}
                     </span>
                     <div className="size-options-group" role="radiogroup" aria-labelledby="pack-size-label">
                       {sizeVariants.map((variant, index) => {
@@ -250,7 +252,7 @@ export default function ProductDetail() {
                             }}
                             className={`size-option-btn ${isSelected ? 'active' : ''}`}
                           >
-                            <span className="size-option-weight">{formatPackSize(variant.weight)}</span>
+                            <span className="size-option-weight">{t(formatPackSize(variant.weight),label(variant.weight))}</span>
                             <span className="size-option-price">₹{variant.price}</span>
                           </button>
                         );
@@ -274,7 +276,7 @@ export default function ProductDetail() {
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                         disabled={quantity <= 1}
-                        aria-label="Decrease quantity"
+                        aria-label={t("Decrease quantity","எண்ணிக்கையைக் குறை")}
                         className="qty-btn"
                       >
                         <Minus size={16} />
@@ -284,7 +286,7 @@ export default function ProductDetail() {
                         type="button"
                         onClick={() => setQuantity((q) => Math.min(99, q + 1))}
                         disabled={quantity >= Math.min(99, product.stock ?? 99)}
-                        aria-label="Increase quantity"
+                        aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                         className="qty-btn"
                       >
                         <Plus size={16} />
@@ -307,7 +309,7 @@ export default function ProductDetail() {
 
               {/* Description */}
               <FadeContent blur={false} duration={0.6}>
-                {product.stock != null && <p>{product.stock} units available</p>}
+                {product.stock != null && <p>{product.stock} {t("units available","இருப்பில் உள்ளன")}</p>}
                 <p className="detail-description">{product.description}</p>
               </FadeContent>
 
@@ -316,31 +318,31 @@ export default function ProductDetail() {
                 {isHairOil ? (
                   <>
                     <div className="spec-row">
-                      <span className="spec-label">Formulation:</span>
-                      <span className="spec-value">Traditional native herbal hair oil infusion</span>
+                      <span className="spec-label">{t("Formulation:","கலவை")}</span>
+                      <span className="spec-value">{t("Traditional native herbal hair oil infusion","பாரம்பரிய மூலிகைத் தலை எண்ணெய்")}</span>
                     </div>
                     <div className="spec-row">
-                      <span className="spec-label">Use Focus:</span>
-                      <span className="spec-value">Scalp conditioning &amp; hair root nourishment</span>
+                      <span className="spec-label">{t("Use Focus:","பயன்பாடு")}</span>
+                      <span className="spec-value">{t("Scalp conditioning & hair root nourishment","உச்சந்தலை மற்றும் முடி வேர்கள் பராமரிப்பு")}</span>
                     </div>
                     <div className="spec-row">
-                      <span className="spec-label">Artisan Batch:</span>
-                      <span className="spec-value">Handcrafted by R. A. Aruna</span>
+                      <span className="spec-label">{t("Artisan Batch:","தயாரித்தவர்")}</span>
+                      <span className="spec-value">{t("Handcrafted by R. A. Aruna","ஆர். ஏ. அருணா")}</span>
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="spec-row">
-                      <span className="spec-label">Suitability:</span>
-                      <span className="spec-value">Suitable for daily family cleansing (patch-test advised)</span>
+                      <span className="spec-label">{t("Suitability:","பயன்பாடு")}</span>
+                      <span className="spec-value">{t("Suitable for daily family cleansing (patch-test advised)","குடும்பத்தின் தினசரி குளியலுக்கு ஏற்றது. முதலில் சிறு பகுதியில் சோதிக்கவும்.")}</span>
                     </div>
                     <div className="spec-row">
-                      <span className="spec-label">Scent Profile:</span>
-                      <span className="spec-value">Pure native herbs &amp; botanical oil infusions</span>
+                      <span className="spec-label">{t("Scent Profile:","மணம்")}</span>
+                      <span className="spec-value">{t("Pure native herbs & botanical oil infusions","நாட்டு மூலிகைகளும் தாவர எண்ணெய்களும்")}</span>
                     </div>
                     <div className="spec-row">
-                      <span className="spec-label">Artisan Batch:</span>
-                      <span className="spec-value">Handcrafted by R. A. Aruna</span>
+                      <span className="spec-label">{t("Artisan Batch:","தயாரித்தவர்")}</span>
+                      <span className="spec-value">{t("Handcrafted by R. A. Aruna","ஆர். ஏ. அருணா")}</span>
                     </div>
                   </>
                 )}
@@ -350,7 +352,7 @@ export default function ProductDetail() {
               {!isHairOil && (
                 <div className="detail-sample-notice">
                   <p>
-                    <strong>Custom Soap Formulations:</strong> All customized soaps available for an extra <strong>Rs. 10</strong>. Chat directly with R. A. Aruna at{' '}
+                    <strong>{t("Custom Soap Formulations:","தனிப்பயன் சோப்பு")}</strong> {t("All customized soaps available for an extra","ஒரு சோப்புக்குக் கூடுதலாக")} <strong>{t("Rs. 10","₹10")}</strong>{t(". Chat directly with R. A. Aruna at",". அருணாவைத் தொடர்புகொள்ள")}{' '}
                     <a
                       href={buildWhatsAppUrl('Hello R. A. Aruna, I would like to inquire about a customized soap.')}
                       target="_blank"
@@ -369,11 +371,11 @@ export default function ProductDetail() {
                 <AlertCircle size={16} className="callout-icon" />
                 {isHairOil ? (
                   <p>
-                    <strong>Patch Test Advised:</strong> Handcrafted herbal hair oil formulated with native botanicals. Test on a small area before full use. Not intended to diagnose, treat, or cure medical scalp conditions.
+                    <strong>{t("Patch Test Advised:","முதலில் சோதிக்கவும்")}</strong> {t("Handcrafted herbal hair oil formulated with native botanicals. Test on a small area before full use. Not intended to diagnose, treat, or cure medical scalp conditions.","மூலிகைத் தலை எண்ணெயை முதலில் சிறிய பகுதியில் சோதிக்கவும். தலையில் ஏற்படும் நோய்களைக் கண்டறியவோ குணப்படுத்தவோ இது மருந்தல்ல.")}
                   </p>
                 ) : (
                   <p>
-                    <strong>Skin Precaution:</strong> Handcrafted cosmetic cleansing product. As with all herbal formulations, test on a small area of the inner arm before full use. Not intended to diagnose, treat, or cure medical skin conditions.
+                    <strong>{t("Skin Precaution:","சரும முன்னெச்சரிக்கை")}</strong> {t("Handcrafted cosmetic cleansing product. As with all herbal formulations, test on a small area of the inner arm before full use. Not intended to diagnose, treat, or cure medical skin conditions.","கையால் தயாரித்த குளியல் சோப்பு. பயன்படுத்தும் முன் கையின் உட்புறத்தில் சிறிதளவு சோதிக்கவும். சரும நோய்களைக் கண்டறியவோ குணப்படுத்தவோ இது மருந்தல்ல.")}
                   </p>
                 )}
               </div>
@@ -386,14 +388,14 @@ export default function ProductDetail() {
                     className={`tab-btn ${activeTab === 'ingredients' ? 'active' : ''}`}
                     onClick={() => setActiveTab('ingredients')}
                   >
-                    Natural Ingredients
+                    {t("Natural Ingredients","மூலப்பொருட்கள்")}
                   </button>
                   <button
                     type="button"
                     className={`tab-btn ${activeTab === 'benefits' ? 'active' : ''}`}
                     onClick={() => setActiveTab('benefits')}
                   >
-                    Key Benefits
+                    {t("Key Benefits","பயன்கள்")}
                   </button>
                   {!isHairOil && (
                     <button
@@ -401,7 +403,7 @@ export default function ProductDetail() {
                       className={`tab-btn ${activeTab === 'care' ? 'active' : ''}`}
                       onClick={() => setActiveTab('care')}
                     >
-                      Soap Care Guide
+                      {t("Soap Care Guide","பராமரிப்பு")}
                     </button>
                   )}
                 </div>
@@ -411,8 +413,8 @@ export default function ProductDetail() {
                     <FadeContent blur={true} duration={0.4} className="ingredients-tab">
                       <p className="tab-intro">
                         {isHairOil
-                          ? 'Handcrafted in small batches using traditional native herb infusions and pure cold-pressed base oils:'
-                          : 'Handcrafted in small batches using traditional soap-making methods and pure plant oils:'}
+                          ? t('Handcrafted in small batches using traditional native herb infusions and pure cold-pressed base oils:','உள்ளூர் மூலிகைகள் மற்றும் செக்கு எண்ணெய்களால் சிறிய தொகுதிகளாகத் தயாரிக்கப்படுகிறது.')
+                          : t('Handcrafted in small batches using traditional soap-making methods and pure plant oils:','பாரம்பரிய முறையில் தாவர எண்ணெய்களுடன் சிறிய தொகுதிகளாகத் தயாரிக்கப்படுகிறது.')}
                       </p>
                       <ul className="ingredients-list">
                         {product.ingredients.map((ing, idx) => (
@@ -424,8 +426,8 @@ export default function ProductDetail() {
                       </ul>
                       <p className="tab-note">
                         {isHairOil
-                          ? '* 100% natural and handmade without mineral oils or synthetic fragrances.'
-                          : '* Free from harsh synthetic petrochemical detergents, parabens, and artificial fragrances.'}
+                          ? t('* 100% natural and handmade without mineral oils or synthetic fragrances.','* கனிம எண்ணெய் அல்லது செயற்கை மணம் சேர்க்காத இயற்கைக் கைவினை.')
+                          : t('* Free from harsh synthetic petrochemical detergents, parabens, and artificial fragrances.','* கடுமையான செயற்கைச் சுத்திகரிப்புப் பொருட்கள், பாரபென் மற்றும் செயற்கை மணம் சேர்க்கப்படவில்லை.')}
                       </p>
                     </FadeContent>
                   )}
@@ -446,17 +448,17 @@ export default function ProductDetail() {
                   {!isHairOil && activeTab === 'care' && (
                     <FadeContent blur={true} duration={0.4} className="care-tab">
                       <p className="care-tip">
-                        <strong>To make your handcrafted bar last longer:</strong>
+                        <strong>{t("To make your handcrafted bar last longer:","சோப்பு நீண்ட நாள் உழைக்க")}</strong>
                       </p>
                       <ul className="care-points">
                         <li>
-                          Store on a free-draining soap dish between washes so excess moisture can drain away.
+                          {t("Store on a free-draining soap dish between washes so excess moisture can drain away.","தண்ணீர் வடிந்து செல்லும் சோப்புத் தட்டில் வையுங்கள்.")}
                         </li>
                         <li>
-                          Keep the bar away from standing water or continuous shower spray.
+                          {t("Keep the bar away from standing water or continuous shower spray.","தண்ணீரில் ஊறாமலும் தொடர்ந்து நீர் படாமலும் வையுங்கள்.")}
                         </li>
                         <li>
-                          Allowing natural air circulation around the bar keeps it firm and extends its life.
+                          {t("Allowing natural air circulation around the bar keeps it firm and extends its life.","காற்றோட்டமாக வைத்தால் சோப்பு உறுதியாக இருக்கும்.")}
                         </li>
                       </ul>
                     </FadeContent>
@@ -474,7 +476,7 @@ export default function ProductDetail() {
         <div className="section-container">
           <AnimatedContent distance={20} duration={0.6}>
             <div className="section-header-centered">
-              <h2 className="section-heading">You might also like</h2>
+              <h2 className="section-heading">{t("You might also like","உங்களுக்குப் பிடிக்கக்கூடியவை")}</h2>
             </div>
           </AnimatedContent>
 

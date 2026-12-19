@@ -24,10 +24,10 @@ export default function DeliveryEstimate({items, admin=false}) {
   const grams=weightInGrams(items);
   return <div className="delivery-estimate">
     <strong>{t('Delivery estimate','தோராயமான விநியோகக் கட்டணம்')} · {t('₹50–₹60/kg','கிலோவுக்கு ₹50–₹60')}</strong>
-    {grams>0 && <p>{t('Product weight','பொருட்களின் எடை')} {grams} g · {range(grams)}</p>}
-    {admin ? <label>Weighed parcel (g)
-      <input type="number" inputMode="numeric" min="1" value={packed} onChange={e=>setPacked(e.target.value)} placeholder="Including packaging"/>
-      {Number(packed)>0 && <output>Suggested charge {range(Number(packed))}</output>}
+    {grams>0 && <p>{t('Product weight','பொருட்களின் எடை')} {grams} {t("g ·","கிராம் ·")} {range(grams)}</p>}
+    {admin ? <label>{t("Weighed parcel (g)","பார்சல் எடை (கிராம்)")}
+      <input type="number" inputMode="numeric" min="1" value={packed} onChange={e=>setPacked(e.target.value)} placeholder={t("Including packaging","பொதியுடன்")}/>
+      {Number(packed)>0 && <output>{t("Suggested charge","பரிந்துரைக்கப்பட்ட கட்டணம்")} {range(Number(packed))}</output>}
     </label> : <p>{t('The shop confirms the exact charge after weighing the packed parcel.','பார்சலை எடை பார்த்த பிறகு கடை இறுதிக் கட்டணத்தை உறுதி செய்யும்.')}</p>}
   </div>;
 }

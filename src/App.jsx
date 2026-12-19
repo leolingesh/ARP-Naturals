@@ -1,3 +1,5 @@
+import {usePreferences} from './context/preferences';
+import {tamilProduct} from './data/tamil';
 import {CatalogSection, CatalogWarning} from './components/CatalogSection';
 import MobileNav from './components/MobileNav';
 import './App.css';
@@ -51,13 +53,19 @@ const RefundPolicy = lazy(() => import('./pages/RefundPolicy'));
 const AdminArea = lazy(() => import('./pages/AdminArea'));
 
 // Scroll to top automatically when route changes
+function MissingPage(){
+  const {t}=usePreferences();
+  return <section className="section-container route-missing"><h1>{t('Page not found','பக்கம் கிடைக்கவில்லை')}</h1><Link className="btn btn-primary" to="/shop">{t('Return to shop','கடைக்குத் திரும்பு')}</Link></section>;
+}
 function ScrollToTop() {
+  const {tamil}=usePreferences();
   const { pathname, state, hash } = useLocation();
   const {products}=useCatalog();
   useEffect(()=>{
     const product=products.find(item=>pathname==='/product/'+item.id);
     const pages={'/':'Handmade soaps and herbal hair oil','/shop':'Shop and rate chart','/about':'About','/contact':'Contact','/shipping-policy':'Shipping policy','/refund-policy':'Refund policy','/privacy-policy':'Privacy policy','/terms':'Terms'};
-    const title=product?.name || pages[pathname];
+    const names={'/':'கைவினை சோப்புகள் மற்றும் மூலிகைத் தலை எண்ணெய்','/shop':'விலைப்பட்டியல்','/about':'எங்களைப் பற்றி','/contact':'தொடர்பு','/shipping-policy':'விநியோகம்','/refund-policy':'ரத்து மற்றும் பணத்தைத் திரும்பப் பெறுதல்','/privacy-policy':'தனியுரிமை','/terms':'விதிகள்'};
+    const title=tamil?(product?tamilProduct(product).name:names[pathname]):product?.name || pages[pathname];
     document.title=title ? title+" | ARP Naturals" : "ARP Naturals";
     const canonical=document.createElement('link');
     canonical.rel='canonical';
@@ -68,7 +76,7 @@ function ScrollToTop() {
     document.head.append(robots);
     if(title) document.head.append(canonical);
     return ()=>{robots.remove();canonical.remove();};
-  },[pathname,products]);
+  },[pathname,products,tamil]);
 
   useEffect(() => {
     if (state?.keepScroll || hash==='#reviews' || hash==='#faqs') return;
@@ -112,7 +120,7 @@ export default function App() {
                   <Route path="/admin/*" element={<AdminArea />} />
 
                   {/* Fallback route */}
-                  <Route path="*" element={<section className="section-container route-missing"><h1>Page not found</h1><Link className="btn btn-primary" to="/shop">Return to shop</Link></section>} />
+                  <Route path="*" element={<MissingPage/>} />
                 </Routes>
                 </Suspense>
               </ErrorBoundary>

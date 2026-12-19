@@ -1,3 +1,4 @@
+import {tamilProduct} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import useModalFocus from './useModalFocus';
 import { Link } from 'react-router-dom';
@@ -26,7 +27,7 @@ export default function CartDrawer() {
         className="cart-drawer"
         ref={dialogRef}
         role="dialog"
-        aria-label="Shopping Bag"
+        aria-label={t("Shopping Bag","பொருட்கள் பை")}
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
@@ -42,7 +43,7 @@ export default function CartDrawer() {
               type="button"
               className="drawer-close-btn"
               onClick={closeCart}
-              aria-label="Close bag"
+              aria-label={t("Close bag","பையை மூடு")}
             >
               <X size={20} />
             </button>
@@ -68,10 +69,10 @@ export default function CartDrawer() {
               </div>
               <h3 className="empty-cart-title">{t('Your shopping bag is empty','உங்கள் பை காலியாக உள்ளது')}</h3>
               <p className="empty-cart-desc">
-                Discover our gentle botanical cold-process soaps, crafted with raw unrefined butters and soothing plant extracts.
+                {t("Discover our gentle botanical cold-process soaps, crafted with raw unrefined butters and soothing plant extracts.","எங்கள் கைவினைச் சோப்புகள் மற்றும் மூலிகைத் தலை எண்ணெயைப் பாருங்கள்.")}
               </p>
               <Link to="/shop" className="btn btn-primary" onClick={closeCart}>
-                Explore All Products
+                {t("Explore All Products","அனைத்தையும் காண்க")}
               </Link>
             </div>
           ) : (
@@ -84,11 +85,11 @@ export default function CartDrawer() {
                     className="drawer-item-thumb"
                   >
                     <img
-                      src={item.image || '/images/products/soap-fallback.svg'}
-                      alt={item.name}
+                      src={t(item.image || '/images/products/soap-fallback.svg',tamilProduct(item).image || '/images/products/soap-fallback-ta.svg')}
+                      alt={t(item.name,tamilProduct(item).name)}
                       onError={(e) => {
                         e.currentTarget.onerror = null;
-                        e.currentTarget.src = '/images/products/soap-fallback.svg';
+                        e.currentTarget.src = t('/images/products/soap-fallback.svg','/images/products/soap-fallback-ta.svg');
                       }}
                     />
                   </Link>
@@ -100,7 +101,7 @@ export default function CartDrawer() {
                         onClick={closeCart}
                         className="item-name"
                       >
-                        {item.name}
+                        {t(item.name,tamilProduct(item).name)}
                       </Link>
                       <button
                         type="button"
@@ -112,14 +113,14 @@ export default function CartDrawer() {
                       </button>
                     </div>
 
-                    <span className="item-meta">{item.category} • {item.weight}</span>
+                    <span className="item-meta">{t(item.category,tamilProduct(item).category)} • {t(item.weight,tamilProduct(item).weight)}</span>
 
                     <div className="item-qty-price-row">
                       <div className="quantity-stepper mini">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          aria-label="Decrease quantity"
+                          aria-label={t("Decrease quantity","எண்ணிக்கையைக் குறை")}
                           className="qty-btn"
                         >
                           <Minus size={14} />
@@ -129,7 +130,7 @@ export default function CartDrawer() {
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           disabled={item.quantity >= Math.min(99, item.stock ?? 99)}
-                          aria-label="Increase quantity"
+                          aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                           className="qty-btn"
                         >
                           <Plus size={14} />
@@ -159,7 +160,7 @@ export default function CartDrawer() {
               <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>{t('To be confirmed','உறுதிப்படுத்தப்படும்')}</span>
             </div>
             <p className="subtotal-note">
-              The shop confirms the final charge after weighing the parcel.
+              {t("The shop confirms the final charge after weighing the parcel.","பார்சலை எடை பார்த்த பிறகு கடை இறுதிக் கட்டணத்தை உறுதி செய்யும்.")}
             </p>
 
             <div className="drawer-cta-group">
@@ -186,7 +187,7 @@ export default function CartDrawer() {
 
             <div className="drawer-trust-note">
               <ShieldCheck size={14} />
-              <span>100% Biodegradable seeded paper wrapping included</span>
+              <span>{t("100% Biodegradable seeded paper wrapping included","மக்கும் விதைக் காகிதப் பொதி இலவசம்")}</span>
             </div>
           </div>
         )}

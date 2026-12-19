@@ -1,3 +1,5 @@
+import {tamilProduct} from '../data/tamil';
+import {usePreferences} from './preferences';
 import { useCatalog } from '../context/useCatalog';
 import { CartContext } from './useCart';
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -57,6 +59,7 @@ function reconcileCart(parsed, PRODUCTS) {
 }
 
 export function CartProvider({ children }) {
+  const {t}=usePreferences();
   const {products: PRODUCTS, ready} = useCatalog();
   // A pending catalog is not an empty cart. Restore only after live stock arrives.
   const [savedItems,setCartItems] = useState(null);
@@ -105,6 +108,7 @@ export function CartProvider({ children }) {
       return { added: 0, quantity: 0 };
     }
     const catalogProduct = PRODUCTS.find((p) => p.id === product.id) || product;
+    const title=tamilProduct(catalogProduct).name;
     const requestedQty = Math.max(
       1,
       Math.min(MAX_ITEM_QUANTITY, Math.floor(Number(quantity)) || 1)
@@ -117,7 +121,7 @@ export function CartProvider({ children }) {
     const actualAdded = Math.min(requestedQty, roomLeft);
 
     if (actualAdded <= 0) {
-      showToast(`Available quantity limit reached for "${catalogProduct.name}"`);
+      showToast(t(`Available quantity limit reached for "${catalogProduct.name}"`,title+' இருப்பு வரம்பை எட்டிவிட்டீர்கள்'));
       return { added: 0, quantity: currentQty };
     }
 
@@ -138,10 +142,10 @@ export function CartProvider({ children }) {
 
     if (actualAdded < requestedQty) {
       showToast(
-        `Added ${actualAdded} × "${catalogProduct.name}" (available quantity reached)`
+        t(`Added ${actualAdded} × "${catalogProduct.name}" (available quantity reached)`,title+' × '+actualAdded+' பையில் சேர்க்கப்பட்டது')
       );
     } else {
-      showToast(`Added ${actualAdded} × "${catalogProduct.name}" to your bag`);
+      showToast(t(`Added ${actualAdded} × "${catalogProduct.name}" to your bag`,title+' × '+actualAdded+' பையில் சேர்க்கப்பட்டது'));
     }
 
     return { added: actualAdded, quantity: newTotal };
@@ -151,7 +155,7 @@ export function CartProvider({ children }) {
     const next = cartRef.current.filter((item) => item.id !== productId);
     cartRef.current = next;
     setCartItems(next);
-    showToast('Item removed from your bag');
+    showToast(t('Item removed from your bag','பையிலிருந்து நீக்கப்பட்டது'));
   };
 
   const updateQuantity = (productId, newQuantity) => {

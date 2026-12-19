@@ -1,3 +1,4 @@
+import {tamilProduct} from '../data/tamil';
 import DeliveryEstimate from '../components/DeliveryEstimate';
 import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
@@ -21,7 +22,7 @@ export default function CartPage() {
             </div>
             <h1 className="empty-page-title">{t('Your Shopping Bag is Currently Empty','உங்கள் பை காலியாக உள்ளது')}</h1>
             <p className="empty-page-subtitle">
-              You haven&apos;t added any natural soaps to your bag yet. Explore our cold-processed bars formulated with raw unrefined butters and plant essences.
+              {t("You haven't added any natural soaps to your bag yet. Explore our cold-processed bars formulated with raw unrefined butters and plant essences.","உங்கள் பையில் இன்னும் பொருட்கள் இல்லை.")}
             </p>
             <div className="empty-page-actions">
               <Magnet strength={12}>
@@ -44,12 +45,12 @@ export default function CartPage() {
         <div className="cart-page-header">
           <div>
             <ShinyText
-              text="Your Selection"
+              text={t("Your Selection","நீங்கள் தேர்ந்தெடுத்தவை")}
               className="section-kicker"
               speed={4.5}
             />
             <BlurText
-              text={`Shopping Bag (${totalItems} items)`}
+              text={t(`Shopping Bag (${totalItems} items)`,`பை (${totalItems} பொருட்கள்)`)}
               delay={35}
               className="cart-page-title"
             />
@@ -58,7 +59,7 @@ export default function CartPage() {
             type="button"
             onClick={clearCart}
             className="clear-cart-link"
-            aria-label="Clear all items from bag"
+            aria-label={t("Clear all items from bag","பையை காலி செய்")}
           >
             <Trash2 size={15} />
             <span>{t('Clear Bag','பையை காலி செய்க')}</span>
@@ -91,27 +92,27 @@ export default function CartPage() {
                   <div className="cart-item-info">
                     <Link to={`/product/${item.id}`} className="item-thumbnail-link">
                       <img
-                        src={item.image || '/images/products/soap-fallback.svg'}
-                        alt={item.name}
+                        src={t(item.image || '/images/products/soap-fallback.svg',tamilProduct(item).image || '/images/products/soap-fallback-ta.svg')}
+                        alt={t(item.name,tamilProduct(item).name)}
                         className="cart-item-img"
                         onError={(e) => {
                           e.currentTarget.onerror = null;
-                          e.currentTarget.src = '/images/products/soap-fallback.svg';
+                          e.currentTarget.src = t('/images/products/soap-fallback.svg','/images/products/soap-fallback-ta.svg');
                         }}
                       />
                     </Link>
                     <div className="item-details-block">
-                      <span className="cart-item-category">{item.category}</span>
+                      <span className="cart-item-category">{t(item.category,tamilProduct(item).category)}</span>
                       <h3 className="cart-item-name">
-                        <Link to={`/product/${item.id}`}>{item.name}</Link>
+                        <Link to={`/product/${item.id}`}>{t(item.name,tamilProduct(item).name)}</Link>
                       </h3>
-                      <span className="cart-item-weight">{item.weight}</span>
+                      <span className="cart-item-weight">{t(item.weight,tamilProduct(item).weight)}</span>
                       <button
                         type="button"
                         onClick={() => removeFromCart(item.id)}
                         className="mobile-remove-link"
                       >
-                        <Trash2 size={13} /> Remove
+                        <Trash2 size={13} /> {t("Remove","நீக்கு")}
                       </button>
                     </div>
                   </div>
@@ -125,7 +126,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        aria-label="Decrease quantity"
+                        aria-label={t("Decrease quantity","எண்ணிக்கையைக் குறை")}
                         className="qty-btn"
                       >
                         <Minus size={14} />
@@ -135,7 +136,7 @@ export default function CartPage() {
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         disabled={item.quantity >= Math.min(99, item.stock ?? 99)}
-                        aria-label="Increase quantity"
+                        aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                         className="qty-btn"
                       >
                         <Plus size={14} />
@@ -149,7 +150,7 @@ export default function CartPage() {
                       type="button"
                       onClick={() => removeFromCart(item.id)}
                       className="desktop-remove-btn"
-                      title="Remove item"
+                      title={t("Remove item","பொருளை நீக்கு")}
                       aria-label={`Remove ${item.name}`}
                     >
                       <Trash2 size={16} />
@@ -162,7 +163,7 @@ export default function CartPage() {
             <div className="continue-shopping-row">
               <Link to="/shop" className="continue-link">
                 <ArrowLeft size={16} />
-                <span>Continue Shopping Soaps</span>
+                <span>{t("Continue Shopping Soaps","மேலும் பொருட்களைப் பார்")}</span>
               </Link>
             </div>
           </div>
@@ -185,8 +186,8 @@ export default function CartPage() {
               </div>
 
               <div className="summary-row">
-                <span>Packaging</span>
-                <span className="summary-val free-tag">Complimentary Seed Paper</span>
+                <span>{t("Packaging","பொதி")}</span>
+                <span className="summary-val free-tag">{t("Complimentary Seed Paper","இலவச விதைக் காகிதம்")}</span>
               </div>
 
               <DeliveryEstimate items={cartItems}/>
@@ -199,7 +200,7 @@ export default function CartPage() {
                 </span>
               </div>
               <p className="tax-inclusive-note">
-                * Check My orders for the confirmed total before paying.
+                {t("* Check My orders for the confirmed total before paying.","* பணம் செலுத்தும் முன் ‘என் ஆர்டர்கள்’ பகுதியில் இறுதித் தொகையைப் பாருங்கள்.")}
               </p>
 
               {/* Checkout CTA */}
@@ -217,11 +218,11 @@ export default function CartPage() {
               <div className="summary-perks">
                 <div className="perk-item">
                   <ShieldCheck size={16} />
-                  <span>Plastic-Free Wildflower Seed Paper Wrapping</span>
+                  <span>{t("Plastic-Free Wildflower Seed Paper Wrapping","பிளாஸ்டிக் இல்லாத மலர் விதைக் காகிதப் பொதி")}</span>
                 </div>
                 <div className="perk-item">
                   <Heart size={16} />
-                  <span>Cured for 6 Full Weeks for Extended Bar Life</span>
+                  <span>{t("Cured for 6 Full Weeks for Extended Bar Life","நீண்ட நாள் பயன்பாட்டிற்காக ஆறு வாரங்கள் உலர்த்தப்பட்டது")}</span>
                 </div>
               </div>
             </div>

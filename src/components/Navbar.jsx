@@ -49,14 +49,14 @@ export default function Navbar() {
           aria-controls="mobile-navigation"
           className="mobile-menu-toggle"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-label={mobileMenuOpen ? t('Close navigation menu','பட்டியை மூடு') : t('Open navigation menu','பட்டியைத் திற')}
           aria-expanded={mobileMenuOpen}
         >
           {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
         {/* Brand Wordmark & Original Logo */}
-        <Link to="/" onClick={closeMobileMenu} className="brand-logo" aria-label="ARP Natural's Home">
+        <Link to="/" onClick={closeMobileMenu} className="brand-logo" aria-label={t("ARP Natural's Home","ARP முகப்பு")}>
           <img
             src="/images/brand/emblem-small.webp"
             alt="ARP Natural's Emblem"
@@ -64,12 +64,12 @@ export default function Navbar() {
           />
           <div className="brand-text-block">
             <span className="brand-title">ARP Natural&apos;s</span>
-            <span className="brand-tagline">Homemade Products</span>
+            <span className="brand-tagline">{t("Homemade Products","வீட்டுத் தயாரிப்புகள்")}</span>
           </div>
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="desktop-nav" aria-label="Main Navigation">
+        <nav className="desktop-nav" aria-label={t("Main Navigation","முதன்மைப் பட்டி")}>
           <NavLink to="/" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} end>
             {t('Home','முகப்பு')}
           </NavLink>
@@ -86,7 +86,7 @@ export default function Navbar() {
 
         {/* Right utility actions */}
         <div className="nav-actions">
-          <Link to="/account" className="action-btn" onClick={closeMobileMenu} aria-label="Account" title="Account">
+          <Link to="/account" className="action-btn" onClick={closeMobileMenu} aria-label={t("Account","கணக்கு")} title={t("Account","கணக்கு")}>
             <UserRound size={20} />
           </Link>
           <Magnet strength={8}>
@@ -94,8 +94,8 @@ export default function Navbar() {
               type="button"
               className="action-btn search-trigger" disabled={!ready}
               onClick={() => { closeMobileMenu(); openSearch(); }}
-              aria-label="Search products"
-              title="Search products"
+              aria-label={t("Search products","பொருட்களைத் தேடு")}
+              title={t("Search products","பொருட்களைத் தேடு")}
             >
               <Search size={20} />
             </button>
@@ -106,8 +106,8 @@ export default function Navbar() {
               type="button"
               className="action-btn bag-trigger" disabled={!ready}
               onClick={() => { closeMobileMenu(); openCart(); }}
-              aria-label={`Shopping bag with ${totalItems} items`}
-              title="Open Cart"
+              aria-label={t(`Shopping bag with ${totalItems} items`,`பையில் ${totalItems} பொருட்கள்`)}
+              title={t("Open Cart","பையைத் திற")}
             >
               <ShoppingBag size={20} />
               {totalItems > 0 && <span className="cart-badge">{totalItems}</span>}
@@ -127,48 +127,48 @@ export default function Navbar() {
               {t('Rate Chart & Shop','விலைப்பட்டியல்')}
             </NavLink>
             <NavLink to="/about" onClick={closeMobileMenu} className="mobile-nav-link">
-              About & Philosophy
+              {t("About & Philosophy","எங்களைப் பற்றி")}
             </NavLink>
             <NavLink to="/contact" onClick={closeMobileMenu} className="mobile-nav-link">
-              Contact & WhatsApp
+              {t("Contact & WhatsApp","தொடர்பு மற்றும் வாட்ஸ்அப்")}
             </NavLink>
           </div>
 
           <div className="mobile-nav-categories">
-            <span className="mobile-cat-header">Explore Collections</span>
+            <span className="mobile-cat-header">{t("Explore Collections","வகைகளைப் பாருங்கள்")}</span>
             <Link
               to="/shop?category=Herbal+%26+Traditional"
               onClick={closeMobileMenu}
               className="mobile-cat-link"
             >
-              Herbal & Traditional (Aavaram poo, Neem, Vettiver)
+              {t("Herbal & Traditional (Aavaram poo, Neem, Vettiver)","மூலிகை மற்றும் பாரம்பரியம் (ஆவாரம்பூ, வேம்பு, வெட்டிவேர்)")}
             </Link>
             <Link
               to="/shop?category=Skin+Glow+%26+Brightening"
               onClick={closeMobileMenu}
               className="mobile-cat-link"
             >
-              Skin Glow & Brightening (ABC, Athimaduram, Papaya)
+              {t("Skin Glow & Brightening (ABC, Athimaduram, Papaya)","சருமப் பொலிவு (ஏபிசி, அதிமதுரம், பப்பாளி)")}
             </Link>
             <Link
               to="/shop?category=Nourishing+%26+Milk+Soaps"
               onClick={closeMobileMenu}
               className="mobile-cat-link"
             >
-              Nourishing & Milk Soaps (Goat Milk, Saffron, Shea)
+              {t("Nourishing & Milk Soaps (Goat Milk, Saffron, Shea)","பால் சோப்புகள் (ஆட்டுப்பால், குங்குமப்பூ, ஷியா)")}
             </Link>
             <Link
               to="/shop?category=Herbal+Hair+Care"
               onClick={closeMobileMenu}
               className="mobile-cat-link"
             >
-              Herbal Hair Growth Oil (250ml, 500ml, 1000ml)
+              {t("Herbal Hair Growth Oil (250ml, 500ml, 1000ml)","மூலிகைத் தலை எண்ணெய் (250, 500, 1000 மி.லி.)")}
             </Link>
           </div>
 
           <div className="mobile-nav-footer">
             <div className="mobile-nav-badge">
-              <Sparkles size={16} /> All customized soaps extra Rs. 10
+              <Sparkles size={16} /> {t("All customized soaps extra Rs. 10","தனிப்பயன் சோப்புக்கு ₹10 கூடுதல்")}
             </div>
           </div>
         </div>

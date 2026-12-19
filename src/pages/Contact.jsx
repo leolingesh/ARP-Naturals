@@ -1,3 +1,4 @@
+import {usePreferences} from '../context/preferences';
 import { useEffect, useState } from 'react';
 import {
   Phone,
@@ -16,6 +17,7 @@ import AnimatedContent from '../components/reactbits/AnimatedContent';
 import Magnet from '../components/reactbits/Magnet';
 
 export default function Contact() {
+  const {t}=usePreferences();
   useEffect(()=>{if(window.location.hash==='#faqs') document.getElementById('faqs')?.scrollIntoView();},[]);
   const [openFaq, setOpenFaq] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
@@ -42,17 +44,17 @@ export default function Contact() {
         <div className="section-container">
           <div className="contact-banner-content">
             <ShinyText
-              text="Direct Contact with Founder"
+              text={t("Direct Contact with Founder","நிறுவனரை நேரடியாகத் தொடர்புகொள்ளுங்கள்")}
               className="section-kicker"
               speed={4.5}
             />
             <BlurText
-              text="Connect with ARP Natural's"
+              text={t("Connect with ARP Natural's","எங்களைத் தொடர்புகொள்ளுங்கள்")}
               delay={35}
               className="contact-banner-title"
             />
             <p className="contact-banner-desc">
-              Have questions regarding which homemade soap suits your skin or looking to place an order? Contact <strong>R. A. Aruna</strong> directly via WhatsApp or phone.
+              {t("Have questions regarding which homemade soap suits your skin or looking to place an order? Contact","உங்கள் சருமத்திற்கு ஏற்ற சோப்பு பற்றிக் கேட்க அல்லது ஆர்டர் செய்ய")} <strong>{t("R. A. Aruna","ஆர். ஏ. அருணா")}</strong> {t("directly via WhatsApp or phone.","அவர்களை வாட்ஸ்அப் அல்லது தொலைபேசியில் தொடர்புகொள்ளுங்கள்.")}
             </p>
           </div>
         </div>
@@ -65,9 +67,9 @@ export default function Contact() {
             {/* Left: Studio Info & Direct WhatsApp */}
             <div className="contact-info-col">
               <AnimatedContent distance={20} direction="vertical" delay={50}>
-                <h2 className="contact-col-heading">Business Information</h2>
+                <h2 className="contact-col-heading">{t("Business Information","கடை விவரங்கள்")}</h2>
                 <p className="contact-col-sub">
-                  Handcrafted homemade products made with natural herbs, cold-pressed oils, and pure love.
+                  {t("Handcrafted homemade products made with natural herbs, cold-pressed oils, and pure love.","இயற்கை மூலிகைகள் மற்றும் எண்ணெய்களால் வீட்டில் தயாரிக்கப்பட்ட பொருட்கள்.")}
                 </p>
               </AnimatedContent>
 
@@ -78,9 +80,9 @@ export default function Contact() {
                       <Heart size={22} />
                     </div>
                     <div className="contact-card-body">
-                      <h3 className="card-label">Founder & Artisan</h3>
-                      <p className="card-val"><strong>R. A. Aruna</strong></p>
-                      <span className="card-val-sub">ARP Natural&apos;s Home Made Product</span>
+                      <h3 className="card-label">{t("Founder & Artisan","நிறுவனர் மற்றும் கைவினைஞர்")}</h3>
+                      <p className="card-val"><strong>{t("R. A. Aruna","ஆர். ஏ. அருணா")}</strong></p>
+                      <span className="card-val-sub">{t("ARP Natural's Home Made Product","ARP இயற்கை வீட்டுத் தயாரிப்புகள்")}</span>
                     </div>
                   </div>
                 </AnimatedContent>
@@ -91,9 +93,9 @@ export default function Contact() {
                       <Phone size={22} />
                     </div>
                     <div className="contact-card-body">
-                      <h3 className="card-label">Direct Phone & WhatsApp</h3>
+                      <h3 className="card-label">{t("Direct Phone & WhatsApp","தொலைபேசி மற்றும் வாட்ஸ்அப்")}</h3>
                       <p className="card-val"><a href={`tel:+91${LOCAL_WHATSAPP_NUMBER}`}>{DISPLAY_WHATSAPP_NUMBER}</a></p>
-                      <span className="card-val-sub">Available for orders, custom soap requests & consultations</span>
+                      <span className="card-val-sub">{t("Available for orders, custom soap requests & consultations","ஆர்டர், தனிப்பயன் சோப்பு மற்றும் பிற கேள்விகளுக்கு அழைக்கலாம்.")}</span>
                     </div>
                   </div>
                 </AnimatedContent>
@@ -104,9 +106,9 @@ export default function Contact() {
                       <Sparkles size={22} />
                     </div>
                     <div className="contact-card-body">
-                      <h3 className="card-label">Customization Policy</h3>
-                      <p className="card-val">All customized soaps extra Rs. 10</p>
-                      <span className="card-val-sub">Formulated to your skin requirements on request</span>
+                      <h3 className="card-label">{t("Customization Policy","தனிப்பயன் தயாரிப்பு")}</h3>
+                      <p className="card-val">{t("All customized soaps extra Rs. 10","தனிப்பயன் சோப்புக்கு ₹10 கூடுதல்")}</p>
+                      <span className="card-val-sub">{t("Formulated to your skin requirements on request","கோரிக்கைக்கு ஏற்ப உங்கள் சருமத்திற்கான கலவை.")}</span>
                     </div>
                   </div>
                 </AnimatedContent>
@@ -120,9 +122,9 @@ export default function Contact() {
                       <MessageCircle size={24} />
                     </div>
                     <div>
-                      <h3 className="whatsapp-box-title">Order Directly on WhatsApp</h3>
+                      <h3 className="whatsapp-box-title">{t("Order Directly on WhatsApp","வாட்ஸ்அப்பில் நேரடியாக ஆர்டர் செய்க")}</h3>
                       <p className="whatsapp-box-sub">
-                        Chat directly with R. A. Aruna for quick orders and friendly guidance.
+                        {t("Chat directly with R. A. Aruna for quick orders and friendly guidance.","ஆர்டர் செய்யவும் கேள்விகளுக்கும் அருணாவுடன் நேரடியாகப் பேசுங்கள்.")}
                       </p>
                     </div>
                   </div>
@@ -135,7 +137,7 @@ export default function Contact() {
                       className="whatsapp-action-btn"
                     >
                       <MessageCircle size={18} />
-                      <span>Chat with Aruna</span>
+                      <span>{t("Chat with Aruna","அருணாவுடன் பேசுங்கள்")}</span>
                     </a>
                   </Magnet>
                 </div>
@@ -146,17 +148,17 @@ export default function Contact() {
             <div className="contact-form-col">
               <AnimatedContent distance={30} direction="vertical" delay={200}>
                 <div className="form-wrapper-card">
-                  <h2 className="form-card-title">Send Us an Inquiry</h2>
+                  <h2 className="form-card-title">{t("Send Us an Inquiry","உங்கள் கேள்வி")}</h2>
                   <p className="form-card-sub">
-                    Prepare your question here, then send it to Aruna on WhatsApp.
+                    {t("Prepare your question here, then send it to Aruna on WhatsApp.","இங்கே கேள்வியை எழுதி வாட்ஸ்அப்பில் அனுப்புங்கள்.")}
                   </p>
 
                   {formSubmitted ? (
                     <div className="form-success-box">
                       <CheckCircle2 size={44} className="success-icon" />
-                      <h3 className="success-title">Your message is ready</h3>
+                      <h3 className="success-title">{t("Your message is ready","செய்தி தயார்")}</h3>
                       <p className="success-desc">
-                        Open WhatsApp and tap Send to share your inquiry with Aruna.
+                        {t("Open WhatsApp and tap Send to share your inquiry with Aruna.","வாட்ஸ்அப்பைத் திறந்து அனுப்பு பொத்தானை அழுத்துங்கள்.")}
                       </p>
                       <p className="inquiry-preview">{formData.message}</p>
                       <a className="btn btn-primary" target="_blank" rel="noopener noreferrer"
@@ -166,17 +168,17 @@ export default function Contact() {
                           `From: ${formData.name.trim()}`,
                           formData.phone.trim() && `Contact: ${formData.phone.trim()}`
                         ].filter(Boolean).join('\n'))}>
-                        <MessageCircle size={16} /> Continue to WhatsApp
+                        <MessageCircle size={16} /> {t("Continue to WhatsApp","வாட்ஸ்அப்பைத் திற")}
                       </a>
                       <button type="button" className="btn btn-outline" onClick={() => setFormSubmitted(false)}>
-                        Edit inquiry
+                        {t("Edit inquiry","திருத்து")}
                       </button>
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="contact-form">
                       <div className="form-group">
                         <label htmlFor="name" className="form-label">
-                          Your Name <span className="req">*</span>
+                          {t("Your Name","உங்கள் பெயர்")} <span className="req">*</span>
                         </label>
                         <input
                           id="name"
@@ -184,14 +186,14 @@ export default function Contact() {
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder="Enter your name"
+                          placeholder={t("Enter your name","பெயரை உள்ளிடுங்கள்")}
                           className="form-input"
                         />
                       </div>
 
                       <div className="form-group">
                         <label htmlFor="phone" className="form-label">
-                          Your WhatsApp / Phone Number <span className="req">*</span>
+                          {t("Your WhatsApp / Phone Number","வாட்ஸ்அப் அல்லது தொலைபேசி எண்")} <span className="req">*</span>
                         </label>
                         <input
                           id="phone"
@@ -199,14 +201,14 @@ export default function Contact() {
                           required
                           value={formData.phone}
                           onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder="e.g. 9876543210"
+                          placeholder={t("e.g. 9876543210","எ.கா. 9876543210")}
                           className="form-input"
                         />
                       </div>
 
                       <div className="form-group">
                         <label htmlFor="subject" className="form-label">
-                          Product of Interest
+                          {t("Product of Interest","விரும்பும் பொருள்")}
                         </label>
                         <select
                           id="subject"
@@ -214,17 +216,17 @@ export default function Contact() {
                           onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                           className="form-select"
                         >
-                          <option value="Rate Chart Soaps">Standard Soaps (100g Rate Chart)</option>
-                          <option value="Three Layer Soap">Three Layer Soap (Goat Milk & Saffron)</option>
-                          <option value="Hair Growth Oil">Herbal Hair Growth Oil (250ml/500ml/1000ml)</option>
-                          <option value="Custom Soap (+Rs 10)">Customized Soaps (+Rs. 10)</option>
-                          <option value="General Question">General Skin Care Question</option>
+                          <option value="Rate Chart Soaps">{t("Standard Soaps (100g Rate Chart)","சோப்புகள் (100 கிராம் விலைப்பட்டியல்)")}</option>
+                          <option value="Three Layer Soap">{t("Three Layer Soap (Goat Milk & Saffron)","மூன்றடுக்கு சோப்பு (ஆட்டுப்பால் மற்றும் குங்குமப்பூ)")}</option>
+                          <option value="Hair Growth Oil">{t("Herbal Hair Growth Oil (250ml/500ml/1000ml)","மூலிகைத் தலை எண்ணெய் (250, 500, 1000 மி.லி.)")}</option>
+                          <option value="Custom Soap (+Rs 10)">{t("Customized Soaps (+Rs. 10)","தனிப்பயன் சோப்பு (+₹10)")}</option>
+                          <option value="General Question">{t("General Skin Care Question","சருமப் பராமரிப்பு குறித்த கேள்வி")}</option>
                         </select>
                       </div>
 
                       <div className="form-group">
                         <label htmlFor="message" className="form-label">
-                          Your Message <span className="req">*</span>
+                          {t("Your Message","உங்கள் செய்தி")} <span className="req">*</span>
                         </label>
                         <textarea
                           id="message"
@@ -232,7 +234,7 @@ export default function Contact() {
                           required
                           value={formData.message}
                           onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          placeholder="Mention the soaps you would like to order or any skin concerns..."
+                          placeholder={t("Mention the soaps you would like to order or any skin concerns...","விரும்பும் சோப்புகள் அல்லது கேள்வியை எழுதுங்கள்")}
                           className="form-textarea"
                         ></textarea>
                       </div>
@@ -240,7 +242,7 @@ export default function Contact() {
                       <Magnet strength={12} className="submit-magnet-wrap">
                         <button type="submit" className="btn btn-primary submit-btn">
                           <Send size={16} />
-                          <span>Review inquiry</span>
+                          <span>{t("Review inquiry","செய்தியைச் சரிபார்")}</span>
                         </button>
                       </Magnet>
                     </form>
@@ -257,12 +259,12 @@ export default function Contact() {
         <div className="section-container">
           <div className="section-header-centered">
             <ShinyText
-              text="Frequently Asked Questions"
+              text={t("Frequently Asked Questions","அடிக்கடி கேட்கப்படும் கேள்விகள்")}
               className="section-kicker"
               speed={4.5}
             />
             <BlurText
-              text="Answers & Product Guidance"
+              text={t("Answers & Product Guidance","பதில்களும் வழிகாட்டுதலும்")}
               delay={35}
               className="section-heading"
             />
@@ -283,14 +285,14 @@ export default function Contact() {
                     onClick={() => handleToggleFaq(index)}
                   >
                     <div className="faq-question-row">
-                      <h3 className="faq-question">{faq.q}</h3>
+                      <h3 className="faq-question">{t(faq.q,['தனிப்பயன் சோப்புகளை எப்படி ஆர்டர் செய்வது?', 'மூலிகைத் தலை எண்ணெயின் அளவும் விலையும் என்ன?', 'தினமும் பயன்படுத்தலாமா?', 'சோப்பின் எடை என்ன?', 'தயாரிப்பவர் யார்?'][index])}</h3>
                       <span className="faq-chevron">
                         <ChevronDown size={18} className={`chevron-icon ${isOpen ? 'rotated' : ''}`} />
                       </span>
                     </div>
                     {isOpen && (
                       <div className="faq-answer-body">
-                        <p>{faq.a}</p>
+                        <p>{t(faq.a,['விரும்பும் மூலிகைக் கலவையை அருணாவிடம் வாட்ஸ்அப்பில் தெரிவியுங்கள். ஒரு சோப்புக்கு ₹10 கூடுதல்.', 'மூலிகை கூந்தல் பராமரிப்புப் பகுதியில் அளவைத் தேர்வு செய்தால் விலையும் இருப்பும் தெரியும்.', 'மூலிகை மற்றும் தாவர எண்ணெய்களால் தயாரிக்கப்படுகிறது. முதலில் சருமத்தின் சிறிய பகுதியில் சோதியுங்கள்.', 'வழக்கமான சோப்புகள் 100 கிராம். மூன்றடுக்கு சோப்பு 120 கிராம்.', 'ஆர். ஏ. அருணா அனைத்துப் பொருட்களையும் கையால் தயாரிக்கிறார்.'][index])}</p>
                       </div>
                     )}
                   </div>

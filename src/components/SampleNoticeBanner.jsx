@@ -10,7 +10,7 @@ export default function SampleNoticeBanner() {
   if (dismissed) return null;
 
   return (
-    <div className="sample-banner" role="region" aria-label="Ordering information">
+    <div className="sample-banner" role="region" aria-label={t("Ordering information","ஆர்டர் தகவல்")}>
       <div className="sample-banner-container">
         <div className="sample-banner-content">
           <Info size={15} className="sample-banner-icon" />
@@ -22,7 +22,7 @@ export default function SampleNoticeBanner() {
           type="button"
           onClick={() => setDismissed(true)}
           className="sample-banner-close"
-          aria-label="Dismiss ordering information"
+          aria-label={t("Dismiss ordering information","தகவலை மூடு")}
         >
           <X size={14} />
         </button>

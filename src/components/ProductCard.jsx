@@ -1,3 +1,4 @@
+import {tamilProduct} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -6,11 +7,12 @@ import { useCart } from '../context/useCart';
 import TiltedCard from './reactbits/TiltedCard';
 import Magnet from './reactbits/Magnet';
 
-export default function ProductCard({ product }) {
-  const {t,wishlist,toggle}=usePreferences();
+export default function ProductCard({ product: source }) {
+  const {t,tamil,wishlist,toggle}=usePreferences();
   const { addToCart } = useCart();
   const [addedAnim, setAddedAnim] = useState(false);
 
+  const product=tamil && source?tamilProduct(source):source;
   if (!product || typeof product !== 'object') {
     return null;
   }
@@ -27,7 +29,7 @@ export default function ProductCard({ product }) {
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!addToCart(product, 1).added) return;
+    if (!addToCart(source, 1).added) return;
     setAddedAnim(true);
     setTimeout(() => setAddedAnim(false), 1400);
   };
@@ -66,10 +68,10 @@ export default function ProductCard({ product }) {
                 type="button"
                 className={`quick-add-btn ${addedAnim ? 'btn-added-state' : ''}`}
                 disabled={product.stock === 0} onClick={handleQuickAdd}
-                aria-label={`Quick add ${name} to shopping bag`}
+                aria-label={t(`Quick add ${name} to shopping bag`,name+' பையில் சேர்')}
               >
                 {addedAnim ? <Check size={16} /> : <ShoppingBag size={16} />}
-                <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? 'Added!' : t('Add to Bag','சேர்க்க')}</span>
+                <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? t('Added!','சேர்த்தோம்') : t('Add to Bag','சேர்க்க')}</span>
               </button>
             </Magnet>
           </div>
@@ -101,7 +103,7 @@ export default function ProductCard({ product }) {
               aria-label={`Add ${name} to cart`}
             >
               {addedAnim ? <Check size={15} /> : <ShoppingBag size={15} />}
-              <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? 'Added' : t('Add to Cart','சேர்க்க')}</span>
+              <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? t('Added','சேர்த்தோம்') : t('Add to Cart','சேர்க்க')}</span>
             </button>
           </div>
         </div>

@@ -1,8 +1,10 @@
+import {usePreferences} from '../context/preferences';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { Sparkles } from 'lucide-react';
 
 export default function ProtectedRoute({ children }) {
+  const {t}=usePreferences();
   const { user, loading } = useAuth();
   const location = useLocation();
 
@@ -20,7 +22,7 @@ export default function ProtectedRoute({ children }) {
       }}>
         <Sparkles size={32} color="#536B50" className="animate-spin" />
         <p style={{ color: '#5F6659', fontSize: '0.95rem', fontWeight: 500 }}>
-          Verifying administrator credentials...
+          {t("Verifying administrator credentials...","கடை அனுமதி சரிபார்க்கப்படுகிறது…")}
         </p>
       </div>
     );
