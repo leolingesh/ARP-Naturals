@@ -1,3 +1,4 @@
+import {weakPassword} from '../lib/password';
 import {usePreferences} from '../context/preferences';
 import {AdminSecurity} from '../components/AccountSecurity';
 import {useState} from 'react';
@@ -9,7 +10,7 @@ import Access from '../components/Access';
 import OrderList from '../components/OrderList';
 
 function SetStorePassword({reset}) {
-  const {signOut}=useAuth();
+  const {signOut,user}=useAuth();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   async function save(event) {
@@ -18,6 +19,10 @@ function SetStorePassword({reset}) {
     const fields = new FormData(form);
     if (fields.get('password') !== fields.get('confirm')) {
       setMessage('Enter the same password in both fields.');
+      return;
+    }
+    if (weakPassword(fields.get('password'),user?.email) || (!reset && fields.get('password') === fields.get('current'))) {
+      setMessage('Choose a different, less predictable password. Avoid your email name and repeated patterns.');
       return;
     }
     setBusy(true);

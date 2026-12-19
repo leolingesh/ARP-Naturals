@@ -1,3 +1,4 @@
+import {weakPassword} from '../lib/password';
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
 import {Eye,EyeOff,ShieldCheck,Leaf} from 'lucide-react';
@@ -12,7 +13,15 @@ export default function Access({admin=false,checkout=false}){
   const [mode,setMode]=useState('login');
   const [busy,setBusy]=useState(false);
   const [visible,setVisible]=useState(false);
-  const [message,setMessage]=useState('');
+  const [message,setMessage]=useState(() => {
+    const url = new URL(location.href);
+    const hash = new URLSearchParams(url.hash.slice(1));
+    if (!admin && !checkout && (url.searchParams.has('error_code') || hash.has('error_code') || url.searchParams.has('code'))) {
+      return t('This link could not be verified. Request a fresh link and open it in the same browser.',
+        'இணைப்பைச் சரிபார்க்க முடியவில்லை. புதிய இணைப்பை இதே உலாவியில் திறக்கவும்.');
+    }
+    return '';
+  });
   const [sent,setSent]=useState(false);
   const signup=mode==='signup', reset=mode==='reset';
   function change(next){
@@ -26,6 +35,11 @@ export default function Access({admin=false,checkout=false}){
     const email=fields.get('email').trim(),password=fields.get('password');
     if(signup && password!==fields.get('confirm')){
       setMessage(t('Passwords do not match.','கடவுச்சொற்கள் பொருந்தவில்லை.'));return;
+    }
+    if(signup && weakPassword(password,email)){
+      setMessage(t('Choose a longer, less predictable password. Avoid your email name and repeated patterns.',
+        'நீளமான கடவுச்சொல்லைத் தேர்ந்தெடுக்கவும். மின்னஞ்சல் பெயரையும் மீண்டும் வரும் சொற்களையும் தவிர்க்கவும்.'));
+      return;
     }
     setBusy(true);setMessage('');
     const url=location.origin+'/account';
