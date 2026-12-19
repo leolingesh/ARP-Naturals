@@ -86,8 +86,8 @@ export default function AdminDashboard() {
   });
   return <div className="section-container admin-workspace">
     <header className="management-header">
-      <div><h1>Store management</h1><p>{user.email}</p></div>
-      <button onClick={signOut}><LogOut size={16}/> Sign out</button>
+      <div><h1>Store management</h1></div>
+      <button onClick={signOut}><LogOut size={16}/> Sign out · வெளியேறு</button>
     </header>
     <nav className="management-nav" aria-label="Store management">
       <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> Orders</button>

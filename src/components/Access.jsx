@@ -1,3 +1,5 @@
+import OwnerHelp from './OwnerHelp';
+import {useOwnerLanguage} from '../context/useOwnerLanguage';
 import {weakPassword} from '../lib/password';
 import {useState} from 'react';
 import {Link} from 'react-router-dom';
@@ -8,7 +10,9 @@ import {supabase} from '../lib/supabase';
 import '../pages/Account.css';
 
 export default function Access({admin=false,checkout=false}){
-  const {t}=usePreferences();
+  const prefs=usePreferences();
+  const owner=useOwnerLanguage();
+  const {t}=admin?owner:prefs;
   const {isConfigured}=useAuth();
   const [mode,setMode]=useState('login');
   const [busy,setBusy]=useState(false);
@@ -63,13 +67,17 @@ export default function Access({admin=false,checkout=false}){
     } finally {setBusy(false);}
   }
   const title=reset?t('Reset password','கடவுச்சொல்லை மீட்டமைக்கவும்'):signup?t('Create an account','கணக்கு உருவாக்கவும்'):
-    admin?t('Admin sign in','நிர்வாகி உள்நுழைவு'):t('Customer sign in','வாடிக்கையாளர் உள்நுழைவு');
-  return <section className="customer-access store-panel">
+    admin?t('Admin sign in','கடை உள்நுழைவு'):t('Customer sign in','வாடிக்கையாளர் உள்நுழைவு');
+  const guide=reset?t('Enter your shop email. Open the link in this browser.','கடையின் மின்னஞ்சலை உள்ளிடுங்கள். மின்னஞ்சலில் வரும் இணைப்பை இதே உலாவியில் திறக்கவும்.'):
+    t('Enter your shop email and password. Tap Sign in. Next, follow the instructions on screen. Never share your password or code.',
+    'முதலில் கடையின் மின்னஞ்சலைப் போடுங்கள். அடுத்து கடவுச்சொல்லைப் போடுங்கள். உள்நுழை என்ற பட்டனை அழுத்துங்கள். அடுத்த திரையில் கேளுங்கள் பட்டனை அழுத்துங்கள். கடவுச்சொல்லையும் ரகசிய எண்ணையும் யாரிடமும் சொல்லாதீர்கள்.');
+  return <section className="customer-access store-panel" lang={admin?(owner.ta?'ta':'en'):undefined}>
+    {admin && <OwnerHelp language={owner} guide={guide}/>}
     <header>
       <div className="access-mark">{admin?<ShieldCheck/>:<Leaf/>} ARP NATURALS</div>
       <h1>{title}</h1>
       <p>{reset?t('Enter the email used for your account.','கணக்கின் மின்னஞ்சலை உள்ளிடவும்.'):
-        admin?t('Use your store account and authenticator app.','கடை கணக்கையும் அங்கீகார செயலியையும் பயன்படுத்தவும்.'):
+        admin?t('Step 1 of 2 · Enter your shop email and password.','படி 1 / 2 · கடை மின்னஞ்சலையும் கடவுச்சொல்லையும் உள்ளிடுங்கள்.'):
         checkout?t('Your bag is saved. Sign in to continue checkout.','ஆர்டரைத் தொடர உள்நுழையவும்.'):
         t('View orders, download bills and track deliveries.','ஆர்டர்கள், ரசீதுகள் மற்றும் விநியோக விவரங்களைப் பார்க்கவும்.')}</p>
     </header>
