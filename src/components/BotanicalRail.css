@@ -1,0 +1,74 @@
+.botanical-rail {
+  width: min(100%, 580px);
+  margin: auto;
+  color: var(--color-forest-dark);
+}
+.botanical-stage {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.36;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.botanical-rail button {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.botanical-rail button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.botanical-sleeve {
+  position: absolute;
+  top: 7%;
+  left: 20%;
+  width: 60%;
+  aspect-ratio: 1;
+  transition: transform .55s cubic-bezier(.2,.75,.25,1);
+}
+.botanical-sleeve > span {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 12px 20px -6px #321c0e42, 0 2px 4px #321c0e29;
+}
+.botanical-sleeve[data-side="left"] { transform: translate(-29%,5%) rotate(-12deg) scale(.86); }
+.botanical-sleeve[data-side="right"] { transform: translate(29%,5%) rotate(12deg) scale(.86); }
+.botanical-sleeve[data-side="front"] { z-index: 2; transform: translateX(-4%); }
+.botanical-sleeve[aria-expanded="true"] { transform: translateX(-23%) rotate(-3deg); }
+.botanical-art {
+  border: 3px solid #fff9e9;
+  border-radius: 2%;
+  overflow: hidden;
+}
+.botanical-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,#30180036, #ffffff40 1%,#0002 2%,transparent 4%);
+}
+.botanical-sleeve img { width: 100%; height: 100%; object-fit: cover; }
+.botanical-sleeve .botanical-disc {
+  inset: 2%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(#fff3,transparent 15%,#fff2,transparent 45%,#fff3,transparent 70%,#fff1,transparent 90%,#fff3),
+    repeating-radial-gradient(#101913 0 2px,#30372f 2px 3px);
+  transition: translate .5s ease;
+}
+.botanical-disc img { position: absolute; width: 34%; height: 34%; border: 2px solid #e8c891; border-radius: 50%; }
+.botanical-disc::after { content: ''; width: 4%; aspect-ratio: 1; border-radius: 50%; background: #181d14; z-index: 1; }
+.botanical-sleeve[data-side="front"] .botanical-disc { translate: 16% 0; }
+@media (hover: hover) {
+  .botanical-sleeve[aria-expanded="false"]:hover .botanical-disc { translate: 29% 0; }
+}
+.botanical-sleeve[aria-expanded="true"] .botanical-disc { translate: 56% 0; animation: botanical-spin 6s linear infinite; }
+@keyframes botanical-spin { to { rotate: 360deg; } }
+.botanical-controls { display: flex; justify-content: center; align-items: center; gap: 12px; font-size: .9rem; font-weight: 600; }
+.botanical-controls span { text-align: center; min-width: min(12rem, 49vw); }
+.botanical-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--border-color); border-radius: 50%; }
+.botanical-controls button:hover { background: #73805f22; }
+@media (prefers-reduced-motion: reduce) {
+  .botanical-rail .botanical-sleeve, .botanical-rail .botanical-sleeve .botanical-disc { transition: none; animation: none; }
+}

@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import { CUSTOM_CREATIONS } from '../data/products';
-import { SITE_ASSETS } from '../config/images.js';
+import BotanicalRail from '../components/BotanicalRail';
 import { buildWhatsAppUrl, DISPLAY_WHATSAPP_NUMBER } from '../config/whatsapp.js';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
 import Magnet from '../components/reactbits/Magnet';
@@ -40,7 +40,7 @@ export default function Home() {
               <Link to="/product/oil-250" className="store-text-link">{t('Explore hair oil','தலை எண்ணெய்')}</Link>
             </div>
           </div>
-          <img className="store-intro-photo" src={SITE_ASSETS.heroShowcase} alt="Handmade floral soaps in red, gold and green" width={760} height={600} fetchPriority="high" />
+          <BotanicalRail />
         </div>
       </section>
 
