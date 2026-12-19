@@ -230,7 +230,12 @@ export const PRODUCT_IMAGE_REGISTRY = {
   'soap-23': { src: '/images/products/nalungu-maavu-soap.webp', isOriginalPhoto: true, label: 'Nalungu maavu soap 100g' },
   'soap-25': { src: '/images/products/orange-peel-powder-soap.webp', isOriginalPhoto: true, label: 'Orange peel powder soap 100g' },
   'soap-27': { src: '/images/products/mysore-dal-potato-soap.webp', isOriginalPhoto: true, label: 'Potato soap 100g' },
-  'soap-28': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Pomegranate soap 100g' },
+  'soap-28': {
+    src: '/images/products/pomegranate-soap.webp',
+    gallery: ['/images/products/pomegranate-soap.webp', '/images/products/pomegranate-soap-closeup.webp'],
+    isOriginalPhoto: true,
+    label: 'Pomegranate soap 100g',
+  },
   'soap-32': { src: '/images/products/red-sandal-wood-powder-soap.webp', isOriginalPhoto: true, label: 'Red sandal wood powder soap 100g' },
   'soap-35': { src: '/images/products/thulashi-soap.webp', isOriginalPhoto: true, label: 'Thulashi soap 100g' },
   'soap-36': { src: '/images/products/tomato-soap.webp', isOriginalPhoto: true, label: 'Tomato soap 100g' },
