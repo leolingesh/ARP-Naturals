@@ -111,9 +111,9 @@ export const PRODUCT_IMAGE_REGISTRY = {
     label: 'Lime soap 100g (Original Photo)',
   },
   'soap-18': {
-    src: DEFAULT_FALLBACK_IMAGE,
-    isOriginalPhoto: false,
-    label: 'Manjistha soap 100g (Needs Owner Photo Confirmation vs Neem)',
+    src: '/images/products/manjistha-neem-soap.webp',
+    isOriginalPhoto: true,
+    label: 'Manjistha soap 100g',
   },
   'soap-20': {
     src: '/images/products/mint-soap.jpg',
@@ -126,9 +126,9 @@ export const PRODUCT_IMAGE_REGISTRY = {
     label: 'Multhani metti soap 100g (Original Photo)',
   },
   'soap-24': {
-    src: DEFAULT_FALLBACK_IMAGE,
-    isOriginalPhoto: false,
-    label: 'Neem soap 100g (Needs Owner Photo Confirmation vs Manjistha)',
+    src: '/images/products/manjistha-neem-soap.webp',
+    isOriginalPhoto: true,
+    label: 'Neem soap 100g',
   },
   'soap-26': {
     src: '/images/products/papaya-soap.jpg',
@@ -225,15 +225,15 @@ export const PRODUCT_IMAGE_REGISTRY = {
   'soap-14': { src: '/images/products/herbal-soap.webp', isOriginalPhoto: true, label: 'Herbal soap 100g' },
   'soap-15': { src: '/images/products/hibiscus-soap.webp', isOriginalPhoto: true, label: 'Hibiscus soap 100g' },
   'soap-19': { src: '/images/products/moringa-soap.webp', isOriginalPhoto: true, label: 'Moringa soap 100g' },
-  'soap-21': { src: '/images/products/mysore-dal-soap.webp', isOriginalPhoto: true, label: 'Mysore dal soap 100g' },
+  'soap-21': { src: '/images/products/mysore-dal-potato-soap.webp', isOriginalPhoto: true, label: 'Mysore dal soap 100g' },
   // Soaps awaiting photos
-  'soap-23': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Nalungu maavu soap 100g' },
-  'soap-25': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Orange peel powder soap 100g' },
-  'soap-27': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Potato soap 100g' },
+  'soap-23': { src: '/images/products/nalungu-maavu-soap.webp', isOriginalPhoto: true, label: 'Nalungu maavu soap 100g' },
+  'soap-25': { src: '/images/products/orange-peel-powder-soap.webp', isOriginalPhoto: true, label: 'Orange peel powder soap 100g' },
+  'soap-27': { src: '/images/products/mysore-dal-potato-soap.webp', isOriginalPhoto: true, label: 'Potato soap 100g' },
   'soap-28': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Pomegranate soap 100g' },
-  'soap-32': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Red sandal wood powder soap 100g' },
-  'soap-35': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Thulashi soap 100g' },
-  'soap-36': { src: DEFAULT_FALLBACK_IMAGE, isOriginalPhoto: false, label: 'Tomato soap 100g' },
+  'soap-32': { src: '/images/products/red-sandal-wood-powder-soap.webp', isOriginalPhoto: true, label: 'Red sandal wood powder soap 100g' },
+  'soap-35': { src: '/images/products/thulashi-soap.webp', isOriginalPhoto: true, label: 'Thulashi soap 100g' },
+  'soap-36': { src: '/images/products/tomato-soap.webp', isOriginalPhoto: true, label: 'Tomato soap 100g' },
 };
 
 /**
