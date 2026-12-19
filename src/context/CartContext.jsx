@@ -84,7 +84,7 @@ export function CartProvider({ children }) {
   useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems.map(({id,quantity})=>({id,quantity}))));
     } catch (e) {
       console.error('Failed writing cart to localStorage', e);
     }
@@ -180,9 +180,9 @@ export function CartProvider({ children }) {
     0
   );
   const subtotal = cartItems.reduce(
-    (acc, item) => acc + (Number(item?.price) || 0) * (Number(item?.quantity) || 0),
+    (acc, item) => acc + Math.round(item.price * 100) * item.quantity,
     0
-  );
+  ) / 100;
 
   return (
     <CartContext.Provider

@@ -71,7 +71,7 @@ function ScrollToTop() {
   },[pathname,products]);
 
   useEffect(() => {
-    if (state?.keepScroll || hash==='#reviews') return;
+    if (state?.keepScroll || hash==='#reviews' || hash==='#faqs') return;
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, state, hash]);
 

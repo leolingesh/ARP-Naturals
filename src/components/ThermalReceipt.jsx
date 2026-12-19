@@ -180,7 +180,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
     const itemsBlock = items
       .map(
         (item, idx) =>
-          `${idx + 1}. ${item.name} (${item.weight || '100g'}) — ${item.quantity} × ₹${item.price} = ₹${item.price * item.quantity}`
+          `${idx + 1}. ${item.name} (${item.weight || '100g'}) — ${item.quantity} × ₹${item.price} = ₹${(item.price * item.quantity).toFixed(2)}`
       )
       .join('\n');
 
@@ -189,29 +189,29 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
       `Order Reference: ${orderRef}`,
       `Date: ${orderDate}`,
       '',
-      'CUSTOMER DETAILS',
-      `Name: ${customer.name || ''}`,
-      `Mobile: ${customer.phone || ''}`,
-      ...(customer.email ? [`Email: ${customer.email}`] : []),
-      `Address: ${fullAddress}`,
-      '',
       'ORDER ITEMS',
       itemsBlock,
       '',
       'BILL SUMMARY',
       `Product Subtotal: ₹${subtotal}`,
       'Delivery Charge: '+fee,
-      'Final Payable: '+total,
+      'Order total: '+total,
       'Order status: '+status,
       'Payment Status: '+payment,
       '',
-      'Please confirm the details of this order.'
+      'Please check the saved bill for this reference.'
     ].join('\n');
-  }, [customer.email, customer.name, customer.phone, fullAddress, items, orderDate, orderRef, subtotal, payment, status, fee, total]);
+  }, [items, orderDate, orderRef, subtotal, payment, status, fee, total]);
 
   const whatsAppUrl = useMemo(() => {
     if (!isValidOrder) return '#';
-    return buildWhatsAppUrl(buildOrderMessage());
+    const message=buildOrderMessage();
+    const url=buildWhatsAppUrl(message);
+    if(url.length<=1900) return url;
+    // Keep very large baskets within chat deep-link limits.
+    return buildWhatsAppUrl(message.split('ORDER ITEMS')[0]+
+      'Full item list saved in the store. Please look up this reference.\n\nBILL SUMMARY'+
+      message.split('BILL SUMMARY').at(-1));
   }, [isValidOrder, buildOrderMessage]);
 
   // Primary Action: Native <a> opens WhatsApp with prefilled itemized message.
@@ -351,10 +351,10 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
           <div className="callout-content">
             <strong className="callout-title">Contact the shop on WhatsApp</strong>
             <p className="instruction-highlight">
-              Review your receipt below, then tap <strong>Continue to WhatsApp</strong> to open the shop chat with your itemized order pre-filled. You will still need to tap <strong>Send</strong> inside WhatsApp.
+              Review your receipt below, then tap <strong>Continue to WhatsApp</strong> to open the shop chat with your order reference and summary. You will still need to tap <strong>Send</strong> inside WhatsApp.
             </p>
             <p className="instruction-sub">
-              Shop WhatsApp: <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). See My orders for current payment and tracking details.
+              Confirm the shop number before sending. WhatsApp: <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> (R. A. Aruna). See My orders for current payment and tracking details.
             </p>
           </div>
         </div>
@@ -525,7 +525,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                       </div>
                       <span className="col-qty">{item.quantity}</span>
                       <span className="col-price">₹{item.price}</span>
-                      <span className="col-total">₹{item.price * item.quantity}</span>
+                      <span className="col-total">₹{(item.price * item.quantity).toFixed(2)}</span>
                     </div>
                   ))}
                 </div>
@@ -544,7 +544,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                   </div>
 
                   <div className="receipt-summary-row grand-row">
-                    <span className="mono-label bold-text">FINAL PAYABLE:</span>
+                    <span className="mono-label bold-text">ORDER TOTAL:</span>
                     <span className="mono-val pending-text bold-text">{total}</span>
                   </div>
                 </div>
@@ -618,7 +618,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
         </a>
 
         <p className="pdf-whatsapp-note">
-          Your order will open in a chat with {DISPLAY_WHATSAPP_NUMBER}. Tap <strong>Send</strong> inside WhatsApp.
+          For large orders the chat uses a short summary. Attach the PDF manually if needed. Your order will open in a chat with {DISPLAY_WHATSAPP_NUMBER}. Tap <strong>Send</strong> inside WhatsApp.
         </p>
 
         {pdfStatus === 'failed' && (

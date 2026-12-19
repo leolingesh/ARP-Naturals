@@ -54,6 +54,7 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
   html[lang=ta] .mobile-dock a { font-size:.63rem; }
   html {scroll-padding-bottom:84px;}
 }
+.site-main > .shop-skeleton { min-height:85vh; }
 .shop-skeleton { display:flex; gap:1rem; margin:3rem auto; width:90%; max-width:68rem; }
 .shop-skeleton i { flex:1; height:35vh; background:#eeeae1; border-radius:18px; }
 @media (prefers-reduced-motion:no-preference) {
@@ -90,3 +91,11 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
 .catalog-notice { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center; justify-content:center; background:#f1f3ea; color:#294631; }
 .catalog-notice .store-action { margin:0; background:white; }
 .action-btn:disabled { opacity:.48; cursor:wait; }
+
+.store-guide { max-width:850px; }
+.store-guide h1 { font-size:clamp(1.9rem,5vw,3rem); margin:1rem 0 1.6rem; }
+.store-guide h2 { font-size:1.25rem; margin-bottom:.5rem; }
+.order-reference { display:block; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.upi-box .payee-confirm { display:flex; align-items:flex-start; gap:.65rem; margin:1rem 0; line-height:1.5; }
+.upi-box .payee-confirm input { flex:none; width:1.1rem; height:1.1rem; margin-top:.2rem; }
+.upi-box img { max-width:100%; }

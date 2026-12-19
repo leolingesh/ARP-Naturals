@@ -292,7 +292,7 @@ export default function ProductDetail() {
                       disabled={product.stock === 0} onClick={handleAddToCart}
                     >
                       {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
-                      <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : justAdded ? t('Added to Bag!','சேர்க்கப்பட்டது') : `${t('Add to Cart','பையில் சேர்')} – ₹${product.price * quantity}`}</span>
+                      <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : justAdded ? t('Added to Bag!','சேர்க்கப்பட்டது') : `${t('Add to Cart','பையில் சேர்')} – ₹${(product.price * quantity).toFixed(2)}`}</span>
                     </button>
                   </Magnet>
                 </div>

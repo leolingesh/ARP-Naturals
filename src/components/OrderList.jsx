@@ -80,11 +80,14 @@ function OrderResults({userId,admin,reference,status,children}) {
       <div className={admin ? "orders-empty" : "account-orders-empty"}><ClipboardList size={32} aria-hidden="true"/><h3>No orders yet</h3>{admin ? <p>New orders and their bills will appear here.</p> : <><p>Once you place an order, you can track it and view your bill here.</p><Link to="/shop">Browse products</Link></>}</div> :
       <p>No orders on this page.</p>)}
     {orders?.map(order=><article key={order.id} className="store-order">
-      <strong>{String(order.customer.name)} · ₹{order.subtotal}</strong>
+      <strong>{String(order.customer.name)} · Subtotal ₹{order.subtotal}</strong>
+      <small className="order-reference">ARP-{order.id}</small>
       <span>{new Date(order.created_at).toLocaleString('en-IN')} · {order.status}</span>
       <button onClick={()=>setOpened(opened===order.id?null:order.id)}>{opened===order.id?t('Close bill','மூடு'):t('View bill','ரசீதைப் பார்க்க')}</button>
       {order.revision!=null && <Fulfilment key={order.revision} order={order} admin={admin} reload={refresh}/>}
-      {admin && order.status!=='Cancelled' && <label>Order status <select value={order.status} onChange={e=>changeStatus(order,e.target.value)}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>}
+      {admin && order.status!=='Cancelled' && <label>Order status <select value={order.status} onChange={e=>changeStatus(order,e.target.value)}>{statuses.map(s=><option key={s} disabled={statuses.indexOf(s)<statuses.indexOf(order.status) ||
+        (['Shipped','Delivered'].includes(s) && order.payment_status!=='Paid')}>{s}</option>)}</select>
+        {order.payment_status!=='Paid' && <small>Verify payment before dispatch.</small>}</label>}
       {!admin && order.status==='Delivered' && <div>{order.items.map(item=>
         <Link className="store-action" key={item.id} to={'/product/'+item.id+'#reviews'}>{t('Review','மதிப்பிடு')} · {item.name}</Link>
       )}</div>}

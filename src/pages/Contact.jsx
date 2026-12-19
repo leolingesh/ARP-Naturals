@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Phone,
   MessageCircle,
@@ -16,6 +16,7 @@ import AnimatedContent from '../components/reactbits/AnimatedContent';
 import Magnet from '../components/reactbits/Magnet';
 
 export default function Contact() {
+  useEffect(()=>{if(window.location.hash==='#faqs') document.getElementById('faqs')?.scrollIntoView();},[]);
   const [openFaq, setOpenFaq] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({

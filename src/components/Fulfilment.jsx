@@ -9,22 +9,28 @@ import {usePreferences} from '../context/preferences';
 
 function Payment({order, amount}) {
   const [qr,setQr]=useState('');
+  const [verified,setVerified]=useState(false);
   const {t}=usePreferences();
   const link=paymentLink(order.id,amount);
   useEffect(()=>{
     let active=true;
+    if (!verified) return;
     import('qrcode').then(q=>q.default.toDataURL(link,{width:240})).then(value=>{
       if(active) setQr(value);
     }).catch(()=>{if(active) setQr('failed');});
     return ()=>{active=false;};
-  },[link]);
+  },[link,verified]);
   return <details className="upi-box"><summary>{t('Pay by UPI','UPI மூலம் செலுத்தவும்')} · ₹{amount}</summary>
     <p><strong>{payee}</strong> · {merchant}</p>
     <p>{t('Check the payee and amount before approving. Pay only once.','பெயரையும் தொகையையும் சரிபார்த்து ஒருமுறை மட்டும் செலுத்தவும்.')}</p>
+    <label className="payee-confirm"><input type="checkbox" checked={verified} onChange={e=>setVerified(e.target.checked)}/>
+      {t('I confirmed the recipient and total with the shop and have not paid yet.','பெறுநரையும் தொகையையும் கடையுடன் சரிபார்த்தேன். இன்னும் பணம் செலுத்தவில்லை.')}</label>
+    {verified && <>
     {qr && qr!=='failed' && <img src={qr} width="240" alt="Scan to pay with a UPI app" />}
     {qr==='failed' && <p role="alert">Unable to load QR. Open your UPI app below.</p>}
     <a className="btn btn-primary" href={link}>{t('Open UPI app','UPI செயலியைத் திறக்க')}</a>
     <p>Use Google Pay, Paytm or another UPI app. The shop will confirm your payment after checking the bank credit.</p>
+    </>}
   </details>;
 }
 

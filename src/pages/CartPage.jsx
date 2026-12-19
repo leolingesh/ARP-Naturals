@@ -144,7 +144,7 @@ export default function CartPage() {
                   </div>
 
                   <div className="cart-item-subtotal">
-                    <span>₹{item.price * item.quantity}</span>
+                    <span>₹{(item.price * item.quantity).toFixed(2)}</span>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.id)}

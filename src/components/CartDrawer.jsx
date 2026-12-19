@@ -137,7 +137,7 @@ export default function CartDrawer() {
                       </div>
 
                       <div className="item-price-total">
-                        ₹{item.price * item.quantity}
+                        ₹{(item.price * item.quantity).toFixed(2)}
                       </div>
                     </div>
                   </div>

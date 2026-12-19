@@ -254,7 +254,7 @@ export default function Shop() {
           {/* Sample Catalog Disclaimer Bar */}
           <div className="shop-sample-disclaimer">
             <p>
-              * <strong>Catalog Information:</strong> All {PRODUCTS.length} botanical soaps, herbal hair growth oil, ingredients, and prices listed above are strictly based on the original ARP Naturals rate chart. All customized soaps extra Rs. 10.
+              * <strong>Catalog Information:</strong> Check pack sizes and current prices before ordering. For custom soaps, contact the shop on WhatsApp. Customization costs ₹10 extra per bar.
             </p>
           </div>
         </div>

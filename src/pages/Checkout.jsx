@@ -1,5 +1,6 @@
 import {usePreferences} from '../context/preferences';
 import DeliveryEstimate from '../components/DeliveryEstimate';
+import {useCatalog} from '../context/useCatalog';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
 import {receipt} from '../lib/orders';
@@ -67,6 +68,7 @@ export default function Checkout() {
 function OrderForm({userId,saved}) {
   const {t}=usePreferences();
   const [saveAddress,setSaveAddress]=useState(false);
+  const {refresh}=useCatalog();
   const lock=useRef(false);
   const [busy,setBusy]=useState(false);
   const [saveError,setSaveError]=useState('');
@@ -149,7 +151,7 @@ function OrderForm({userId,saved}) {
     const cleanPin = formData.pincode.trim();
     if (!cleanPin) {
       errors.pincode = 'PIN code is required';
-    } else if (!/^\d{6}$/.test(cleanPin)) {
+    } else if (!/^[1-9]\d{5}$/.test(cleanPin)) {
       errors.pincode = 'Please enter a valid 6-digit PIN code';
     }
 
@@ -209,6 +211,7 @@ function OrderForm({userId,saved}) {
       clearCart();
       clearCheckoutDraft(userId, '_attempt');
       setCompletedOrder(orderData);
+      void refresh();
       window.scrollTo({top:0,behavior:'instant'});
     } catch(err) {setSaveError(err.message);}
     finally { lock.current=false; setBusy(false); }
@@ -216,7 +219,6 @@ function OrderForm({userId,saved}) {
 
   const handleStartNewOrder = () => {
     clearCheckoutDraft(userId, '_attempt');
-    clearCart();
     clearCheckoutDraft(userId);
 
     setCompletedOrder(null);
@@ -522,7 +524,7 @@ function OrderForm({userId,saved}) {
                         Qty: {item.quantity} × ₹{item.price}
                       </span>
                     </div>
-                    <span className="preview-item-total">₹{item.price * item.quantity}</span>
+                    <span className="preview-item-total">₹{(item.price * item.quantity).toFixed(2)}</span>
                   </div>
                 ))}
               </div>

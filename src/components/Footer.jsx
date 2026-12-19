@@ -72,7 +72,7 @@ export default function Footer() {
           <div className="footer-col">
             <h4 className="footer-heading">Handmade Soaps (100g)</h4>
             <ul className="footer-links">
-              <li><Link to="/shop">View Complete 38-Soap Rate Chart</Link></li>
+              <li><Link to="/shop">See all products and prices</Link></li>
               <li><Link to="/shop?category=Herbal+%26+Traditional">Aavaram poo, Neem & Vettiver</Link></li>
               <li><Link to="/shop?category=Skin+Glow+%26+Brightening">ABC, Athimaduram & Papaya</Link></li>
               <li><Link to="/shop?category=Nourishing+%26+Milk+Soaps">Goat Milk with Saffron & Shea</Link></li>

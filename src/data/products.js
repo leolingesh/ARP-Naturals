@@ -776,11 +776,11 @@ export const BRAND_VALUES = [
 export const FAQS = [
   {
     q: "How can I order or request customized soaps?",
-    a: "All customized soaps are available for an extra Rs. 10! You can contact the owner, R. A. Aruna, directly on WhatsApp at 8489750728 to discuss your preferred herbal combinations."
+    a: "All customized soaps are available for an extra Rs. 10! You can contact the owner, R. A. Aruna, directly on WhatsApp to discuss your preferred herbal combinations."
   },
   {
     q: "What are the sizes and rates of ARP Natural's Herbal Hair Growth Oil?",
-    a: "Our Herbal Hair Growth Oil is available in 250ml (Rs. 350), 500ml (Rs. 700), and 1000ml (Rs. 1400). Formulated with native herbs to condition the scalp and hair roots."
+    a: "Choose a pack in the Herbal Hair Care section of the shop to see current prices and stock for each size."
   },
   {
     q: "Are ARP Natural's soaps safe for daily family use?",
@@ -792,6 +792,6 @@ export const FAQS = [
   },
   {
     q: "Who crafts ARP Natural's products?",
-    a: "All products are formulated and handcrafted by R. A. Aruna under the ARP Natural's Home Made Product brand. Contact: 8489750728."
+    a: "All products are formulated and handcrafted by R. A. Aruna under the ARP Natural's Home Made Product brand."
   }
 ];
