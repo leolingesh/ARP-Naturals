@@ -99,3 +99,12 @@ html[lang=ta] .btn {white-space:normal; letter-spacing:normal;}
 .upi-box .payee-confirm { display:flex; align-items:flex-start; gap:.65rem; margin:1rem 0; line-height:1.5; }
 .upi-box .payee-confirm input { flex:none; width:1.1rem; height:1.1rem; margin-top:.2rem; }
 .upi-box img { max-width:100%; }
+
+/* Long translated sort options must fit even on narrow phones. */
+.shop-sort-wrap, .shop-sort-select { min-width:0; max-width:100%; }
+.shop-sort-wrap .sort-label { flex:none; }
+.shop-sort-select { text-overflow:ellipsis; }
+@media (max-width:540px) {
+  html[lang=ta] .shop-sort-wrap { flex-direction:column; align-items:stretch; gap:.35rem; }
+  html[lang=ta] .shop-sort-select { width:100%; padding-inline:.45rem; }
+}
