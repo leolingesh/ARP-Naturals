@@ -85,7 +85,7 @@ function Verification({children}){
   const denied=t('Could not confirm administrator access.','கடை அனுமதியைச் சரிபார்க்க முடியவில்லை.');
   return <section className="customer-access store-panel" lang={owner.ta?'ta':'en'}>
     {phase==='setup' || phase==='challenge' || phase==='error' ?
-      <OwnerHelp language={owner} guide={phase==='setup'?setup:phase==='error'?denied:(qr?scan:daily)+' '+enter}/>:null}
+      <OwnerHelp language={owner}/>:null}
     <header><h1>{phase==='setup'?t('Connect your phone','போனை இணைக்கவும்'):t('Admin verification','கடை பாதுகாப்பு')}</h1></header>
     {phase==='setup' && <>
       <p>{setup}</p>

@@ -68,11 +68,8 @@ export default function Access({admin=false,checkout=false}){
   }
   const title=reset?t('Reset password','கடவுச்சொல்லை மீட்டமைக்கவும்'):signup?t('Create an account','கணக்கு உருவாக்கவும்'):
     admin?t('Admin sign in','கடை உள்நுழைவு'):t('Customer sign in','வாடிக்கையாளர் உள்நுழைவு');
-  const guide=reset?t('Enter your shop email. Open the link in this browser.','கடையின் மின்னஞ்சலை உள்ளிடுங்கள். மின்னஞ்சலில் வரும் இணைப்பை இதே உலாவியில் திறக்கவும்.'):
-    t('Enter your shop email and password. Tap Sign in. Next, follow the instructions on screen. Never share your password or code.',
-    'முதலில் கடையின் மின்னஞ்சலைப் போடுங்கள். அடுத்து கடவுச்சொல்லைப் போடுங்கள். உள்நுழை என்ற பட்டனை அழுத்துங்கள். அடுத்த திரையில் கேளுங்கள் பட்டனை அழுத்துங்கள். கடவுச்சொல்லையும் ரகசிய எண்ணையும் யாரிடமும் சொல்லாதீர்கள்.');
   return <section className="customer-access store-panel" lang={admin?(owner.ta?'ta':'en'):undefined}>
-    {admin && <OwnerHelp language={owner} guide={guide}/>}
+    {admin && <OwnerHelp language={owner}/>}
     <header>
       <div className="access-mark">{admin?<ShieldCheck/>:<Leaf/>} ARP NATURALS</div>
       <h1>{title}</h1>
