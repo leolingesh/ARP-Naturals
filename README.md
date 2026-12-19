@@ -23,7 +23,7 @@ The generated dist folder contains the production build. To deploy the source on
 
 ## Shop settings
 
-1. In the store's Supabase project, for a **new database only**, run `supabase/store.sql`, `supabase/fulfilment.sql`, `supabase/reviews.sql` and `supabase/dispatch.sql` in that order in SQL Editor. For an existing database with fulfilment and reviews installed, apply only `supabase/dispatch.sql` after backup and staging checks. Never re-seed existing inventory. It creates the catalog, immutable bill snapshots, row policies and atomic checkout procedure. Opening inventory starts at zero.
+1. In the store's Supabase project, for a **new database only**, run `supabase/store.sql`, `supabase/fulfilment.sql`, `supabase/reviews.sql`, `supabase/dispatch.sql`, `supabase/admin_mfa.sql` and `supabase/private_store.sql` in that order in SQL Editor. For an existing project, apply only missing migrations, in order, after a backup and staging checks. Run each migration in a transaction. Keep arp_private outside the Data API. Never re-seed existing inventory. It creates the catalog, immutable bill snapshots, row policies and atomic checkout procedure. Opening inventory starts at zero.
 2. In Authentication, enable email/password and new-user signups. Set Site URL to the Vercel production URL for confirmation links. Create and verify the owner's account.
 3. In SQL Editor, substitute the verified owner's **Auth user UUID** in the SQL below. Sign out and back in to refresh the owner's session.
 
@@ -40,7 +40,7 @@ The generated dist folder contains the production build. To deploy the source on
 ## Handover checks
 
 - Confirm the store WhatsApp destination in Vercel and the UPI recipient in src/lib/upi.js with the owner. Confirm current prices, physical inventory and all four customer information pages.
-- Check missing product photos under Products and stock. Add the correct images when supplied. Never infer a product from its colour.
+- Choose Missing photos in Products and stock. Select Edit, upload the correct image and save the product. Add the correct images when supplied. Never infer a product from its colour.
 - Configure Auth redirect URLs for the production domain, including /account for password recovery. Test a verified customer and a separate owner account. Enable an authenticator from the owner account.
 - Test with an approved order. Compare the saved reference, courier charge, WhatsApp summary, PDF and QR. Long chat drafts use a short reference. The bill remains available in My orders. Confirm the customer actually taps Send.
 - Review admin and hosting access with the owner. Transfer ownership through provider invitations. Keep passwords, OTPs and secret keys out of source control.
@@ -48,6 +48,6 @@ The generated dist folder contains the production build. To deploy the source on
 
 ## Administrator sign-in
 
-Deploy the updated UI and apply supabase/admin_mfa.sql to the existing store after fulfilment.sql. Only a confirmed admin with a live session and a verified authenticator can manage orders or inventory. The owner must personally complete first enrollment at /admin on a trusted device and retain access to the authenticator. Never share its QR or codes. If the device is lost, use the project administrator's identity recovery process.
+After private_store.sql, update privileged implementations only in arp_private. Public RPCs run as the caller. Only a confirmed admin with a live session and a verified authenticator can manage orders or inventory. The owner must personally complete first enrollment at /admin on a trusted device and retain access to the authenticator. Never share its QR or codes. If the device is lost, use the project administrator's identity recovery process.
 
 Allow the production /account and /account?next=checkout redirect URLs in Supabase Auth. Open confirmation and recovery emails in the browser that requested them. Request a fresh link after upgrading. Configure email confirmation, the provider's password minimum, leaked password protection where available, SMTP and rate limits in Auth settings. The 12-character form minimum is separate from provider settings.

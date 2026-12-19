@@ -8,6 +8,9 @@ import {supabase} from '../lib/supabase';
 import OrderList from '../components/OrderList';
 import {CATEGORIES} from '../data/products';
 
+import {DEFAULT_FALLBACK_IMAGE} from '../config/images';
+
+const needsPhoto=product=>!product.image || product.image===DEFAULT_FALLBACK_IMAGE;
 const empty={name:'',weight:'',category:CATEGORIES[1],price:'',stock:0,description:'',image:''};
 function ProductEditor({product,onSaved}) {
   const [fields,setFields]=useState(product || empty);
@@ -73,8 +76,10 @@ export default function AdminDashboard() {
   const [stockFilter,setStockFilter]=useState('all');
   const low=products.filter(p=>p.stock>0 && p.stock<=5).length;
   const out=products.filter(p=>p.stock===0).length;
+  const missing=products.filter(needsPhoto).length;
   const visibleProducts=products.filter(product=>{
     const matchesName=product.name.toLowerCase().includes(search.trim().toLowerCase());
+    if (stockFilter==='photos') return matchesName && needsPhoto(product);
     if (stockFilter==='out') return matchesName && product.stock===0;
     if (stockFilter==='low') return matchesName && product.stock>0 && product.stock<=5;
     return matchesName;
@@ -90,8 +95,9 @@ export default function AdminDashboard() {
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>Sales</button>
       <OrderAlert/>
     </nav>
-    {(low>0 || out>0) && <div className="stock-alerts">
+    {(low>0 || out>0 || missing>0) && <div className="stock-alerts">
       <button onClick={()=>{setTab('products');setSearch('');setStockFilter('low');}}>{low} low stock</button>
+      {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setStockFilter('photos');}}>{missing} missing photos</button>}
       <button onClick={()=>{setTab('products');setSearch('');setStockFilter('out');}}>{out} out of stock</button>
     </div>}
 
@@ -101,11 +107,11 @@ export default function AdminDashboard() {
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice('Product saved.');}}/><button onClick={()=>{setEditing(null);refresh();}}>Close editor</button></>}
     <div className="management-filters">
       <label>Find product<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Product name" /></label>
-      <label>Stock level<select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}>
-        <option value="all">All stock levels</option><option value="low">Low stock (1–5 units)</option><option value="out">Out of stock</option>
+      <label>Filter products<select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}>
+        <option value="all">All products</option><option value="photos">Missing photos</option><option value="low">Low stock (1–5 units)</option><option value="out">Out of stock</option>
       </select></label>
     </div>
     <p role="status">{visibleProducts.length ? visibleProducts.length + ' of ' + products.length + ' products' : 'No products match these filters.'}</p>
-    {visibleProducts.map(p=><article className="inventory-row" key={p.id}><strong>{p.name}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? 'Stock untracked' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock'}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> Edit</button></article>)}</section>}
+    {visibleProducts.map(p=><article className="inventory-row" key={p.id}><strong>{p.name}{needsPhoto(p) && <small style={{display:'block'}}>Photo needed</small>}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? 'Stock untracked' : p.stock === 0 ? 'Out of stock' : p.stock + ' in stock'}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> Edit</button></article>)}</section>}
   </div>;
 }

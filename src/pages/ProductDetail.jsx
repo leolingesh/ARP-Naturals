@@ -259,8 +259,15 @@ export default function ProductDetail() {
                   </div>
                 )}
 
+                {product.stock===0 && <div className="availability-note">
+                  <p>{t('Currently out of stock. Ask the shop when this item will be available.','தற்போது இருப்பு இல்லை. மீண்டும் எப்போது கிடைக்கும் எனக் கடையிடம் கேட்கலாம்.')}</p>
+                  <a className="store-action" target="_blank" rel="noopener noreferrer" href={buildWhatsAppUrl(
+                    t('Hello, when will '+product.name+' ('+product.weight+') be available?',
+                      'வணக்கம், '+product.name+' ('+product.weight+') எப்போது கிடைக்கும்?')
+                  )}>{t('Ask on WhatsApp','WhatsApp மூலம் கேட்கவும்')}</a>
+                </div>}
                 <div className="purchase-action-area">
-                  <div className="quantity-control-group">
+                  <div className="quantity-control-group" hidden={product.stock===0}>
                     <span className="quantity-label">{t('Quantity','அளவு')}</span>
                     <div className="quantity-stepper">
                       <button
