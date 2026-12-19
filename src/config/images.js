@@ -22,7 +22,7 @@ export const SITE_ASSETS = {
   heroSmall: '/images/products/herbal-soap-oil-hero-small.webp',
   heroRose: '/images/products/rose-ritual.webp',
   heroHerbal: '/images/products/herbal-ritual.webp',
-  aboutStory: '/images/products/double-layer-papaya-manjistha.jpg',
+  aboutStory: '/images/products/artisan-story.webp',
 };
 
 export const SPECIALTY_CREATION_IMAGES = {

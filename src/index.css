@@ -2418,7 +2418,9 @@ ul, ol {
 
 .story-main-img {
   width: 100%;
-  height: 520px;
+  display: block;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: cover;
 }
 
@@ -2533,6 +2535,15 @@ ul, ol {
   margin-top: 14px;
 }
 
+.process-step-card, .philo-card {
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 769px) {
+  .philosophy-cards-grid { grid-auto-rows: 1fr; }
+}
+
 .philosophy-cards-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2540,9 +2551,10 @@ ul, ol {
 }
 
 .philo-card {
+  padding: clamp(20px, 3vw, 36px);
   background-color: var(--bg-surface);
   border-radius: var(--radius-md);
-  padding: 36px;
+
   border: 1px solid var(--border-color);
   box-shadow: var(--shadow-sm);
 }

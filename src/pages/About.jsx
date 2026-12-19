@@ -64,11 +64,12 @@ export default function About() {
             <AnimatedContent distance={25} duration={0.7} className="story-image-wrap">
               <img
                 src={SITE_ASSETS.aboutStory}
-                alt="Handcrafted ARP Natural's Double Layer Papaya and Manjistha botanical soap"
+                alt={t("Layered soaps with neem leaves and aavaram flowers on a wooden workbench","மர மேசையில் வேப்பிலையும் ஆவாரம்பூவும் சூழ்ந்த அடுக்குச் சோப்புகள்")}
+                width={1080} height={1080} decoding="async"
                 className="story-main-img"
               />
               <div className="story-image-caption">
-                {t("Handcrafted ARP Natural's botanical bars made in small batches","கையால் தயாரிக்கப்பட்ட இயற்கை சோப்புகள்")}
+                {t("Small-batch soapmaking · Artist’s illustration","கைவினைச் சோப்புகள் · விளக்கப்படம்")}
               </div>
             </AnimatedContent>
 
