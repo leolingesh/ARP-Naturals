@@ -116,6 +116,7 @@ export default function ProductDetail() {
     Array.isArray(product.images) && product.images.length > 0
       ? product.images
       : [product.image || DEFAULT_FALLBACK_IMAGE];
+  const hasStyledCover = galleryImages[0]?.startsWith('/images/products/styled/');
   const activeSrc = galleryImages[selectedImageIdx] || galleryImages[0] || DEFAULT_FALLBACK_IMAGE;
 
   return (
@@ -164,6 +165,13 @@ export default function ProductDetail() {
                   )}
                 </div>
 
+                {hasStyledCover && (
+                  <p className="gallery-caption" aria-live="polite">
+                    {selectedImageIdx === 0
+                      ? t('AI illustration · Select a thumbnail to see the original photo.', 'செயற்கை நுண்ணறிவால் உருவாக்கிய படம் · அசல் படத்தைக் காண கீழே தேர்வு செய்யவும்.')
+                      : t('Original product photo', 'அசல் தயாரிப்புப் படம்')}
+                  </p>
+                )}
                 {galleryImages.length > 1 && (
                   <div className="product-thumbnail-strip" role="group" aria-label={t("Product photo gallery","பொருள் படங்கள்")}>
                     {galleryImages.map((imgSrc, idx) => (
@@ -172,12 +180,12 @@ export default function ProductDetail() {
                         type="button"
                         onClick={() => setSelectedImageIdx(idx)}
                         className={`gallery-thumb-btn ${selectedImageIdx === idx ? 'active' : ''}`}
-                        aria-label={`View photo ${idx + 1} of ${product.name}`}
+                        aria-label={product.name + ' · ' + (hasStyledCover && idx === 0 ? t('Illustration', 'விளக்கப்படம்') : t('Photo ', 'படம் ') + (hasStyledCover ? idx : idx + 1))}
                         aria-pressed={selectedImageIdx === idx}
                       >
                         <img
                           src={imgSrc}
-                          alt={`${product.name} view ${idx + 1}`}
+                          alt=""
                           width={160}
                           height={160}
                           onError={(e) => {

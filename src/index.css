@@ -6843,3 +6843,4 @@ img[src$="/herbal-soap.webp"] { object-position: 39% 50%; }
   .banner-left .ref-code { letter-spacing:normal; font-size:.84rem; }
   .receipt-meta-row .mono-label { flex-shrink:0; }
 }
+.gallery-caption { margin: 12px 0; color: var(--text-muted); font-size: .875rem; line-height: 1.6; }

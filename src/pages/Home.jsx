@@ -23,7 +23,7 @@ const FEATURED_PRODUCT_IDS = [
 export default function Home() {
   const {t}=usePreferences();
   const { products: PRODUCTS } = useCatalog();
-  // Curated studio-photographed products for the homepage
+  // Featured products for the homepage
   const featuredProducts = FEATURED_PRODUCT_IDS
     .map((id) => PRODUCTS.find((p) => p.id === id))
     .filter(Boolean);
@@ -87,7 +87,7 @@ export default function Home() {
             <div className="section-header-centered">
               <h2 className="section-heading">{t("Custom & Studio Creations","தனிப்பயன் சிறப்புத் தயாரிப்புகள்")}</h2>
               <p className="section-subtext">
-                {t("Layered & floral specialty soaps, herbal powders, and facial care crafted in small batches by R. A. Aruna. Available on request via WhatsApp.","அடுக்குச் சோப்புகள், மலர் சோப்புகள், மூலிகைப் பொடிகள், முகப் பராமரிப்புப் பொருட்களை ஆர். ஏ. அருணா சிறிய தொகுதிகளாகத் தயாரிக்கிறார். வாட்ஸ்அப்பில் கேட்கலாம்.")}
+                {t("Layered & floral specialty soaps, herbal powders, and facial care crafted in small batches by R. A. Aruna. Images are illustrative. Enquire via WhatsApp.","அடுக்குச் சோப்புகள், மலர் சோப்புகள், மூலிகைப் பொடிகள், முகப் பராமரிப்புப் பொருட்களை ஆர். ஏ. அருணா சிறிய தொகுதிகளாகத் தயாரிக்கிறார். படங்கள் விளக்கத்திற்காக மட்டுமே. வாட்ஸ்அப்பில் கேட்கலாம்.")}
               </p>
             </div>
           </AnimatedContent>

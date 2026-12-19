@@ -26,17 +26,17 @@ export const SITE_ASSETS = {
 };
 
 export const SPECIALTY_CREATION_IMAGES = {
-  ammanPacharichi: '/images/products/amman-pacharichi-soap.jpg',
-  doubleLayer: '/images/products/double-layer-papaya-manjistha.jpg',
-  nationalFlag: '/images/products/national-flag-soap.jpg',
-  sanguPoo: '/images/products/sangu-poo-soap.jpg',
-  aloeVera: '/images/products/aloe-vera-soap.jpg',
-  goldenFacial: '/images/products/golden-facial-soap.jpg',
-  sampleVarieties: '/images/products/sample-soap-varieties.jpg',
-  toothPowder: '/images/products/tooth-powder.jpg',
-  facialOil: '/images/products/facial-oil.jpg',
-  facialSerum: '/images/products/facial-serum.jpg',
-  nalunguMaavuPowder: '/images/products/nalungu-maavu-powder.jpg',
+  ammanPacharichi: '/images/products/styled/ammanPacharichi.webp',
+  doubleLayer: '/images/products/styled/doubleLayer.webp',
+  nationalFlag: '/images/products/styled/nationalFlag.webp',
+  sanguPoo: '/images/products/styled/sanguPoo.webp',
+  aloeVera: '/images/products/styled/aloeVera.webp',
+  goldenFacial: '/images/products/styled/goldenFacial.webp',
+  sampleVarieties: '/images/products/styled/sampleVarieties.webp',
+  toothPowder: '/images/products/styled/toothPowder.webp',
+  facialOil: '/images/products/styled/facialOil.webp',
+  facialSerum: '/images/products/styled/facialSerum.webp',
+  nalunguMaavuPowder: '/images/products/styled/nalunguMaavuPowder.webp',
 };
 
 export const PRODUCT_IMAGE_REGISTRY = {
@@ -229,7 +229,6 @@ export const PRODUCT_IMAGE_REGISTRY = {
   'soap-15': { src: '/images/products/hibiscus-soap.webp', isOriginalPhoto: true, label: 'Hibiscus soap 100g' },
   'soap-19': { src: '/images/products/moringa-soap.webp', isOriginalPhoto: true, label: 'Moringa soap 100g' },
   'soap-21': { src: '/images/products/mysore-dal-potato-soap.webp', isOriginalPhoto: true, label: 'Mysore dal soap 100g' },
-  // Soaps awaiting photos
   'soap-23': { src: '/images/products/nalungu-maavu-soap.webp', isOriginalPhoto: true, label: 'Nalungu maavu soap 100g' },
   'soap-25': { src: '/images/products/orange-peel-powder-soap.webp', isOriginalPhoto: true, label: 'Orange peel powder soap 100g' },
   'soap-27': { src: '/images/products/mysore-dal-potato-soap.webp', isOriginalPhoto: true, label: 'Potato soap 100g' },
@@ -253,21 +252,18 @@ export function getProductImage(productId) {
   if (!productId || !PRODUCT_IMAGE_REGISTRY[productId]) {
     return DEFAULT_FALLBACK_IMAGE;
   }
-  return PRODUCT_IMAGE_REGISTRY[productId].src;
+  return '/images/products/styled/' + productId + '.webp';
 }
 
 /**
- * Returns all authentic photos available for a product ID.
+ * Lead with the styled cover and keep the supplied photos for comparison.
  * @param {string} productId
  * @returns {string[]}
  */
 export function getProductGallery(productId) {
   const entry = productId ? PRODUCT_IMAGE_REGISTRY[productId] : null;
   if (!entry) return [DEFAULT_FALLBACK_IMAGE];
-  if (Array.isArray(entry.gallery) && entry.gallery.length > 0) {
-    return entry.gallery;
-  }
-  return [entry.src || DEFAULT_FALLBACK_IMAGE];
+  return [getProductImage(productId), ...new Set([entry.src, ...(entry.gallery || [])])];
 }
 
 /**

@@ -16,7 +16,7 @@ const emptyProducts = [];
 function resolveProduct(row) {
   const base = originals.get(row.id);
   // Resolve legacy seed values without replacing an admin's custom photo.
-  const legacy = row.image === DEFAULT_FALLBACK_IMAGE ||
+  const legacy = base?.images.includes(row.image) || row.image === DEFAULT_FALLBACK_IMAGE ||
     (row.id === 'soap-8' && row.image === '/images/products/charcoal-soap-real.jpg');
   const image = legacy && base ? base.image : row.image;
   const description = row.id === 'soap-1'
