@@ -13,14 +13,12 @@ const covers = [
 export default function BotanicalRail() {
   const { t } = usePreferences();
   const [active, setActive] = useState(0);
-  const [open, setOpen] = useState(false);
   const start = useRef(null);
   const dragged = useRef(false);
   const sleeves = useRef([]);
 
   function select(index, focus = false) {
     const next = (index + covers.length) % covers.length;
-    setOpen(false);
     setActive(next);
     if (focus) sleeves.current[next].focus({ preventScroll: true });
   }
@@ -28,7 +26,6 @@ export default function BotanicalRail() {
   return (
     <section className="botanical-rail" aria-label={t('Collection artwork', 'தொகுப்பின் விளக்கப்படங்கள்')}
       onKeyDown={event => {
-        if (event.key === 'Escape') setOpen(false);
         if (['ArrowRight', 'ArrowLeft'].includes(event.key)) {
           event.preventDefault();
           select(active + (event.key === 'ArrowRight' ? 1 : -1), true);
@@ -57,17 +54,11 @@ export default function BotanicalRail() {
             <button key={src} className="botanical-sleeve" data-side={side}
               ref={node => { sleeves.current[index] = node; }}
               tabIndex={current ? 0 : -1}
-              aria-expanded={current ? open : undefined}
-              aria-label={t(en, ta) + (current ? t(' · Toggle record', ' · இசைத்தட்டைக் காட்டு அல்லது மறை') : '')}
+              aria-label={t(en, ta)}
               onClick={event => {
                 if (event.detail && dragged.current) return;
-                if (current) setOpen(!open);
-                else select(index);
+                select(current ? active + 1 : index, true);
               }}>
-              <span className="botanical-disc" aria-hidden="true">
-                <img src={src} alt="" srcSet={index === 0 ? SITE_ASSETS.heroSmall + ' 768w, ' + src + ' 1536w' : undefined}
-                  sizes="96px" />
-              </span>
               <span className="botanical-art">
                 <img src={src} alt="" fetchPriority={index === 0 ? 'high' : 'auto'}
                   srcSet={index === 0 ? SITE_ASSETS.heroSmall + ' 768w, ' + src + ' 1536w' : undefined}
