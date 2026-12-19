@@ -45,3 +45,9 @@ The generated dist folder contains the production build. To deploy the source on
 - Test with an approved order. Compare the saved reference, courier charge, WhatsApp summary, PDF and QR. Long chat drafts use a short reference. The bill remains available in My orders. Confirm the customer actually taps Send.
 - Review admin and hosting access with the owner. Transfer ownership through provider invitations. Keep passwords, OTPs and secret keys out of source control.
 - Vercel builds the frontend only. Check the dispatch migration in Supabase separately. Roll back the frontend using the last known good Vercel deployment if required.
+
+## Administrator sign-in
+
+Deploy the updated UI and apply supabase/admin_mfa.sql to the existing store after fulfilment.sql. Only a confirmed admin with a live session and a verified authenticator can manage orders or inventory. The owner must personally complete first enrollment at /admin on a trusted device and retain access to the authenticator. Never share its QR or codes. If the device is lost, use the project administrator's identity recovery process.
+
+Allow the production /account and /account?next=checkout redirect URLs in Supabase Auth. Open confirmation and recovery emails in the browser that requested them. Request a fresh link after upgrading. Configure email confirmation, the provider's password minimum, leaked password protection where available, SMTP and rate limits in Auth settings. The 12-character form minimum is separate from provider settings.

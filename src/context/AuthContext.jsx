@@ -1,114 +1,103 @@
-import { AuthContext } from './useAuth';
-import { useState, useEffect } from 'react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import {AuthContext} from './useAuth';
+import {useState,useEffect,useCallback} from 'react';
+import {supabase,isSupabaseConfigured} from '../lib/supabase';
 
-
-
-export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function initializeAuth() {
-      try {
-        const { data, error } = await supabase.auth.getSession();
-        if (error) {
-          console.warn('Auth session check notice:', error.message);
-        }
-        if (mounted) {
-          setSession(data?.session || null);
-          setUser(data?.session?.user || null);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.error('Unexpected auth initialization error:', err);
-        if (mounted) setLoading(false);
-      }
+function forgetDrafts(){
+  try {
+    for(const key of Object.keys(sessionStorage)){
+      if(key.startsWith('arp_checkout_v2_')) sessionStorage.removeItem(key);
     }
+  } catch { /* Browser storage blocked. */ }
+}
 
-    initializeAuth();
-
-    // Listen to real-time auth changes (sign-in, token refresh, sign-out)
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      (_event, updatedSession) => {
-        if (mounted) {
-          if (_event === 'PASSWORD_RECOVERY' && !window.location.search.includes('reset=1')) {
-            window.location.replace('/account?reset=1');
-          }
-          setSession(updatedSession || null);
-          setUser(updatedSession?.user || null);
-          setLoading(false);
+export function AuthProvider({children}){
+  const [session,setSession]=useState(null);
+  const [loading,setLoading]=useState(isSupabaseConfigured);
+  const [recovery,setRecovery]=useState(false);
+  const [notice,setNotice]=useState('');
+  useEffect(()=>{
+    if(!isSupabaseConfigured) return;
+    const {data}=supabase.auth.onAuthStateChange((event,current)=>{
+      if((event==='SIGNED_IN'||event==='PASSWORD_RECOVERY') && current?.user?.app_metadata?.store_role==='admin' && Date.now()-Date.parse(current.user.last_sign_in_at)<30000){
+        try {localStorage.setItem('arp_admin_activity_'+current.user.id,String(Date.now()));} catch { /* Storage unavailable. */ }
+      }
+      if(event==='PASSWORD_RECOVERY'){
+        setRecovery(true);
+        if(location.pathname!=='/account'){
+          history.replaceState(null,'','/account');
+          window.dispatchEvent(new PopStateEvent('popstate'));
         }
       }
-    );
-
-    return () => {
-      mounted = false;
-      authListener?.subscription?.unsubscribe();
-    };
-  }, []);
-
-  const signIn = async (email, password) => {
-    if (!isSupabaseConfigured) {
-      return {
-        error: {
-          message:
-            'Supabase credentials are not configured yet. Please configure VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.',
-        },
-      };
-    }
-
+      if(!current){
+        setRecovery(false);
+        if(event==='SIGNED_OUT') forgetDrafts();
+      }
+      setSession(current);
+      setLoading(false);
+      if(!current) setNotice('');
+    });
+    const timer=setTimeout(()=>setLoading(false),12000);
+    return ()=>{clearTimeout(timer);data.subscription.unsubscribe();};
+  },[]);
+  const signOut=useCallback(async()=>{
+    forgetDrafts();
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-
-      if (error) {
-        return { error };
-      }
-
-      setSession(data.session);
-      setUser(data.user);
-      return { data };
-    } catch (err) {
-      return {
-        error: {
-          message: err.message || 'An unexpected error occurred during sign in.',
-        },
-      };
-    }
-  };
-
-  const signOut = async () => {
-    try {
-      const {error}=await supabase.auth.signOut();
+      const {error}=await supabase.auth.signOut({scope:'local'});
       if(error) throw error;
-      if(user) {
-        for(const suffix of ['', '_attempt']) sessionStorage.removeItem('arp_checkout_v2_'+user.id+suffix);
-      }
       setSession(null);
-      setUser(null);
-    } catch (err) {
-      console.error('Error during signOut:', err);
+      setRecovery(false);
+    } catch {
+      setSession(null);
+      setNotice('Sign out failed. Reconnect and try again before leaving this device.');
     }
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        session,
-        loading,
-        isConfigured: isSupabaseConfigured,
-        signIn,
-        signOut,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
+  },[]);
+  const adminId=session?.user?.app_metadata?.store_role==='admin'?session.user.id:null;
+  useEffect(()=>{
+    if(!adminId) return;
+    const limit=15*60*1000;
+    const key='arp_admin_activity_'+adminId;
+    let last=Date.now();
+    try {
+      const saved=Number(localStorage.getItem(key));
+      if(saved>0 && saved<=last) last=saved;
+      else localStorage.setItem(key,String(last));
+    } catch { /* Keep an in-memory deadline. */ }
+    let timer;
+    function tick(){
+      clearTimeout(timer);
+      const remaining=limit-(Date.now()-last);
+      if(remaining<=0){
+        try {localStorage.removeItem(key);} catch { /* Storage unavailable. */ }
+        void signOut();
+      } else timer=setTimeout(tick,remaining);
+    }
+    function activity(event){
+      if(!event.isTrusted) return;
+      if(Date.now()-last>=limit){tick();return;}
+      if(Date.now()-last<1000) return;
+      last=Date.now();
+      try {localStorage.setItem(key,String(last));} catch { /* Storage unavailable. */ }
+      tick();
+    }
+    function sync(event){
+      if(event.key===key && Number(event.newValue)>last && Number(event.newValue)<=Date.now()){
+        last=Number(event.newValue);tick();
+      }
+    }
+    tick();
+    const events=['pointerdown','keydown','wheel','touchstart'];
+    for(const event of events) window.addEventListener(event,activity,{passive:true});
+    window.addEventListener('storage',sync);
+    document.addEventListener('visibilitychange',tick);
+    return ()=>{
+      clearTimeout(timer);
+      for(const event of events) window.removeEventListener(event,activity);
+      window.removeEventListener('storage',sync);
+      document.removeEventListener('visibilitychange',tick);
+    };
+  },[adminId,signOut]);
+  if(notice) return <section className="store-panel"><p role="alert">{notice}</p><button className="store-action" onClick={signOut}>Retry sign out</button></section>;
+  return <AuthContext.Provider value={{session,user:session?.user??null,loading,recovery,signOut,isConfigured:isSupabaseConfigured}}>
+    {children}
+  </AuthContext.Provider>;
 }

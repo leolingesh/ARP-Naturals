@@ -5,7 +5,6 @@ export const AuthContext = createContext({
   session: null,
   loading: true,
   isConfigured: false,
-  signIn: async () => {},
   signOut: async () => {},
 });
 

@@ -64,3 +64,16 @@
   .night .customer-access { background:#e7ede8; border-color:#bbc8bb; }
   .night .customer-access input { background:#f7f9f7; }
 }
+.customer-access .access-mark {display:flex;justify-content:center;gap:.6rem;align-items:center;font:700 .73rem var(--font-sans);letter-spacing:.18em;color:#385a43}
+.customer-access .access-mark svg{margin:0;width:22px}
+.customer-access .access-help,.customer-access .access-switch{display:block;width:100%;min-height:46px;text-align:center;cursor:pointer;color:#315a40;font-weight:600}
+.customer-access .access-help{font-size:.9rem}
+.customer-access .access-switch{margin-top:.6rem}
+.customer-access small{display:block;margin-top:.5rem}
+.customer-access .password-entry input{padding-right:3rem}
+.customer-access .password-entry button{color:#254734;background:transparent}
+.customer-access .setup-qr{display:block;max-width:100%;background:white;padding:10px;margin:1rem auto}
+.customer-access :focus-visible{outline:3px solid #ac7527;outline-offset:3px}
+.customer-access button:disabled{opacity:.65;cursor:wait}
+.customer-access .btn {white-space:normal}
+.customer-access [role=status]:empty {display:none}
