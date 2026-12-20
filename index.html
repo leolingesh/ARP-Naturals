@@ -2,11 +2,41 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <style>
+      #arp-launch{display:none}
+      @media (display-mode:standalone),(display-mode:fullscreen){
+        #arp-launch{
+          position:fixed;inset:0;z-index:2147483646;overflow:hidden;display:grid;place-items:center;
+          background:radial-gradient(ellipse at 49% 40%,#285944 0%,#103b31 55%,#082a24);
+          color:#fff6de;text-align:center;animation:arp-exit .32s ease-in 1.15s forwards;
+        }
+        #arp-launch .sprig{position:absolute;top:-2%;left:-3%;width:min(72vw,38vh);opacity:.55}
+        #arp-launch .end{top:auto;left:auto;bottom:-2%;right:-3%;transform:rotate(180deg)}
+        .launch-lockup{position:relative;animation:arp-arrive .64s ease-out both}
+        .launch-seal{width:min(53vw,32vh,240px);aspect-ratio:1;margin:0 auto 3vh;border-radius:50%;
+          background:center/105.6% url('/botanical-512.png') no-repeat, #103b31;
+          box-shadow:0 0 0 7px #123e32,0 0 0 8px #eace8c77,0 18px 52px #00171180}
+        .launch-name{font:normal min(11vw,8vh,58px)/1.3 Georgia,serif;letter-spacing:.025em}
+        .launch-line{font:500 min(2.85vw,2.8vh,14px)/1.7 system-ui;color:#edd59f;text-transform:uppercase;letter-spacing:.21em;margin-top:8px}
+        .launch-line [lang=ta]{display:none;letter-spacing:normal;font-size:1.2em}
+        html:lang(ta) .launch-line span:first-child{display:none}
+        html:lang(ta) .launch-line [lang=ta]{display:inline}
+        .launch-flourish{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:2.4vh;color:#eace8c;animation:arp-arrive .6s .25s both}
+        .launch-flourish:before,.launch-flourish:after{content:'';height:1px;width:56px;background:linear-gradient(90deg,transparent,#eace8c)}
+        .launch-flourish:after{transform:rotate(180deg)}
+      }
+      @keyframes arp-arrive{from{opacity:.3;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
+      @keyframes arp-exit{to{opacity:0;visibility:hidden;pointer-events:none}}
+      @media (prefers-reduced-motion:reduce){
+        #arp-launch .launch-lockup,#arp-launch .launch-flourish{animation:none}
+        #arp-launch{animation-duration:1ms;animation-delay:.45s}
+      }
+    </style>
     <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/webp" href="/images/brand/emblem-small.webp" />
-    <link rel="apple-touch-icon" href="/arp-192.png" />
+    <link rel="apple-touch-icon" href="/botanical-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#536B50" />
+    <meta name="theme-color" content="#103b31" />
     
     <meta name="google-site-verification" content="_VpW3kP5Lk4aU754vGl6qp6Mw87kjb-9tpeqG56vKEs" />
     <!-- Primary SEO Metadata -->
@@ -65,6 +95,37 @@
     />
   </head>
   <body>
+    <div id="arp-launch" aria-hidden="true">
+      <svg class="sprig" viewBox="0 0 300 320" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="leaf-wash" x2="1" y2="1">
+            <stop stop-color="#739b76" stop-opacity=".6"/><stop offset="1" stop-color="#abc49e" stop-opacity=".05"/>
+          </linearGradient>
+          <g id="blade" stroke="#d6ce95" stroke-width=".9">
+            <path d="M0 0Q-43-50 4-113Q43-42 0 0Z" fill="url(#leaf-wash)"/>
+            <path d="M0 0Q-5-51 4-113M-1-28L-16-53M-1-44L16-67M0-64L-10-83"/>
+          </g>
+          <g id="bough">
+            <path d="M-14 303Q32 134 240 3" stroke="#e0ce91" stroke-width="1.6"/>
+            <use href="#blade" transform="translate(12 235) rotate(63) scale(1.3)"/>
+            <use href="#blade" transform="translate(35 194) rotate(-8) scale(1.25)"/>
+            <use href="#blade" transform="translate(76 142) rotate(69)"/>
+            <use href="#blade" transform="translate(106 112) rotate(-6) scale(.97)"/>
+            <use href="#blade" transform="translate(143 80) rotate(78) scale(.86)"/>
+            <use href="#blade" transform="translate(170 57) rotate(12) scale(.85)"/>
+            <use href="#blade" transform="translate(207 25) rotate(79) scale(.74)"/>
+          </g>
+        </defs>
+        <use href="#bough"/>
+      </svg>
+      <svg fill="none" class="sprig end" viewBox="0 0 300 320" aria-hidden="true"><use href="#bough"/></svg>
+      <div class="launch-lockup">
+        <div class="launch-seal"></div>
+        <div class="launch-name">ARP Naturals</div>
+        <div class="launch-line"><span>Handmade with care</span><span lang="ta">அன்புடன் கையால் தயாரித்தவை</span></div>
+        <div class="launch-flourish">✦</div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
