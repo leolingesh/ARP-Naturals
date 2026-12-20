@@ -1,4 +1,6 @@
-export const origin = 'https://arp-naturals.vercel.app';
+export const originalOrigin = "https://arp-naturals.vercel.app";
+export const origin = import.meta.env?.VITE_STORE_HOST === "arpnaturals.online"
+  ? "https://arpnaturals.online" : originalOrigin;
 export const pages = {
   '/': 'Handmade soaps and herbal hair oil',
   '/shop': 'Shop and rate chart',

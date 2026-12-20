@@ -1,7 +1,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { PRODUCTS } from '../src/data/products.js';
-import { pages, origin } from '../src/data/seo.js';
+import { pages, originalOrigin } from '../src/data/seo.js';
 
+
+const origin = process.env.VITE_STORE_HOST === 'arpnaturals.online' ? 'https://arpnaturals.online' : originalOrigin;
+for (const file of ['dist/index.html', 'dist/sitemap.xml', 'dist/robots.txt']) {
+  const source = readFileSync(file, 'utf8');
+  writeFileSync(file, source.replaceAll(originalOrigin, origin));
+}
 const template = readFileSync('dist/index.html', 'utf8');
 const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
 const urls = new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]));

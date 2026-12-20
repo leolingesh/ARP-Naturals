@@ -1,0 +1,24 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  VITE_STORE_HOST = "arpnaturals.online"
+
+[[redirects]]
+  from = "/terms-and-conditions"
+  to = "/terms"
+  status = 301
+
+[[redirects]]
+  from = "/*"
+  to = "/shell.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "script-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; connect-src 'self' https://ztaycafroiolnuybewvx.supabase.co wss://ztaycafroiolnuybewvx.supabase.co"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "no-referrer"
