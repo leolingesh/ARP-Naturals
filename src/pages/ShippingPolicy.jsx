@@ -6,7 +6,7 @@ export default function ShippingPolicy() {
   return <StoreGuide title={t("Shipping & delivery","பார்சல் மற்றும் விநியோகம்")}>
     <section className="policy-section">
       <h2>{t("Before you pay","பணம் செலுத்தும் முன்")}</h2>
-      <p>{t("Open WhatsApp from your bag and tap Send. Share your delivery address directly with the shop in the chat.", "பையிலிருந்து வாட்ஸ்அப்பைத் திறந்து பட்டியலை அனுப்புங்கள். முகவரியைக் கடையுடன் நேரடியாகப் பகிருங்கள்.")}</p>
+      <p>{t("Enter delivery details from your bag. Check the address and items on your bill, then send it to the shop on WhatsApp.","பையிலிருந்து டெலிவரி விவரங்களை உள்ளிடுங்கள். பில்லில் முகவரியையும் பொருட்களையும் சரிபார்த்து வாட்ஸ்அப்பில் கடைக்கு அனுப்புங்கள்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Courier charge","விநியோகக் கட்டணம்")}</h2>

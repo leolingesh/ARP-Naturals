@@ -15,3 +15,17 @@ test('Orders use catalog details, integer paise and a single encoded chat messag
 test('Tamil draft asks the shop to confirm the total',()=>{
   assert.match(orderDraft([{name:'சோப்பு',quantity:1,price:10}],true),/மொத்தம்/);
 });
+
+import {deliveryDetails} from '../src/lib/delivery.js';
+test('Delivery validation supports Tamil, multiline addresses and Indian dial codes',()=>{
+  const {customer,invalid}=deliveryDetails({name:'  அருணா ',phone:'+91 90000 00000',address:'1, Main St\nChennai, TN',pincode:'600001',email:'private'});
+  assert.deepEqual(invalid,[]);
+  const draft=orderDraft([],true,'ARP-TEST',customer);
+  assert.match(draft,/அருணா/);
+  assert.match(draft,/9000000000/);
+  assert.match(draft,/Main St Chennai, TN - 600001/);
+  assert.doesNotMatch(draft,/private/);
+});
+test('Rejects missing details, invalid mobile numbers and malformed PIN codes',()=>{
+  assert.deepEqual(deliveryDetails({name:' ',phone:'1234567890',address:' ',pincode:'012345'}).invalid,['name','phone','address','pincode']);
+});

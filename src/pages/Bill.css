@@ -16,3 +16,13 @@
  .bill-paper{animation:bill-print .62s ease-out}
  @keyframes bill-print{from{clip-path:inset(0 0 100%)}to{clip-path:inset(0 0 -12px)}}
 }
+.delivery-form {display:grid;gap:1rem;margin-top:1rem;padding:clamp(16px,4vw,28px);border-radius:16px;background:var(--bg-surface);border:1px solid var(--border-color)}
+.delivery-form h1 {font-size:clamp(1.35rem,5vw,2rem);line-height:1.45}
+.delivery-form label {display:block;font-weight:600;margin-bottom:.35rem}
+.delivery-form :is(input,textarea) {display:block;width:100%;min-width:0;background:var(--bg-primary);color:inherit;border:1px solid #879487;border-radius:8px;padding:.7rem;font:inherit;font-size:16px;line-height:1.55}
+.delivery-form :is(input,textarea):focus-visible {outline:3px solid #859f78;outline-offset:2px}
+.delivery-form [aria-invalid=true] {border-color:#b24c37}
+.delivery-form [role=alert] {color:#a03728}
+.night .delivery-form [role=alert] {color:#ffb19d}
+.bill-destination {text-align:left;margin-top:12px;border-top:1px dashed #879487;padding-top:12px;font-size:.92rem}
+.guest-bill button.store-action {color:inherit;background:transparent;font:inherit}

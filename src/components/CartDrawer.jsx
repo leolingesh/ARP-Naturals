@@ -164,7 +164,7 @@ export default function CartDrawer() {
 
             <div className="drawer-cta-group">
               <Link to="/checkout" onClick={closeCart} className="btn btn-primary drawer-btn">
-                  {t('View bill & order on WhatsApp','பில் பார்த்து வாட்ஸ்அப்பில் அனுப்புக')}
+                  {t('Enter delivery details','டெலிவரி விவரங்களை உள்ளிடுக')}
                 </Link>
 
               <Link

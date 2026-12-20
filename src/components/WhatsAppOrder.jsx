@@ -4,12 +4,12 @@ import {usePreferences} from '../context/preferences';
 import {buildWhatsAppUrl,DISPLAY_WHATSAPP_NUMBER} from '../config/whatsapp';
 import {orderDraft} from '../lib/orderDraft';
 
-export default function WhatsAppOrder({items,bill,subtotal}){
+export default function WhatsAppOrder({items,bill,subtotal,customer}){
   const {t,tamil}=usePreferences();
   const [copied,setCopied]=useState('');
   const [pdf,setPdf]=useState(null);
   const [failed,setFailed]=useState(false);
-  const draft=orderDraft(items,tamil,bill.orderRef);
+  const draft=orderDraft(items,tamil,bill.orderRef,customer);
   const url=buildWhatsAppUrl(draft);
   const long=url.length>1900;
   // Prepare the file before the tap so mobile browsers retain user activation.
@@ -17,12 +17,12 @@ export default function WhatsAppOrder({items,bill,subtotal}){
     let active=true;
     import('../lib/invoice').then(({createInvoice})=>{
       if(!active)return;
-      const doc=createInvoice({...bill,guest:true,items,subtotal,status:'Awaiting confirmation',fee:'To confirm',total:'To confirm'});
+      const doc=createInvoice({...bill,guest:true,customer,items,subtotal,status:'Awaiting confirmation',fee:'To confirm',total:'To confirm'});
       const file=new File([doc.output('blob')],bill.orderRef+'.pdf',{type:'application/pdf'});
       setPdf({file,draft});
     }).catch(()=>{if(active)setPdf({error:true,draft})});
     return ()=>{active=false};
-  },[bill,items,subtotal,draft]);
+  },[bill,items,subtotal,draft,customer]);
   const file=pdf?.draft===draft && pdf.file;
   const canShare=file && navigator.share && navigator.canShare?.({files:[file]});
   async function share(){
@@ -53,7 +53,12 @@ export default function WhatsAppOrder({items,bill,subtotal}){
       {copied===draft?t('Bill copied','நகலெடுக்கப்பட்டது'):t('Copy bill','பில்லை நகலெடு')}
     </button>}
     {copied==='manual' && <textarea readOnly aria-label={t('Select and copy','தேர்ந்தெடுத்து நகலெடு')} onFocus={e=>e.target.select()} value={draft}/>}
-    <a className="btn btn-primary" rel="noreferrer" href={long?buildWhatsAppUrl():url}>
+    <a className="btn btn-primary" rel="noreferrer" href={buildWhatsAppUrl()} onClick={event=>{
+      if(!long){
+        event.preventDefault();
+        window.location.assign(url);
+      }
+    }}>
       <MessageCircle size={19}/>{long?t('Open WhatsApp','வாட்ஸ்அப்பைத் திற'):t('Send bill on WhatsApp','வாட்ஸ்அப்பில் பில் அனுப்பு')}
     </a>
     <small>{DISPLAY_WHATSAPP_NUMBER} · {t('Tap Send in WhatsApp. Confirm the total and payee before paying.','வாட்ஸ்அப்பில் அனுப்புங்கள். பணம் செலுத்தும் முன் தொகையையும் பெறுநரையும் உறுதி செய்யுங்கள்.')}</small>

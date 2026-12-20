@@ -1,4 +1,5 @@
-import {useMemo,useState} from 'react';
+import DeliveryForm from '../components/DeliveryForm';
+import {useMemo,useState,useRef,useEffect} from 'react';
 import {Link,Navigate} from 'react-router-dom';
 import {useCart} from '../context/useCart';
 import {usePreferences} from '../context/preferences';
@@ -15,18 +16,31 @@ export default function Bill(){
 
 function Preview({products,subtotal}){
   const {t,tamil}=usePreferences();
+  const [customer,setCustomer]=useState(null);
+  const [editing,setEditing]=useState(true);
+  const section=useRef(null);
+  useEffect(()=>{
+    section.current.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  },[editing]);
   const [bill]=useState(()=>({
     orderRef:'ARP-'+crypto.randomUUID().slice(0,8).toUpperCase(),
     orderDate:new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata'})
   }));
   const items=useMemo(()=>tamil?products.map(tamilProduct):products,[tamil,products]);
-  return <section className="guest-bill">
+  return <section ref={section} tabIndex={-1} className="guest-bill">
     <Link className="store-action" to="/cart">← {t('Edit bag','பையைத் திருத்து')}</Link>
+    {editing ? <DeliveryForm customer={customer} onReview={details=>{setCustomer(details);setEditing(false)}}/> : <>
+    <button className="store-action" type="button" onClick={()=>setEditing(true)}>{t('Edit details','விவரங்களைத் திருத்து')}</button>
     <div className="bill-slot"/>
     <article className="bill-paper">
       <h1>ARP Naturals</h1>
       <strong>{t('Order bill','ஆர்டர் பில்')}</strong>
       <div className="bill-line"><span>{bill.orderRef}</span><span>{bill.orderDate}</span></div>
+      <div className="bill-destination">
+        <b>{customer.name}</b> · {customer.phone}<br/>
+        {customer.address} – {customer.pincode}
+      </div>
       <ol>{items.map(item=><li key={item.id}>
         <b>{item.name}</b>
         <div className="bill-line">
@@ -37,6 +51,7 @@ function Preview({products,subtotal}){
       <div className="bill-line"><b>{t('Subtotal','பொருட்களின் விலை')}</b><b>₹{subtotal.toFixed(2)}</b></div>
       <p>{t('Awaiting shop confirmation. Delivery is extra.','கடை உறுதி செய்ய வேண்டும். விநியோகக் கட்டணம் தனி.')}</p>
     </article>
-    <WhatsAppOrder items={items} bill={bill} subtotal={subtotal}/>
+    <WhatsAppOrder items={items} bill={bill} customer={customer} subtotal={subtotal}/>
+    </>}
   </section>;
 }
