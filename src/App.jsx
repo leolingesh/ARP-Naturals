@@ -1,3 +1,4 @@
+import { origin as storeOrigin, pages, pagePath } from './data/seo.js';
 import {usePreferences} from './context/preferences';
 import {tamilProduct} from './data/tamil';
 import {CatalogSection, CatalogWarning} from './components/CatalogSection';
@@ -59,24 +60,27 @@ function MissingPage(){
 }
 function ScrollToTop() {
   const {tamil}=usePreferences();
-  const { pathname, state, hash } = useLocation();
-  const {products}=useCatalog();
+  const { pathname: route, state, hash } = useLocation();
+  const pathname = pagePath(route);
+  const {products,ready}=useCatalog();
   useEffect(()=>{
+    const initial = document.querySelector('link[rel="canonical"]');
+    if (!ready && pathname.startsWith('/product/') && initial?.href === storeOrigin + pathname) return;
     const product=products.find(item=>pathname==='/product/'+item.id);
-    const pages={'/':'Handmade soaps and herbal hair oil','/shop':'Shop and rate chart','/about':'About','/contact':'Contact','/shipping-policy':'Shipping policy','/refund-policy':'Refund policy','/privacy-policy':'Privacy policy','/terms':'Terms'};
     const names={'/':'கைவினை சோப்புகள் மற்றும் மூலிகைத் தலை எண்ணெய்','/shop':'விலைப்பட்டியல்','/about':'எங்களைப் பற்றி','/contact':'தொடர்பு','/shipping-policy':'விநியோகம்','/refund-policy':'ரத்து மற்றும் பணத்தைத் திரும்பப் பெறுதல்','/privacy-policy':'தனியுரிமை','/terms':'விதிகள்'};
     const title=tamil?(product?tamilProduct(product).name:names[pathname]):product?.name || pages[pathname];
     document.title=title ? title+" | ARP Naturals" : "ARP Naturals";
-    const canonical=document.createElement('link');
+    const canonical=initial || document.createElement('link');
     canonical.rel='canonical';
-    canonical.href=location.origin+pathname;
+    canonical.href=storeOrigin+pathname;
     const robots=document.createElement('meta');
     robots.name='robots';
     robots.content=title?'index,follow':'noindex,nofollow';
     document.head.append(robots);
     if(title) document.head.append(canonical);
+    else canonical.remove();
     return ()=>{robots.remove();canonical.remove();};
-  },[pathname,products,tamil]);
+  },[pathname,products,tamil,ready]);
 
   useEffect(() => {
     if (state?.keepScroll || hash==='#reviews' || hash==='#faqs') return;

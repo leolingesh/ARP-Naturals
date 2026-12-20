@@ -6,7 +6,7 @@
   "scripts": {
     "start": "vite",
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/public-pages.js",
     "lint": "oxlint",
     "preview": "vite preview"
   },
