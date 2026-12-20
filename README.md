@@ -1,6 +1,6 @@
 # ARP Naturals
 
-Customers enter their name, mobile number, full delivery address and PIN code without signing in. Details stay in page memory until included in a PDF or WhatsApp draft. Customers review an itemized bill before sending it in WhatsApp. Each preview has a local reference, with PDF sharing on supported devices and a download option. The reference does not reserve stock or prove payment. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
+Customers enter their name, mobile number, full delivery address and PIN code without signing in. Details stay in page memory until included in a locally generated PNG or PDF. Customers review an itemized bill before sending it in WhatsApp. Each preview has a local reference, with PDF sharing on supported devices and a download option. The reference does not reserve stock or prove payment. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
 
 ## Run locally
 
@@ -42,7 +42,7 @@ Build for Netlify with VITE_STORE_HOST=arpnaturals.online. Publish dist with the
 - Confirm the WhatsApp destination and physical inventory with the owner.
 - Choose Missing photos in Products and stock. Select Edit, upload the correct image and save the product. Add the correct images when supplied. Never infer a product from its colour.
 - Keep /account for administrator password recovery. Test administrator verification.
-- Check the draft in both languages. Large carts require copying and pasting the list into WhatsApp. Opening a draft never reserves stock.
+- Check image-only sharing in both languages. Large bills have numbered PNG pages. On unsupported devices, download the images and attach them in the shop chat.
 - Review admin and hosting access with the owner. Transfer ownership through provider invitations. Keep passwords, OTPs and secret keys out of source control.
 - To roll back use the last working Netlify deployment. Older checkout code requires an explicit database rollback.
 

@@ -6,7 +6,7 @@ export default function PrivacyPolicy() {
   return <StoreGuide title={t("Privacy & data","தனியுரிமையும் தரவுகளும்")}>
     <section className="policy-section">
       <h2>{t("Ordering on WhatsApp", "வாட்ஸ்அப்பில் ஆர்டர் செய்வது")}</h2>
-      <p>{t("No account is needed. Name, mobile number, address and PIN code are included in the bill and PDF. This site does not save these details to a customer database. Opening a prefilled WhatsApp link shares the draft with WhatsApp and may leave it in browser history.","கணக்கு தேவையில்லை. பெயர், கைப்பேசி எண், முகவரி, அஞ்சல் குறியீடு பில்லிலும் PDF கோப்பிலும் இருக்கும். இத்தளம் இவற்றை வாடிக்கையாளர் தரவுத்தளத்தில் சேமிப்பதில்லை. வாட்ஸ்அப் இணைப்பைத் திறந்தால் செய்தி வரைவு வாட்ஸ்அப்புடன் பகிரப்படும். அது உலாவி வரலாற்றிலும் இருக்கலாம்.")}</p>
+      <p>{t("Your name, phone, address and PIN code appear in the bill image and PDF. Your device creates these files locally. Check the recipient before sharing and remove downloads on shared devices.","பெயர், கைப்பேசி எண், முகவரி, அஞ்சல் குறியீடு ஆகியவை உங்கள் சாதனத்தில் உருவாகும் பில் படத்திலும் PDF கோப்பிலும் இருக்கும். பகிரும் முன் பெறுநரைச் சரிபார்க்கவும். பொதுச் சாதனத்தில் பதிவிறக்கிய கோப்புகளை நீக்கவும்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Who can see your information","உங்கள் தகவல்களை யார் பார்க்கலாம்?")}</h2>

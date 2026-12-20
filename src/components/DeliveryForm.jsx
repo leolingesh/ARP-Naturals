@@ -32,7 +32,7 @@ export default function DeliveryForm({customer,onReview}){
         {invalid && <small id={key+'-error'} role="alert">{message}</small>}
       </div>;
     })}
-    <small>{t('Your bill and WhatsApp draft will include these details. Review them before sending.','இந்த விவரங்கள் பில்லிலும் வாட்ஸ்அப் செய்தியிலும் வரும். அனுப்பும் முன் சரிபாருங்கள்.')}</small>
+    <small>{t('Your bill image and PDF include these details. Check the recipient before sharing.','இந்த விவரங்கள் பில் படத்திலும் PDF கோப்பிலும் இருக்கும். பகிரும் முன் பெறுநரைச் சரிபாருங்கள்.')}</small>
     <button className="btn btn-primary" type="submit">{t('Review bill','பில்லைப் பார்க்கவும்')} →</button>
   </form>;
 }

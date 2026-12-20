@@ -74,7 +74,7 @@ export default function Home() {
           <h2 id="order-guide-title">{t("How to order","ஆர்டர் செய்வது எப்படி?")}</h2>
           <ol>
             <li><strong>{t("Build your bag","பையில் சேருங்கள்")}</strong><span>{t("Choose your products and quantities.", "பொருட்களையும் எண்ணிக்கையையும் தேர்வு செய்யுங்கள்.")}</span></li>
-            <li><strong>{t("Send your order","ஆர்டரை அனுப்புங்கள்")}</strong><span>{t("Enter delivery details, review the bill and tap Send in WhatsApp.", "முகவரியை உள்ளிட்டு பில்லைச் சரிபார்த்து வாட்ஸ்அப்பில் அனுப்புங்கள்.")}</span></li>
+            <li><strong>{t("Send your order","ஆர்டரை அனுப்புங்கள்")}</strong><span>{t("Review your delivery details and share the bill image on WhatsApp.", "முகவரியைச் சரிபார்த்து பில் படத்தை வாட்ஸ்அப்பில் அனுப்புங்கள்.")}</span></li>
             <li><strong>{t("Confirm and pay","உறுதி செய்து பணம் செலுத்துங்கள்")}</strong><span>{t("Confirm delivery, total and payment details with the shop on WhatsApp.", "விநியோகம், மொத்தத் தொகை, பணம் செலுத்தும் முறை ஆகியவற்றை வாட்ஸ்அப்பில் உறுதி செய்யுங்கள்.")}</span></li>
           </ol>
         </div>

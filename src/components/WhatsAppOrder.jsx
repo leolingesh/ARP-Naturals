@@ -1,72 +1,69 @@
+import {billPayload} from '../lib/orderDraft';
 import {useEffect,useState} from 'react';
 import {Download,MessageCircle,Share2} from 'lucide-react';
 import {usePreferences} from '../context/preferences';
-import {buildWhatsAppUrl,DISPLAY_WHATSAPP_NUMBER} from '../config/whatsapp';
-import {orderDraft} from '../lib/orderDraft';
+import {ARP_WHATSAPP_NUMBER,DISPLAY_WHATSAPP_NUMBER} from '../config/whatsapp';
+import {billImages} from '../lib/billImage';
+
+function download(file){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(file);
+  a.download=file.name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+
+function supports(files){
+  try{return Boolean(files?.length && navigator.share && navigator.canShare?.(billPayload(files)))}
+  catch{return false}
+}
 
 export default function WhatsAppOrder({items,bill,subtotal,customer}){
   const {t,tamil}=usePreferences();
-  const [copied,setCopied]=useState('');
+  const [images,setImages]=useState(null);
   const [pdf,setPdf]=useState(null);
   const [failed,setFailed]=useState(false);
-  const draft=orderDraft(items,tamil,bill.orderRef,customer);
-  const url=buildWhatsAppUrl(draft);
-  const long=url.length>1900;
-  // Prepare the file before the tap so mobile browsers retain user activation.
+  // Build on the device before the user taps Share. Never include personal data in a URL.
   useEffect(()=>{
     let active=true;
+    billImages({bill,customer,items,subtotal,tamil}).then(files=>{
+      if(active)setImages(files);
+    }).catch(()=>{if(active)setImages([])});
     import('../lib/invoice').then(({createInvoice})=>{
       if(!active)return;
       const doc=createInvoice({...bill,guest:true,customer,items,subtotal,status:'Awaiting confirmation',fee:'To confirm',total:'To confirm'});
       const file=new File([doc.output('blob')],bill.orderRef+'.pdf',{type:'application/pdf'});
-      setPdf({file,draft});
-    }).catch(()=>{if(active)setPdf({error:true,draft})});
+      setPdf(file);
+    }).catch(()=>{if(active)setPdf(false)});
     return ()=>{active=false};
-  },[bill,items,subtotal,draft,customer]);
-  const file=pdf?.draft===draft && pdf.file;
-  const canShare=file && navigator.share && navigator.canShare?.({files:[file]});
-  async function share(){
-    try {
-      await navigator.share({files:[file],title:bill.orderRef});
-    } catch(error){
-      if(error.name!=='AbortError') setFailed(true);
-    }
+  },[bill,items,subtotal,tamil,customer]);
+  async function share(files){
+    try {await navigator.share(billPayload(files))}
+    catch(error){if(error.name!=='AbortError')setFailed(true)}
   }
-  function download(){
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(file);
-    a.download=file.name;
-    a.click();
-    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  }
-  async function copy(){
-    try {
-      await navigator.clipboard.writeText(draft);
-      setCopied(draft);
-    } catch {
-      setCopied('manual');
-    }
-  }
+  const canShare=supports(images);
+  const single=images?.length===1;
   return <div className="chat-order">
-    {long && <p>{t('Copy the bill and paste it into the shop chat, or attach the PDF.','பில்லை நகலெடுத்து கடையின் உரையாடலில் ஒட்டுங்கள் அல்லது PDF இணைக்கவும்.')}</p>}
-    {long && <button type="button" onClick={copy} aria-live="polite">
-      {copied===draft?t('Bill copied','நகலெடுக்கப்பட்டது'):t('Copy bill','பில்லை நகலெடு')}
+    {!images && <p role="status">{t('Preparing bill image…','பில் படம் தயாராகிறது…')}</p>}
+    {images?.length===0 && <p role="alert">{t('Image unavailable. Download the PDF instead.','படம் கிடைக்கவில்லை. PDF பதிவிறக்கவும்.')}</p>}
+    {canShare && <button className="btn btn-primary share-image" type="button" onClick={()=>share(images)}>
+      <Share2 size={19}/>{t('Share bill as image','பில்லைப் படமாகப் பகிர்')}
     </button>}
-    {copied==='manual' && <textarea readOnly aria-label={t('Select and copy','தேர்ந்தெடுத்து நகலெடு')} onFocus={e=>e.target.select()} value={draft}/>}
-    <a className="btn btn-primary" rel="noreferrer" href={buildWhatsAppUrl()} onClick={event=>{
-      if(!long){
-        event.preventDefault();
-        window.location.assign(url);
-      }
-    }}>
-      <MessageCircle size={19}/>{long?t('Open WhatsApp','வாட்ஸ்அப்பைத் திற'):t('Send bill on WhatsApp','வாட்ஸ்அப்பில் பில் அனுப்பு')}
+    {images?.length>0 && <small>{canShare&&!failed
+      ?t('Choose WhatsApp, then select the shop number below. Only the bill image will be shared.','வாட்ஸ்அப்பைத் தேர்ந்தெடுத்து கீழே உள்ள கடை எண்ணுக்குப் பில் படத்தை மட்டும் அனுப்புங்கள்.')
+      :t('Download the PNG, open the shop chat and attach the image.','பில் படத்தைப் பதிவிறக்கி, கடையின் வாட்ஸ்அப் உரையாடலில் இணைத்து அனுப்புங்கள்.')}</small>}
+    {images?.length>1 && <small>{t('Send all pages','எல்லாப் பக்கங்களையும் அனுப்புங்கள்')} · {images.length}</small>}
+    {images?.map((file,i)=><button key={file.name} type="button" className={!canShare?'btn btn-primary share-image':'save-image'} onClick={()=>download(file)}>
+      <Download size={17}/>{t('Download PNG','PNG பதிவிறக்கு')}{!single && ' '+(i+1)+' / '+images.length}
+    </button>)}
+    <a className="shop-chat" rel="noreferrer" href={'https://wa.me/'+ARP_WHATSAPP_NUMBER}>
+      <MessageCircle size={18}/>{t('Open WhatsApp','வாட்ஸ்அப்பைத் திற')} · {DISPLAY_WHATSAPP_NUMBER}
     </a>
-    <small>{DISPLAY_WHATSAPP_NUMBER} · {t('Tap Send in WhatsApp. Confirm the total and payee before paying.','வாட்ஸ்அப்பில் அனுப்புங்கள். பணம் செலுத்தும் முன் தொகையையும் பெறுநரையும் உறுதி செய்யுங்கள்.')}</small>
-    {file && <div className="bill-tools">
-      <button type="button" onClick={download}><Download size={16}/>{t('Download PDF','PDF பதிவிறக்கு')}</button>
-      {canShare && <button type="button" onClick={share}><Share2 size={16}/>{t('Share PDF','PDF பகிர்')}</button>}
+    {pdf && <div className="bill-tools">
+      <button type="button" onClick={()=>download(pdf)}><Download size={16}/>{t('Download PDF','PDF பதிவிறக்கு')}</button>
+      {supports([pdf]) && <button type="button" onClick={()=>share([pdf])}><Share2 size={16}/>{t('Share PDF','PDF பகிர்')}</button>}
     </div>}
-    {file && <small>{canShare && !failed?t('To share the PDF, choose WhatsApp and the shop contact.','PDF பகிர வாட்ஸ்அப்பையும் கடை எண்ணையும் தேர்வு செய்யுங்கள்.'):t('To send the PDF, download it and attach it in WhatsApp.','PDF பதிவிறக்கி வாட்ஸ்அப்பில் இணைத்து அனுப்புங்கள்.')}</small>}
-    {pdf?.error && <p role="status">{t('PDF unavailable. Use the text bill above.','PDF கிடைக்கவில்லை. மேலே உள்ள பில்லைச் செய்தியாக அனுப்புங்கள்.')}</p>}
+    {pdf===false && <p role="status">{t('PDF unavailable.','PDF கிடைக்கவில்லை.')}</p>}
+    {failed && <p role="alert">{t('Sharing failed. Download and attach the bill in WhatsApp.','பகிர முடியவில்லை. பில்லைப் பதிவிறக்கி வாட்ஸ்அப்பில் இணைக்கவும்.')}</p>}
   </div>;
 }

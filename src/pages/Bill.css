@@ -26,3 +26,7 @@
 .night .delivery-form [role=alert] {color:#ffb19d}
 .bill-destination {text-align:left;margin-top:12px;border-top:1px dashed #879487;padding-top:12px;font-size:.92rem}
 .guest-bill button.store-action {color:inherit;background:transparent;font:inherit}
+.guest-bill .chat-order .share-image {background:#204c39;color:#fff;text-decoration:none;font:inherit;font-weight:600;border-radius:10px}
+.guest-bill .chat-order .share-image:hover {background:#153b2a}
+.guest-bill .save-image,.guest-bill .shop-chat {display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font:inherit;min-height:44px}
+.guest-bill .shop-chat {border:1px solid #819b88;border-radius:10px;font-size:.9rem;padding:8px}

@@ -51,7 +51,7 @@ function Preview({products,subtotal}){
       <div className="bill-line"><b>{t('Subtotal','பொருட்களின் விலை')}</b><b>₹{subtotal.toFixed(2)}</b></div>
       <p>{t('Awaiting shop confirmation. Delivery is extra.','கடை உறுதி செய்ய வேண்டும். விநியோகக் கட்டணம் தனி.')}</p>
     </article>
-    <WhatsAppOrder items={items} bill={bill} customer={customer} subtotal={subtotal}/>
+    <WhatsAppOrder key={String(tamil)} items={items} bill={bill} customer={customer} subtotal={subtotal}/>
     </>}
   </section>;
 }

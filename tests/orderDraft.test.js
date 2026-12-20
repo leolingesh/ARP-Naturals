@@ -1,30 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {orderDraft} from '../src/lib/orderDraft.js';
-import {buildWhatsAppUrl} from '../src/config/whatsapp.js';
+import {billPayload,pageName} from '../src/lib/orderDraft.js';
 
-test('Orders use catalog details, integer paise and a single encoded chat message',()=>{
-  const draft=orderDraft([{name:'A&B\nSoap',weight:'100g',quantity:3,price:50.1,email:'private',address:'private'},{name:'Oil',weight:'250ml',quantity:1,price:200}]);
-  const url=new URL(buildWhatsAppUrl(draft));
-  assert.equal(url.origin,'https://wa.me');
-  assert.equal(url.searchParams.get('text'),draft);
-  assert.match(draft,/A&B Soap 100g ₹50.10 × 3 = ₹150.30/);
-  assert.match(draft,/₹350.30/);
-  assert.doesNotMatch(draft,/private/);
+test('WhatsApp bill share only passes files, with no text, URL or title',()=>{
+  const files=[{name:'ARP-TEST.png',type:'image/png'}];
+  assert.deepEqual(billPayload(files),{files});
 });
-test('Tamil draft asks the shop to confirm the total',()=>{
-  assert.match(orderDraft([{name:'சோப்பு',quantity:1,price:10}],true),/மொத்தம்/);
+test('Single images use the bill reference and longer orders have numbered pages',()=>{
+  assert.equal(pageName('ARP-TEST',0,1),'ARP-TEST.png');
+  assert.equal(pageName('ARP-TEST',1,5),'ARP-TEST-02.png');
 });
 
 import {deliveryDetails} from '../src/lib/delivery.js';
 test('Delivery validation supports Tamil, multiline addresses and Indian dial codes',()=>{
   const {customer,invalid}=deliveryDetails({name:'  அருணா ',phone:'+91 90000 00000',address:'1, Main St\nChennai, TN',pincode:'600001',email:'private'});
   assert.deepEqual(invalid,[]);
-  const draft=orderDraft([],true,'ARP-TEST',customer);
-  assert.match(draft,/அருணா/);
-  assert.match(draft,/9000000000/);
-  assert.match(draft,/Main St Chennai, TN - 600001/);
-  assert.doesNotMatch(draft,/private/);
+  assert.deepEqual(customer,{name:'அருணா',phone:'9000000000',address:'1, Main St Chennai, TN',pincode:'600001'});
 });
 test('Rejects missing details, invalid mobile numbers and malformed PIN codes',()=>{
   assert.deepEqual(deliveryDetails({name:' ',phone:'1234567890',address:' ',pincode:'012345'}).invalid,['name','phone','address','pincode']);
