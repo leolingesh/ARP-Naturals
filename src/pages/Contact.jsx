@@ -1,3 +1,4 @@
+import './Contact.css';
 import {usePreferences} from '../context/preferences';
 import { useEffect, useState } from 'react';
 import {
@@ -21,6 +22,7 @@ export default function Contact() {
   useEffect(()=>{if(window.location.hash==='#faqs') document.getElementById('faqs')?.scrollIntoView();},[]);
   const [openFaq, setOpenFaq] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [messageError, setMessageError] = useState(false);
   const [formData, setFormData] = useState({
     subject: 'Rate Chart Soaps',
     message: ''
@@ -28,6 +30,11 @@ export default function Contact() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (!formData.message.trim()) {
+      setMessageError(true);
+      e.currentTarget.elements.namedItem('message').focus();
+      return;
+    }
     setFormSubmitted(true);
   };
 
@@ -105,41 +112,13 @@ export default function Contact() {
                     </div>
                     <div className="contact-card-body">
                       <h3 className="card-label">{t("Customization Policy","தனிப்பயன் தயாரிப்பு")}</h3>
-                      <p className="card-val">{t("All customized soaps extra Rs. 10","தனிப்பயன் சோப்புக்கு ₹10 கூடுதல்")}</p>
+                      <p className="card-val">{t("₹10 extra per customized soap","தனிப்பயன் சோப்புக்கு ₹10 கூடுதல்")}</p>
                       <span className="card-val-sub">{t("Formulated to your skin requirements on request","கோரிக்கைக்கு ஏற்ப உங்கள் சருமத்திற்கான கலவை.")}</span>
                     </div>
                   </div>
                 </AnimatedContent>
               </div>
 
-              {/* WhatsApp Direct Action Button */}
-              <AnimatedContent distance={25} direction="vertical" delay={320}>
-                <div className="whatsapp-feature-box">
-                  <div className="whatsapp-box-header">
-                    <div className="whatsapp-icon-wrap">
-                      <MessageCircle size={24} />
-                    </div>
-                    <div>
-                      <h3 className="whatsapp-box-title">{t("Order Directly on WhatsApp","வாட்ஸ்அப்பில் நேரடியாக ஆர்டர் செய்க")}</h3>
-                      <p className="whatsapp-box-sub">
-                        {t("Chat directly with R. A. Aruna for quick orders and friendly guidance.","ஆர்டர் செய்யவும் கேள்விகளுக்கும் அருணாவுடன் நேரடியாகப் பேசுங்கள்.")}
-                      </p>
-                    </div>
-                  </div>
-
-                  <Magnet strength={12} className="whatsapp-magnet-wrap">
-                    <a
-                      href={buildWhatsAppUrl("Hello R. A. Aruna, I would like to order from ARP Natural's")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="whatsapp-action-btn"
-                    >
-                      <MessageCircle size={18} />
-                      <span>{t("Chat with Aruna","அருணாவுடன் பேசுங்கள்")}</span>
-                    </a>
-                  </Magnet>
-                </div>
-              </AnimatedContent>
             </div>
 
             {/* Right: Interactive Contact Form */}
@@ -171,7 +150,7 @@ export default function Contact() {
                       </button>
                     </div>
                   ) : (
-                    <form onSubmit={handleSubmit} className="contact-form">
+                    <form noValidate onSubmit={handleSubmit} className="contact-form">
                       <div className="form-group">
                         <label htmlFor="subject" className="form-label">
                           {t("Product of Interest","விரும்பும் பொருள்")}
@@ -198,11 +177,22 @@ export default function Contact() {
                           id="message"
                           rows="4"
                           required
+                          aria-invalid={messageError}
+                          aria-describedby={messageError ? "message-error" : undefined}
                           value={formData.message}
-                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                          placeholder={t("Mention the soaps you would like to order or any skin concerns...","விரும்பும் சோப்புகள் அல்லது கேள்வியை எழுதுங்கள்")}
+                          onChange={(e) => {
+                            const message = e.target.value;
+                            if (message.trim()) setMessageError(false);
+                            setFormData({ ...formData, message });
+                          }}
+                          placeholder={t("Which product would you like to ask about?","விரும்பும் சோப்புகள் அல்லது கேள்வியை எழுதுங்கள்")}
                           className="form-textarea"
                         ></textarea>
+                        {messageError && (
+                          <p id="message-error" role="alert">
+                            {t("Please enter your question before reviewing.", "முதலில் உங்கள் கேள்வியை எழுதுங்கள்.")}
+                          </p>
+                        )}
                       </div>
 
                       <Magnet strength={12} className="submit-magnet-wrap">
@@ -217,6 +207,33 @@ export default function Contact() {
               </AnimatedContent>
             </div>
           </div>
+          {/* WhatsApp Direct Action Button */}
+          <AnimatedContent distance={25} direction="vertical" delay={320}>
+            <div className="whatsapp-feature-box">
+              <div className="whatsapp-box-header">
+                <div className="whatsapp-icon-wrap">
+                  <MessageCircle size={24} />
+                </div>
+                <div>
+                  <h3 className="whatsapp-box-title">{t("Order Directly on WhatsApp","வாட்ஸ்அப்பில் நேரடியாக ஆர்டர் செய்க")}</h3>
+                  <p className="whatsapp-box-sub">
+                    {t("Chat directly with R. A. Aruna for quick orders and friendly guidance.","ஆர்டர் செய்யவும் கேள்விகளுக்கும் அருணாவுடன் நேரடியாகப் பேசுங்கள்.")}
+                  </p>
+                </div>
+              </div>
+              <Magnet strength={12} className="whatsapp-magnet-wrap">
+                <a
+                  href={buildWhatsAppUrl("Hello R. A. Aruna, I would like to order from ARP Natural's")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="whatsapp-action-btn"
+                >
+                  <MessageCircle size={18} />
+                  <span>{t("Chat with Aruna","அருணாவுடன் பேசுங்கள்")}</span>
+                </a>
+              </Magnet>
+            </div>
+          </AnimatedContent>
         </div>
       </section>
 

@@ -1,0 +1,27 @@
+.contact-page .contact-details-list { margin-bottom: 0; }
+.contact-page .contact-grid-layout { align-items: stretch; gap: 32px; }
+.contact-page .contact-grid-layout > * { min-width: 0; }
+.contact-form-col > .reactbits-animated-content,
+.contact-form-col .form-wrapper-card { height: 100%; }
+.contact-page .form-select { min-width: 0; width: 100%; text-overflow: ellipsis; }
+.contact-page .form-textarea { resize: vertical; min-height: 110px; scroll-margin-top: 130px; }
+.contact-page #message-error { font-size: .9rem; color: #af3225; }
+.contact-page .form-textarea[aria-invalid=true] { border-color: #c45444; }
+.contact-page .whatsapp-feature-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 32px;
+}
+.contact-page .whatsapp-box-header { margin: 0; }
+.contact-page .whatsapp-magnet-wrap { flex-shrink: 0; }
+.contact-page .whatsapp-action-btn, .contact-page .whatsapp-icon-wrap { background: #176c44; color: white; }
+.contact-page .whatsapp-action-btn:hover { background: #105133; }
+@media (max-width: 900px) {
+  .contact-page .whatsapp-feature-box { flex-direction: column; align-items: stretch; padding: 20px; }
+  .contact-page .whatsapp-magnet-wrap { width: 100%; }
+}
+@media (prefers-color-scheme: dark) {
+  .contact-page #message-error { color: var(--text-main, currentColor); }
+}
