@@ -14,6 +14,15 @@
         #arp-launch .end{top:auto;left:auto;bottom:-2%;right:-3%;transform:rotate(180deg)}
         .launch-lockup{position:relative;animation:arp-arrive .7s ease-out both}
         html:has(#arp-launch.opening){overflow:hidden}
+        #arp-launch.opening + #root:empty{
+          position:fixed;inset:0;display:grid;place-items:center;
+          background:radial-gradient(ellipse,#fffaf0,#efe8d9);color:#947545;
+        }
+        #arp-launch.opening + #root:empty::before{content:"✦";font-size:36px}
+        @media (prefers-reduced-motion:no-preference){
+          .store-intro-inner{animation:arp-home-in .45s ease-out both}
+          @keyframes arp-home-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+        }
         #arp-launch{cursor:pointer;touch-action:manipulation}
         #arp-launch button{position:absolute;z-index:2;right:5%;bottom:max(18px,env(safe-area-inset-bottom));padding:11px 19px;border-radius:28px;background:#103b31cc;border:1px solid #eace8c77;color:#fff6de;font:500 14px system-ui;cursor:pointer}
         #arp-launch button:focus-visible{outline:2px solid #eace8c}
