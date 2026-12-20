@@ -1,3 +1,4 @@
+import './Photos.css';
 import {useCatalog} from '../context/useCatalog';
 import {usePreferences} from '../context/preferences';
 import { useState, useEffect, useRef } from 'react';
@@ -79,6 +80,7 @@ export default function Navbar() {
           <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             {t('About','எங்களைப் பற்றி')}
           </NavLink>
+          <NavLink to="/gallery" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>{t('Gallery','படங்கள்')}</NavLink>
           <NavLink to="/contact" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             {t('Contact','தொடர்பு')}
           </NavLink>
@@ -126,6 +128,7 @@ export default function Navbar() {
             <NavLink to="/about" onClick={closeMobileMenu} className="mobile-nav-link">
               {t("About & Philosophy","எங்களைப் பற்றி")}
             </NavLink>
+            <NavLink to="/gallery" onClick={closeMobileMenu} className="mobile-nav-link">{t('Gallery','படங்கள்')}</NavLink>
             <NavLink to="/contact" onClick={closeMobileMenu} className="mobile-nav-link">
               {t("Contact & WhatsApp","தொடர்பு மற்றும் வாட்ஸ்அப்")}
             </NavLink>

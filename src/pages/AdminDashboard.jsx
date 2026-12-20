@@ -98,7 +98,7 @@ export default function AdminDashboard() {
       <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products and stock','பொருட்கள் மற்றும் இருப்பு')}</button>
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>{t('Sales','விற்பனை')}</button>
     </nav>
-    <p>{t('Confirm new orders and payments in WhatsApp. Update stock here after each sale. Reports only include past website orders.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். ஒவ்வொரு விற்பனைக்குப் பிறகும் இங்கே இருப்பை மாற்றுங்கள். அறிக்கையில் பழைய இணையதள ஆர்டர்கள் மட்டுமே இருக்கும்.')}</p>
+    <p>{t('Confirm new orders and payments in WhatsApp. Update stock here after each sale. Record WhatsApp payments in Sales.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். ஒவ்வொரு விற்பனைக்குப் பிறகும் இங்கே இருப்பை மாற்றுங்கள். வாட்ஸ்அப் தொகையை விற்பனைப் பகுதியில் பதிவு செய்யுங்கள்.')}</p>
     {(low>0 || out>0 || missing>0) && <div className="stock-alerts">
       <button onClick={()=>{setTab('products');setSearch('');setStockFilter('low');}}>{low} {t('low stock','இருப்பு குறைவு')}</button>
       {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setStockFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}

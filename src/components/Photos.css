@@ -1,0 +1,27 @@
+.lookbook {padding-block:48px 84px;text-align:center}
+.lookbook h1{font:600 clamp(2rem,5vw,4.5rem)/1.5 var(--font-serif)}
+.photo-filter{display:flex;justify-content:center;gap:8px;margin:18px 0 36px}
+.photo-filter button{border:1px solid var(--border-color);border-radius:28px;padding:11px 16px}
+.photo-filter button[aria-pressed=true]{background:#38543e;color:white}
+.photo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 22px;text-align:left}
+.photo-tile{position:relative;display:block;width:100%;aspect-ratio:1;overflow:hidden;border-radius:18px;background:#eee8de;cursor:zoom-in}
+.photo-tile img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.photo-tile svg,.photo-tile span,.product-enlarge svg{position:absolute;bottom:12px;right:12px;background:#fffdf5ed;color:#234237;border-radius:30px;padding:8px;width:38px;height:38px}
+.photo-tile span{left:12px;right:auto;font-size:.74rem;height:auto;width:auto;max-width:68%}
+.photo-grid a{display:flex;justify-content:space-between;gap:8px;padding:12px 3px;font:600 1.32rem/1.4 var(--font-serif)}
+.photo-grid a svg{flex:none}
+.product-enlarge{position:absolute;inset:0;z-index:3;cursor:zoom-in;width:100%;height:100%}
+.photo-dialog{margin:auto;border:none;width:min(720px,96vw);border-radius:18px;padding:0;background:#fffdf6;color:#203b32}
+.photo-dialog::backdrop{background:#0b1e18dc}
+.photo-dialog header,.photo-dialog footer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 12px;background:inherit;color:inherit}
+.photo-dialog header span{margin-right:auto;font-size:.84rem}
+.photo-dialog button{display:grid;place-items:center;min-width:44px;min-height:44px;color:inherit}
+.photo-dialog strong{margin:auto;text-align:center}
+.photo-pan{height:min(65dvh,94vw,710px);overflow:auto;overscroll-behavior:contain;background:#efece4}
+.photo-pan button,.photo-pan img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.photo-pan button{display:block}
+.photo-pan.enlarged button{width:200%;height:200%}
+.photo-pan.enlarged img{cursor:zoom-out}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.photo-tile:hover img{transform:scale(1.055)}}
+@media(max-width:800px){.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.photo-grid a{font-size:1rem}.photo-tile svg{display:none}.photo-tile span{max-width:92%;left:5px;bottom:5px;font-size:.65rem}}
+@media(min-width:769px) and (max-width:1150px){.desktop-nav{gap:14px}.desktop-nav .nav-link{font-size:.8rem;letter-spacing:0}}

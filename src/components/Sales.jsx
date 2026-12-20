@@ -1,3 +1,4 @@
+import {SalesLedger} from './SalesLedger';
 import {usePreferences} from '../context/preferences';
 import {useEffect,useState,useRef} from 'react';
 import {supabase} from '../lib/supabase';
@@ -31,20 +32,32 @@ export function Sales() {
         rows.push(...data);
         if(data.length<500) break;
       }
-      if(active) setOrders(rows);
+      let offset=0;
+      while(active){
+        const {data,error}=await supabase.from('whatsapp_sales')
+          .select('bill_ref,amount,created_at,payment_status')
+          .order('created_at').order('bill_ref').range(offset,offset+499);
+        if(!active)return;
+        if(error){setError('WhatsApp sales unavailable. Retry / மீண்டும் முயற்சிக்கவும்');return}
+        for(const sale of data)rows.push({...sale,subtotal:sale.amount,delivery_charge:0});
+        if(data.length<500)break;
+        offset+=data.length;
+      }
+      if(active)setOrders(rows.sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)));
     }
     void load();
     return ()=>{active=false;};
   },[version]);
   const groups=new Map();
   for(const o of orders || []) {
+    if(o.payment_status==="Void")continue;
     const key=bucket(o.created_at,period);
     if(!groups.has(key)) groups.set(key,{date:key,count:0,paid:0,refunded:0,cancelled:0});
     const row=groups.get(key);
     row.count++;
     const paise=Math.round((Number(o.subtotal)+Number(o.delivery_charge))*100);
     if(o.status==='Cancelled') row.cancelled++;
-    if(o.payment_status==='Paid') row.paid+=paise;
+    if(o.payment_status==='Paid'&&o.status!=='Cancelled') row.paid+=paise;
     if(o.payment_status==='Refunded') row.refunded+=paise;
   }
   const rows=[...groups.values()].reverse();
@@ -61,8 +74,9 @@ export function Sales() {
     <div className="management-toolbar"><h2>{t('Sales reports','விற்பனை அறிக்கைகள்')}</h2>
       <button onClick={()=>{setError('');setOrders(null);setVersion(version+1);}}>{t('Refresh','புதுப்பி')}</button>
       <button disabled={!rows.length} onClick={download}>{t('Download Excel','எக்செல் பதிவிறக்கு')}</button></div>
+    {orders&&<SalesLedger orders={orders} money={money} bucket={bucket} refresh={()=>{setOrders(null);setError('');setVersion(v=>v+1)}}/>}
     <label>{t('Group by','கால அளவு')}<select value={period} onChange={e=>setPeriod(e.target.value)}>{['Daily','Weekly','Monthly'].map(p=><option key={p} value={p}>{t(p,({Daily:'தினசரி',Weekly:'வாராந்திர',Monthly:'மாதாந்திர'})[p])}</option>)}</select></label>
-    <p>{t('By order date in India. Weeks start Monday. Paid totals include delivery and exclude refunded orders.','இந்திய நேரப்படி ஆர்டர் தேதி. வாரம் திங்கட்கிழமை தொடங்கும். விநியோகக் கட்டணம் சேர்க்கப்படும். திருப்பிய தொகைகள் சேராது.')}</p>
+    <p>{t('By website order date or WhatsApp entry date in India. Weeks start Monday. Paid totals include delivery and exclude refunded orders.','இந்திய நேரப்படி ஆர்டர் அல்லது வாட்ஸ்அப் பதிவு தேதி. வாரம் திங்கட்கிழமை தொடங்கும். விநியோகக் கட்டணம் சேர்க்கப்படும். திருப்பிய தொகைகள் சேராது.')}</p>
     {error && <p role="alert">{error}</p>}
     {!orders && !error && <p>{t('Loading sales…','விற்பனை விவரங்கள் வருகின்றன…')}</p>}
     {orders?.length===0 && <p>{t('No orders yet.','ஆர்டர்கள் இல்லை.')}</p>}

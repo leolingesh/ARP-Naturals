@@ -37,14 +37,37 @@ export async function billImages({bill,customer,items,subtotal,tamil}){
   const start=510+name.length*56+address.length*52;
   const pages=[[]];
   let used=0;
-  for(const item of items){
-    const title=wrap(item.name,665,37,true);
-    const info=wrap([item.weight,money(item.price)+' × '+item.quantity].filter(Boolean).join('   ·   '),685,33);
+  // Only use same-origin thumbnails. A broken photo must never prevent billing.
+  async function thumbnail(item){
+    if(!item.image?.startsWith('/images/'))return null;
+    try{
+      const image=new Image();
+      image.crossOrigin='anonymous';
+      image.src=item.image;
+      await image.decode();
+      const tile=document.createElement('canvas');
+      tile.width=tile.height=112;
+      const side=Math.min(image.width,image.height);
+      tile.getContext('2d').drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,112,112);
+      return tile;
+    }catch{return null}
+  }
+  const tiles=[];
+  const deadline=Date.now()+2400;
+  for(let i=0;i<items.length&&Date.now()<deadline;i+=5){
+    tiles.push(...await Promise.race([
+      Promise.all(items.slice(i,i+5).map(thumbnail)),
+      new Promise(resolve=>setTimeout(()=>resolve(Array(5).fill(null)),deadline-Date.now()))
+    ]));
+  }
+  for(const [i,item] of items.entries()){
+    const title=wrap(item.name,526,37,true);
+    const info=wrap([item.weight,money(item.price)+' × '+item.quantity].filter(Boolean).join('   ·   '),535,33);
     const height=title.length*55+info.length*50+54;
     if(used && used+height>Math.max(1000,2200-start)){
       pages.push([]);used=0;
     }
-    pages.at(-1).push({title,info,height,amount:money(Math.round(item.price*100)*item.quantity/100)});
+    pages.at(-1).push({tile:tiles[i],i,title,info,height,amount:money(Math.round(item.price*100)*item.quantity/100)});
     used+=height;
   }
   const files=[];
@@ -82,14 +105,23 @@ export async function billImages({bill,customer,items,subtotal,tamil}){
     for(const line of name){label(line,94,y,40,700);y+=56}
     for(const line of address){label(line,94,y,34,400,muted);y+=52}
     box('#e6eee4',70,start-98,940,82);
-    label(t('PRODUCT   /   QTY','பொருள்   /   அளவு'),94,start-45,30,700);
+    label(t('PRODUCT   /   QTY','பொருள்   /   அளவு')+'   ·   '+items.reduce((n,it)=>n+Number(it.quantity),0),94,start-45,30,700);
     label(t('AMOUNT','தொகை'),986,start-45,30,700,green,true);
     y=start;
     for(const row of rows){
       let top=y+54;
+      ctx.save();
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(94,y+18,112,112,18);
+      else ctx.rect(94,y+18,112,112);
+      ctx.clip();
+      box('#e6eee4',94,y+18,112,112);
+      if(row.tile)ctx.drawImage(row.tile,94,y+18);
+      else label(String(row.i+1).padStart(2,'0'),126,y+89,38,700);
+      ctx.restore();
       label(row.amount,986,top,38,700,green,true,220);
-      for(const line of row.title){label(line,94,top,37,700);top+=55}
-      for(const line of row.info){label(line,94,top,33,400,muted);top+=50}
+      for(const line of row.title){label(line,228,top,37,700);top+=55}
+      for(const line of row.info){label(line,228,top,33,400,muted);top+=50}
       y+=row.height;
       box('#dadfd2',94,y-8,892,2);
     }

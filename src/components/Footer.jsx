@@ -1,3 +1,4 @@
+import Install from './Install';
 import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
 import { Heart, Phone, ShieldCheck, Sparkles, MessageCircle } from 'lucide-react';
@@ -90,6 +91,8 @@ export default function Footer() {
               <li><Link to="/refund-policy">{t("Returns & Refund Policy","திருப்பி அனுப்புதல் மற்றும் பணம் திரும்பப் பெறுதல்")}</Link></li>
               <li><Link to="/privacy-policy">{t("Privacy & Data Protection","தனியுரிமை மற்றும் தரவுப் பாதுகாப்பு")}</Link></li>
               <li><Link to="/terms">{t("Terms & Conditions","விதிமுறைகள்")}</Link></li>
+              <li><Link to="/gallery">{t("Gallery","படங்கள்")}</Link></li>
+              <Install/>
               <li><Link to="/contact#faqs">{t("Frequently Asked Questions","அடிக்கடி கேட்கப்படும் கேள்விகள்")}</Link></li>
             </ul>
           </div>

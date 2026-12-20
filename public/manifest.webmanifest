@@ -1,0 +1,10 @@
+{
+ "id":"/","name":"ARP Naturals","short_name":"ARP Naturals",
+ "start_url":"/","scope":"/","display":"standalone",
+ "background_color":"#faf7f2","theme_color":"#536B50",
+ "icons":[
+  {"src":"/arp-192.png","sizes":"192x192","type":"image/png"},
+  {"src":"/arp-512.png","sizes":"512x512","type":"image/png"}
+ ],
+ "shortcuts":[{"name":"Shop","url":"/shop"},{"name":"Gallery","url":"/gallery"}]
+}

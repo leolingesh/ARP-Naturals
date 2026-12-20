@@ -80,3 +80,10 @@
 .management-filters form { flex: 2 1 16rem; min-width: 0; }
 .management-filters input, .management-filters select { width: 100%; min-height: 44px; }
 .management-filters [role="alert"] { width: 100%; color: #923d2d; }
+.sale-book{margin:1rem 0;display:grid;gap:14px;min-width:0}
+.sale-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px}
+.sale-summary div{padding:18px;background:#eef4eb;border-radius:14px;color:#244838;overflow-wrap:anywhere}
+.sale-summary strong{display:block;font-size:1.35rem;margin-top:8px}
+.sale-book summary{cursor:pointer;padding:10px 0}
+.sale-book .management-filters{display:flex;align-items:end;flex-wrap:wrap}
+.sale-book label{min-width:0;flex:1 1 175px}

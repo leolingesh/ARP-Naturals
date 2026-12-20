@@ -4,6 +4,7 @@ export const origin = import.meta.env?.VITE_STORE_HOST === "arpnaturals.online"
 export const pages = {
   '/': 'Handmade soaps and herbal hair oil',
   '/shop': 'Shop and rate chart',
+  '/gallery': 'Product gallery',
   '/about': 'About',
   '/contact': 'Contact',
   '/shipping-policy': 'Shipping policy',

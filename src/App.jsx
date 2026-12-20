@@ -39,6 +39,7 @@ const ProductDetail = lazy(() => import('./pages/ProductDetail'));
 const Bill = lazy(() => import('./pages/Bill'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 
+const Gallery = lazy(() => import('./pages/Gallery'));
 const About = lazy(() => import('./pages/About'));
 
 const Contact = lazy(() => import('./pages/Contact'));
@@ -67,7 +68,7 @@ function ScrollToTop() {
     const initial = document.querySelector('link[rel="canonical"]');
     if (!ready && pathname.startsWith('/product/') && initial?.href === storeOrigin + pathname) return;
     const product=products.find(item=>pathname==='/product/'+item.id);
-    const names={'/':'கைவினை சோப்புகள் மற்றும் மூலிகைத் தலை எண்ணெய்','/shop':'விலைப்பட்டியல்','/about':'எங்களைப் பற்றி','/contact':'தொடர்பு','/shipping-policy':'விநியோகம்','/refund-policy':'ரத்து மற்றும் பணத்தைத் திரும்பப் பெறுதல்','/privacy-policy':'தனியுரிமை','/terms':'விதிகள்'};
+    const names={'/':'கைவினை சோப்புகள் மற்றும் மூலிகைத் தலை எண்ணெய்','/shop':'விலைப்பட்டியல்','/gallery':'படத்தொகுப்பு','/about':'எங்களைப் பற்றி','/contact':'தொடர்பு','/shipping-policy':'விநியோகம்','/refund-policy':'ரத்து மற்றும் பணத்தைத் திரும்பப் பெறுதல்','/privacy-policy':'தனியுரிமை','/terms':'விதிகள்'};
     const title=tamil?(product?tamilProduct(product).name:names[pathname]):product?.name || pages[pathname];
     document.title=title ? title+" | ARP Naturals" : "ARP Naturals";
     const canonical=initial || document.createElement('link');
@@ -111,6 +112,7 @@ export default function App() {
                   <Route path="/cart" element={<CatalogSection><CartPage /></CatalogSection>} />
                   <Route path="/account" element={<Account />} />
                   <Route path="/checkout" element={<CatalogSection><Bill /></CatalogSection>} />
+                  <Route path="/gallery" element={<CatalogSection><Gallery /></CatalogSection>} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
 

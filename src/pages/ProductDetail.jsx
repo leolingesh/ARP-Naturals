@@ -1,3 +1,4 @@
+import PhotoViewer from '../components/PhotoViewer';
 import {tamilProduct,label} from '../data/tamil';
 import Reviews from '../components/Reviews';
 import {usePreferences} from '../context/preferences';
@@ -5,7 +6,7 @@ import { useCatalog } from '../context/useCatalog';
 import { useState, useRef, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  ShoppingBag,
+  ZoomIn, ShoppingBag,
   Sparkles,
   Check,
   Plus,
@@ -36,6 +37,7 @@ export default function ProductDetail() {
   // Key per-product interactive state by `id` so switching sizes/products resets synchronously
   const [qtyState, setQtyState] = useState({ productId: id, value: 1 });
   const [tabState, setTabState] = useState({ productId: id, value: 'ingredients' });
+  const [viewer,setViewer]=useState(false);
   const [imageState, setImageState] = useState({ productId: id, index: 0 });
   const [justAdded, setJustAdded] = useState(false);
   const addedTimerRef = useRef(null);
@@ -145,7 +147,9 @@ export default function ProductDetail() {
             {/* Left: Product Image Showcase */}
             <div className="product-gallery-column">
               <AnimatedContent distance={20} duration={0.65}>
+                {viewer && <PhotoViewer photos={galleryImages.map(src=>({name:product.name,src}))} start={galleryImages[selectedImageIdx]?selectedImageIdx:0} onClose={()=>setViewer(false)}/>}
                 <div className="product-main-image-wrap">
+                  <button className="product-enlarge" aria-label={t("Zoom in","பெரிதாக்கு")} onClick={()=>setViewer(true)}><ZoomIn/></button>
                   <img
                     src={activeSrc}
                     alt={product.name}

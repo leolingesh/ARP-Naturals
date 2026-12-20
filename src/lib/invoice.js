@@ -90,7 +90,7 @@ export function createInvoice({orderRef,orderDate,customer,fullAddress,items,sub
     doc.setDrawColor('#dbe4d8').line(17,y,193,y);y+=8;
   }
   room(40);
-  text('Subtotal',17,y);text(money(subtotal),193,y,10,true,ink,'right');y+=9;
+  text('Subtotal ('+items.reduce((sum,item)=>sum+Number(item.quantity),0)+' units)',17,y);text(money(subtotal),193,y,10,true,ink,'right');y+=9;
   text('Delivery charge',17,y);text(charge(fee),193,y,10,false,ink,'right');y+=13;
   doc.setFillColor(ink).roundedRect(14,y-9,182,14,2,2,'F');
   text('Order total',17,y,12,true,'#ffffff');

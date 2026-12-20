@@ -33,3 +33,9 @@
 .guest-bill .chat-order .share-image {line-height:1.6;text-align:center;min-width:0}
 .guest-bill .share-image svg {flex-shrink:0}
 .guest-bill .share-image:disabled {opacity:.65;cursor:wait}
+.bill-brand,.bill-product{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bill-brand{justify-content:center;background:#183f31;color:#fffdf6;padding:15px;border-radius:12px}
+.bill-brand h1{font-size:clamp(1.1rem,5vw,1.8rem)}
+.bill-brand img,.bill-product img{object-fit:cover;border-radius:10px;flex:none}
+.bill-brand img{border-radius:50%;background:#fffdf6}
+.bill-sum{background:#183f31;color:#ffebbd;padding:12px 14px;margin-top:10px;border-radius:10px}

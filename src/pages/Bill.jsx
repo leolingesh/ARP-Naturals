@@ -34,7 +34,7 @@ function Preview({products,subtotal}){
     <button className="store-action" type="button" onClick={()=>setEditing(true)}>{t('Edit details','விவரங்களைத் திருத்து')}</button>
     <div className="bill-slot"/>
     <article className="bill-paper">
-      <h1>ARP Naturals</h1>
+      <div className="bill-brand"><img src="/images/brand/emblem-small.webp" width="58" height="58" alt=""/><h1>ARP Naturals</h1></div>
       <strong>{t('Order bill','ஆர்டர் பில்')}</strong>
       <div className="bill-line"><span>{bill.orderRef}</span><span>{bill.orderDate}</span></div>
       <div className="bill-destination">
@@ -42,13 +42,14 @@ function Preview({products,subtotal}){
         {customer.address} – {customer.pincode}
       </div>
       <ol>{items.map(item=><li key={item.id}>
-        <b>{item.name}</b>
+        <div className="bill-product">{item.image&&<img src={item.image} width="50" height="50" alt="" onError={e=>{e.currentTarget.hidden=true}}/>}<b>{item.name}</b></div>
         <div className="bill-line">
           <span>{item.weight} · ₹{Number(item.price).toFixed(2)} × {item.quantity}</span>
           <strong>₹{(Math.round(item.price*100)*item.quantity/100).toFixed(2)}</strong>
         </div>
       </li>)}</ol>
-      <div className="bill-line"><b>{t('Subtotal','பொருட்களின் விலை')}</b><b>₹{subtotal.toFixed(2)}</b></div>
+      <div className="bill-line"><span>{t('Total units','மொத்த எண்ணிக்கை')}</span><strong>{items.reduce((n,item)=>n+Number(item.quantity),0)}</strong></div>
+      <div className="bill-line bill-sum"><b>{t('Subtotal' ,'பொருட்களின் விலை')}</b><b>₹{subtotal.toFixed(2)}</b></div>
       <p>{t('Awaiting shop confirmation. Delivery is extra.','கடை உறுதி செய்ய வேண்டும். விநியோகக் கட்டணம் தனி.')}</p>
     </article>
     <WhatsAppOrder key={String(tamil)} items={items} bill={bill} customer={customer} subtotal={subtotal}/>
