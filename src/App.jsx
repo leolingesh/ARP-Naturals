@@ -10,7 +10,7 @@ import ShopTools from './components/ShopTools';
 import { AuthProvider } from './context/AuthContext';
 import { CatalogProvider } from './context/Catalog';
 
-import { BrowserRouter as Router, Routes, Route, Navigate, Link, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { CartProvider } from './context/CartContext';
 import SampleNoticeBanner from './components/SampleNoticeBanner';
@@ -36,6 +36,7 @@ function Overlays(){
 const Account = lazy(() => import('./pages/Account'));
 const Shop = lazy(() => import('./pages/Shop'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const Bill = lazy(() => import('./pages/Bill'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 
 const About = lazy(() => import('./pages/About'));
@@ -109,7 +110,7 @@ export default function App() {
                   <Route path="/product/:id" element={<CatalogSection><ProductDetail /></CatalogSection>} />
                   <Route path="/cart" element={<CatalogSection><CartPage /></CatalogSection>} />
                   <Route path="/account" element={<Account />} />
-                  <Route path="/checkout" element={<Navigate replace to="/cart" />} />
+                  <Route path="/checkout" element={<CatalogSection><Bill /></CatalogSection>} />
                   <Route path="/about" element={<About />} />
                   <Route path="/contact" element={<Contact />} />
 

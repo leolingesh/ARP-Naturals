@@ -1,6 +1,6 @@
 # ARP Naturals
 
-Customers add products to their bag and send a WhatsApp draft to the shop. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
+Customers review an itemized bill before sending it in WhatsApp. Each preview has a local reference, with PDF sharing on supported devices and a download option. The reference does not reserve stock or prove payment. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
 
 ## Run locally
 

@@ -1,4 +1,3 @@
-import WhatsAppOrder from '../components/WhatsAppOrder';
 import {tamilProduct} from '../data/tamil';
 import DeliveryEstimate from '../components/DeliveryEstimate';
 import {usePreferences} from '../context/preferences';
@@ -171,7 +170,9 @@ export default function CartPage() {
               </div>
 
               <p className="tax-inclusive-note">{t('The shop confirms stock and delivery on WhatsApp.','இருப்பையும் விநியோகக் கட்டணத்தையும் கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.')}</p>
-              <WhatsAppOrder items={cartItems}/>
+              <Link to="/checkout" className="btn btn-primary checkout-btn">
+                  {t('View bill & order on WhatsApp','பில் பார்த்து வாட்ஸ்அப்பில் அனுப்புக')}
+                </Link>
               <DeliveryEstimate items={cartItems}/>
             </div>
           </div>

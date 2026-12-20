@@ -144,3 +144,4 @@ html[lang=ta] .receipt-body * {letter-spacing:normal;overflow-wrap:anywhere}
   .cart-page .cart-layout-grid {gap:20px}
   .cart-page .cart-page-header {margin-bottom:16px}
 }
+.cart-page .checkout-btn,.cart-drawer .drawer-btn {white-space:normal;line-height:1.6;text-align:center;letter-spacing:normal;padding-inline:12px}

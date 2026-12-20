@@ -2,7 +2,11 @@ import {jsPDF} from 'jspdf';
 import {DISPLAY_WHATSAPP_NUMBER} from '../config/whatsapp';
 
 // Keep Latin text searchable. Shape Tamil and other Unicode runs with the browser.
-export function saveInvoice({orderRef,orderDate,customer,fullAddress,items,subtotal,fee,total,payment,status,pdfFilename}){
+export function saveInvoice(data){
+  createInvoice(data).save(data.pdfFilename);
+}
+
+export function createInvoice({orderRef,orderDate,customer,fullAddress,items,subtotal,fee,total,payment,status,guest=false}){
   const doc=new jsPDF({format:'a4',unit:'mm',compress:true});
   const ink='#203e30', muted='#51685c', pale='#edf3ea';
   const money=value=>'Rs. '+Number(value).toFixed(2);
@@ -16,7 +20,7 @@ export function saveInvoice({orderRef,orderDate,customer,fullAddress,items,subto
     doc.setFillColor(ink).rect(0,0,210,32,'F');
     doc.setFont('times','bold').setFontSize(23).setTextColor('#ffffff').text('ARP Naturals',17,16);
     text('Handmade products   /   '+DISPLAY_WHATSAPP_NUMBER,17,24,9,false,'#eef4e8');
-    text('INVOICE',193,16,16,true,'#ffffff','right');
+    text(guest?'ORDER BILL':'INVOICE',193,16,16,true,'#ffffff','right');
     text(orderDate,193,24,9,false,'#eef4e8','right');
     text(orderRef,17,42,10,true);
     text('Order   /   '+status,193,42,10,true,ink,'right');
@@ -40,7 +44,7 @@ export function saveInvoice({orderRef,orderDate,customer,fullAddress,items,subto
     const canvas=document.createElement('canvas');
     canvas.width=width*10; canvas.height=60;
     const ctx=canvas.getContext('2d');
-    ctx.font='34px sans-serif';ctx.fillStyle=ink;
+    ctx.font='34px "Noto Sans Tamil", "Nirmala UI", sans-serif';ctx.fillStyle=ink;
     function draw(line){
       room(7,table);
       ctx.clearRect(0,0,canvas.width,60);
@@ -62,11 +66,15 @@ export function saveInvoice({orderRef,orderDate,customer,fullAddress,items,subto
     y+=12;
   }
   header();
+  if(guest){
+    text('Delivery and payment to be confirmed with the shop on WhatsApp.',17,y,10,false,muted);
+  } else {
   text('DELIVER TO',17,y,9,true,muted);
   text('PAYMENT  /  UPI',193,y,9,true,muted,'right');
   text(payment,193,y+8,13,true,ink,'right');
   y+=8;
   for(const value of [customer.name,customer.phone,customer.email,fullAddress])lines(value,122);
+  }
   y+=9;room(22);columns();
   for(const item of items){
     room(13,true);
@@ -91,5 +99,5 @@ export function saveInvoice({orderRef,orderDate,customer,fullAddress,items,subto
     text('Order summary only. Not a GST tax invoice.',17,289,8,false,muted);
     text(page+' / '+pages,193,286,9,false,muted,'right');
   }
-  doc.save(pdfFilename);
+  return doc;
 }

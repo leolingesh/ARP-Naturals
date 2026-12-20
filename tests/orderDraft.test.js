@@ -8,10 +8,10 @@ test('Orders use catalog details, integer paise and a single encoded chat messag
   const url=new URL(buildWhatsAppUrl(draft));
   assert.equal(url.origin,'https://wa.me');
   assert.equal(url.searchParams.get('text'),draft);
-  assert.match(draft,/A&B Soap 100g × 3 = ₹150.30/);
+  assert.match(draft,/A&B Soap 100g ₹50.10 × 3 = ₹150.30/);
   assert.match(draft,/₹350.30/);
   assert.doesNotMatch(draft,/private/);
 });
 test('Tamil draft asks the shop to confirm the total',()=>{
-  assert.match(orderDraft([{name:'சோப்பு',quantity:1,price:10}],true),/மொத்தத் தொகை/);
+  assert.match(orderDraft([{name:'சோப்பு',quantity:1,price:10}],true),/மொத்தம்/);
 });

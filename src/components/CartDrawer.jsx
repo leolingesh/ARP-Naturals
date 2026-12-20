@@ -1,4 +1,3 @@
-import WhatsAppOrder from './WhatsAppOrder';
 import {tamilProduct} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import useModalFocus from './useModalFocus';
@@ -164,7 +163,9 @@ export default function CartDrawer() {
             </p>
 
             <div className="drawer-cta-group">
-              <WhatsAppOrder items={cartItems} drawer/>
+              <Link to="/checkout" onClick={closeCart} className="btn btn-primary drawer-btn">
+                  {t('View bill & order on WhatsApp','பில் பார்த்து வாட்ஸ்அப்பில் அனுப்புக')}
+                </Link>
 
               <Link
                 to="/cart"
