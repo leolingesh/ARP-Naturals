@@ -37,7 +37,7 @@ if (launch) {
       root.inert = false
       launch.remove()
     }
-    const timeout = setTimeout(dismiss, 6800)
+    const timeout = setTimeout(dismiss, 3300)
     launch.addEventListener('animationend', e => {
       if (e.animationName === 'arp-exit') dismiss()
     })
