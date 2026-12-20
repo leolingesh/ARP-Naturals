@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {billPayload,pageName} from '../src/lib/orderDraft.js';
+import {copyBillImage,pageName} from '../src/lib/orderDraft.js';
 
-test('WhatsApp bill share only passes files, with no text, URL or title',()=>{
-  const files=[{name:'ARP-TEST.png',type:'image/png'}];
-  assert.deepEqual(billPayload(files),{files});
+test('Only a PNG reaches the clipboard and write failures propagate',async()=>{
+  const file=new Blob(['sample'],{type:'image/png'});
+  const Item=class {constructor(data){this.data=data}};
+  let writes=[];
+  await copyBillImage(file,{write:async items=>{writes=items}},Item);
+  assert.equal(writes.length,1);
+  assert.deepEqual(writes[0].data,{'image/png':file});
+  await assert.rejects(copyBillImage(file,{write:async()=>{throw Error('denied')}},Item),/denied/);
+  await assert.rejects(copyBillImage(new Blob(),{},Item),/PNG/);
 });
 test('Single images use the bill reference and longer orders have numbered pages',()=>{
   assert.equal(pageName('ARP-TEST',0,1),'ARP-TEST.png');

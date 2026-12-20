@@ -1,6 +1,6 @@
 # ARP Naturals
 
-Customers enter their name, mobile number, full delivery address and PIN code without signing in. Details stay in page memory until included in a locally generated PNG or PDF. Customers review an itemized bill before sending it in WhatsApp. Each preview has a local reference, with PDF sharing on supported devices and a download option. The reference does not reserve stock or prove payment. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
+Customers enter their name, mobile number, full delivery address and PIN code without signing in. Details stay in page memory until included in a locally generated PNG or PDF. Customers review an itemized bill before sending it in WhatsApp. Each preview has a local reference, with a tap to copy the PNG and open the shop chat. Paste and send in WhatsApp, or download and attach the PNG or PDF. The reference does not reserve stock or prove payment. The shop confirms availability, shipping and payment directly in the chat. No customer login or on-site payment is needed.
 
 ## Run locally
 

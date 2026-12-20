@@ -1,6 +1,7 @@
-// The OS share sheet must receive files only. No contact details in captions or links.
-export function billPayload(files){
-  return {files};
+// Copy only on an explicit tap. The shop URL never contains customer data.
+export async function copyBillImage(file,clipboard,Item){
+  if(file?.type!=='image/png')throw new TypeError('Expected a PNG bill');
+  await clipboard.write([new Item({'image/png':file})]);
 }
 
 export function pageName(ref,index,count){

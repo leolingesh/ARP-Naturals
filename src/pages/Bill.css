@@ -30,3 +30,6 @@
 .guest-bill .chat-order .share-image:hover {background:#153b2a}
 .guest-bill .save-image,.guest-bill .shop-chat {display:flex;align-items:center;justify-content:center;gap:.45rem;flex-wrap:wrap;font:inherit;min-height:44px}
 .guest-bill .shop-chat {border:1px solid #819b88;border-radius:10px;font-size:.9rem;padding:8px}
+.guest-bill .chat-order .share-image {line-height:1.6;text-align:center;min-width:0}
+.guest-bill .share-image svg {flex-shrink:0}
+.guest-bill .share-image:disabled {opacity:.65;cursor:wait}
