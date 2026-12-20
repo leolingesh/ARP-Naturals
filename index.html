@@ -8,7 +8,7 @@
         #arp-launch.opening{
           position:fixed;inset:0;z-index:2147483646;overflow:hidden;display:grid;place-items:center;
           background:radial-gradient(ellipse at 49% 40%,#285944 0%,#103b31 55%,#082a24);
-          color:#fff6de;text-align:center;animation:arp-exit .3s ease-in-out 2.7s forwards;
+          color:#fff6de;text-align:center;animation:arp-exit .85s cubic-bezier(.55,0,.22,1) 2.15s forwards;
         }
         #arp-launch .sprig{pointer-events:none;position:absolute;top:-2%;left:-3%;width:min(72vw,38vh);opacity:.55}
         #arp-launch .end{top:auto;left:auto;bottom:-2%;right:-3%;transform:rotate(180deg)}
@@ -35,10 +35,36 @@
         .launch-line{animation:arp-arrive .62s .72s both}
         #arp-launch .sprig{animation:arp-leaves 2.7s ease-out both}
       }
+      /* Cut a soft circular opening in the intro without clipping the store or its fixed navigation. */
+      @media (prefers-reduced-motion:no-preference){
+        @supports (mask-composite:exclude){
+          #arp-launch.opening{
+            mask-image:radial-gradient(closest-side,#000 94%,transparent 100%),linear-gradient(#000,#000);
+            mask-size:0 0,100% 100%;
+            mask-position:center;
+            mask-repeat:no-repeat;
+            mask-composite:exclude;
+          }
+          #arp-launch.opening::after{
+            content:"";position:absolute;pointer-events:none;
+            width:152vmax;height:152vmax;border-radius:50%;
+            background:radial-gradient(closest-side,transparent 94%,#f2ce8270 96%,#ffe8a8 96.5%,transparent 97%);
+            animation:arp-ring .85s cubic-bezier(.55,0,.22,1) 2.15s both;
+          }
+          #arp-launch.opening .launch-lockup{
+            animation:arp-arrive .7s ease-out both,arp-lift .42s ease-in 1.98s forwards;
+          }
+        }
+      }
+      @keyframes arp-ring{from{transform:scale(0)}to{transform:scale(1)}}
+      @keyframes arp-lift{to{opacity:0;transform:scale(1.08)}}
       @keyframes arp-glow{0%{scale:.93}65%{scale:1.04;filter:brightness(1.09)}100%{scale:1}}
       @keyframes arp-leaves{from{opacity:0;scale:1.2}to{opacity:.55;scale:1}}
       @keyframes arp-arrive{from{opacity:.3;transform:translateY(9px) scale(.97)}to{opacity:1;transform:none}}
-      @keyframes arp-exit{to{opacity:0;visibility:hidden;pointer-events:none}}
+      @keyframes arp-exit{
+        from{mask-size:0 0,100% 100%;opacity:1}
+        to{mask-size:152vmax 152vmax,100% 100%;opacity:0;visibility:hidden;pointer-events:none}
+      }
       @media (prefers-reduced-motion:reduce){
         #arp-launch .launch-lockup,#arp-launch .launch-flourish{animation:none}
         #arp-launch.opening{animation-duration:1ms;animation-delay:2.999s}
