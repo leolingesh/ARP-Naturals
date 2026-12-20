@@ -2,7 +2,7 @@ import {useCatalog} from '../context/useCatalog';
 import {usePreferences} from '../context/preferences';
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { ShoppingBag, Search, Menu, X, UserRound, Sparkles } from 'lucide-react';
+import { ShoppingBag, Search, Menu, X, Sparkles } from 'lucide-react';
 import { useCart } from '../context/useCart';
 import Magnet from './reactbits/Magnet';
 
@@ -86,9 +86,6 @@ export default function Navbar() {
 
         {/* Right utility actions */}
         <div className="nav-actions">
-          <Link to="/account" className="action-btn" onClick={closeMobileMenu} aria-label={t("Account","கணக்கு")} title={t("Account","கணக்கு")}>
-            <UserRound size={20} />
-          </Link>
           <Magnet strength={8}>
             <button
               type="button"

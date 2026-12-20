@@ -1,8 +1,9 @@
+import WhatsAppOrder from '../components/WhatsAppOrder';
 import {tamilProduct} from '../data/tamil';
 import DeliveryEstimate from '../components/DeliveryEstimate';
 import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
-import { Trash2, Plus, Minus, ArrowLeft, ArrowRight, ShoppingBag, ShieldCheck, Sparkles, Heart } from 'lucide-react';
+import { Trash2, Plus, Minus, ArrowLeft, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/useCart';
 import BlurText from '../components/reactbits/BlurText';
 import ShinyText from '../components/reactbits/ShinyText';
@@ -64,15 +65,6 @@ export default function CartPage() {
             <Trash2 size={15} />
             <span>{t('Clear Bag','பையை காலி செய்க')}</span>
           </button>
-        </div>
-
-        {/* Delivery Policy Banner */}
-        <div className="cart-shipping-banner">
-          <div className="shipping-text-row">
-            <span>
-              <Sparkles size={16} /> {t('Delivery ₹50–₹60 per kg, based on packed weight.','பார்சல் எடைக்கு ஏற்ப கிலோவுக்கு ₹50–₹60.')}
-            </span>
-          </div>
         </div>
 
         {/* Cart Layout: Left Table & Right Summary */}
@@ -151,7 +143,7 @@ export default function CartPage() {
                       onClick={() => removeFromCart(item.id)}
                       className="desktop-remove-btn"
                       title={t("Remove item","பொருளை நீக்கு")}
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={t(`Remove ${item.name}`,tamilProduct(item).name+" நீக்கு")}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -163,7 +155,7 @@ export default function CartPage() {
             <div className="continue-shopping-row">
               <Link to="/shop" className="continue-link">
                 <ArrowLeft size={16} />
-                <span>{t("Continue Shopping Soaps","மேலும் பொருட்களைப் பார்")}</span>
+                <span>{t("Continue shopping","மேலும் பொருட்களைப் பார்")}</span>
               </Link>
             </div>
           </div>
@@ -178,53 +170,9 @@ export default function CartPage() {
                 <span className="summary-val bold-text">₹{subtotal}</span>
               </div>
 
-              <div className="summary-row">
-                <span>{t('Delivery Charge','விநியோகக் கட்டணம்')}</span>
-                <span className="summary-val" style={{ color: '#536B50', fontWeight: 600 }}>
-                  {t('To be confirmed by shop','கடை உறுதி செய்யும்')}
-                </span>
-              </div>
-
-              <div className="summary-row">
-                <span>{t("Packaging","பொதி")}</span>
-                <span className="summary-val free-tag">{t("Complimentary Seed Paper","இலவச விதைக் காகிதம்")}</span>
-              </div>
-
+              <p className="tax-inclusive-note">{t('The shop confirms stock and delivery on WhatsApp.','இருப்பையும் விநியோகக் கட்டணத்தையும் கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.')}</p>
+              <WhatsAppOrder items={cartItems}/>
               <DeliveryEstimate items={cartItems}/>
-              <div className="summary-divider"></div>
-
-              <div className="summary-row grand-total-row">
-                <span>{t('Final Payable Amount','செலுத்த வேண்டிய தொகை')}</span>
-                <span className="grand-total-val pending-note">
-                  {t('To be confirmed by shop','கடை உறுதி செய்யும்')}
-                </span>
-              </div>
-              <p className="tax-inclusive-note">
-                {t("* Check My orders for the confirmed total before paying.","* பணம் செலுத்தும் முன் ‘என் ஆர்டர்கள்’ பகுதியில் இறுதித் தொகையைப் பாருங்கள்.")}
-              </p>
-
-              {/* Checkout CTA */}
-              <Magnet strength={12} style={{ width: '100%' }}>
-                <Link
-                  to="/checkout"
-                  className="btn btn-primary checkout-btn"
-                  style={{ marginTop: 16, width: '100%' }}
-                >
-                  <span>{t('Proceed to Checkout','ஆர்டர் செய்ய')}</span>
-                  <ArrowRight size={16} />
-                </Link>
-              </Magnet>
-
-              <div className="summary-perks">
-                <div className="perk-item">
-                  <ShieldCheck size={16} />
-                  <span>{t("Plastic-Free Wildflower Seed Paper Wrapping","பிளாஸ்டிக் இல்லாத மலர் விதைக் காகிதப் பொதி")}</span>
-                </div>
-                <div className="perk-item">
-                  <Heart size={16} />
-                  <span>{t("Cured for 6 Full Weeks for Extended Bar Life","நீண்ட நாள் பயன்பாட்டிற்காக ஆறு வாரங்கள் உலர்த்தப்பட்டது")}</span>
-                </div>
-              </div>
             </div>
           </div>
         </div>

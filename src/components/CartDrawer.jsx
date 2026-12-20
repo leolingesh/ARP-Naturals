@@ -1,10 +1,10 @@
+import WhatsAppOrder from './WhatsAppOrder';
 import {tamilProduct} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import useModalFocus from './useModalFocus';
 import { Link } from 'react-router-dom';
-import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { X, Plus, Minus, Trash2, ShoppingBag, ShieldCheck, Sparkles } from 'lucide-react';
 import { useCart } from '../context/useCart';
-import Magnet from './reactbits/Magnet';
 
 export default function CartDrawer() {
   const {t}=usePreferences();
@@ -107,7 +107,7 @@ export default function CartDrawer() {
                         type="button"
                         onClick={() => removeFromCart(item.id)}
                         className="item-remove-btn"
-                        aria-label={`Remove ${item.name} from bag`}
+                        aria-label={t(`Remove ${item.name} from bag`,tamilProduct(item).name+" நீக்கு")}
                       >
                         <Trash2 size={16} />
                       </button>
@@ -160,21 +160,11 @@ export default function CartDrawer() {
               <span style={{ fontSize: '0.85rem', color: '#536B50', fontWeight: 600 }}>{t('To be confirmed','உறுதிப்படுத்தப்படும்')}</span>
             </div>
             <p className="subtotal-note">
-              {t("The shop confirms the final charge after weighing the parcel.","பார்சலை எடை பார்த்த பிறகு கடை இறுதிக் கட்டணத்தை உறுதி செய்யும்.")}
+              {t("Tap Send in WhatsApp. Confirm delivery and payment with the shop.","வாட்ஸ்அப்பில் அனுப்பி, கடையுடன் விநியோகத்தையும் பணம் செலுத்தும் முறையையும் உறுதி செய்யுங்கள்.")}
             </p>
 
             <div className="drawer-cta-group">
-              <Magnet strength={10} style={{ width: '100%' }}>
-                <Link
-                  to="/checkout"
-                  onClick={closeCart}
-                  className="btn btn-primary drawer-btn"
-                  style={{ width: '100%' }}
-                >
-                  <span>{t('Proceed to Checkout','ஆர்டர் செய்ய')}</span>
-                  <ArrowRight size={16} />
-                </Link>
-              </Magnet>
+              <WhatsAppOrder items={cartItems} drawer/>
 
               <Link
                 to="/cart"

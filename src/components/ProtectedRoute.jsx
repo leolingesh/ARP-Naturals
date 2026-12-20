@@ -32,6 +32,6 @@ export default function ProtectedRoute({ children }) {
     return <Navigate to="/admin/login" state={{ from: location }} replace />;
   }
 
-  if (user.app_metadata?.store_role !== 'admin') return <Navigate to="/account" replace />;
+  if (user.app_metadata?.store_role !== 'admin') return <Navigate to="/admin/login" replace />;
   return children;
 }

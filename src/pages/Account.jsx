@@ -2,12 +2,12 @@ import {weakPassword} from '../lib/password';
 import {usePreferences} from '../context/preferences';
 import {AdminSecurity} from '../components/AccountSecurity';
 import {useState} from 'react';
-import {Link, Navigate, useSearchParams} from 'react-router-dom';
+import {Navigate} from 'react-router-dom';
 import {useAuth} from '../context/useAuth';
 import {supabase} from '../lib/supabase';
-import {ChevronDown, KeyRound, LogOut, Store} from 'lucide-react';
-import Access from '../components/Access';
-import OrderList from '../components/OrderList';
+import {ChevronDown, KeyRound} from 'lucide-react';
+import './Account.css';
+
 
 function SetStorePassword({reset}) {
   const {t}=usePreferences();
@@ -52,37 +52,14 @@ function SetStorePassword({reset}) {
   </details>;
 }
 
-export default function Account() {
-  const {t}=usePreferences();
+// Preserve the existing admin recovery URL, including older email links.
+export default function Account(){
   const {user,loading,signOut,recovery}=useAuth();
-  const [params]=useSearchParams();
-  const [message,setMessage]=useState('');
-  if(loading) return <p className="route-loading">{t("Loading account…","கணக்கு திறக்கிறது…")}</p>;
-  const checkout=params.get('next')==='checkout';
-  if (user) {
-    const isAdmin=user.app_metadata?.store_role==='admin';
-    const content=recovery ? <div className="section-container account-home">
-      <SetStorePassword reset/><button className="store-action" onClick={signOut}>{t("Cancel and sign out","ரத்து செய்து வெளியேறு")}</button>
-    </div> : checkout ? <Navigate to="/checkout" replace/> :
-    <div className="section-container account-home">
-      <header className="account-banner">
-        <div><h1>{t('My account','என் கணக்கு')}</h1><p>{user.email}</p></div>
-        <div className="account-actions">
-          {isAdmin && <Link to="/admin"><Store size={17}/> {t('Manage store','கடை நிர்வாகம்')}</Link>}
-          <button onClick={signOut}><LogOut size={16}/> {t('Sign out','வெளியேறு')}</button>
-        </div>
-      </header>
-      {user.user_metadata?.deliveryAddress && <details className="store-panel"><summary>{t('Saved address','சேமித்த முகவரி')}</summary>
-        <p>{String(user.user_metadata.deliveryAddress.address)} · {String(user.user_metadata.deliveryAddress.pincode)}</p>
-        <button className="store-action" onClick={async()=>{
-          const {error}=await supabase.auth.updateUser({data:{deliveryAddress:null}});
-          if(error) setMessage(error.message);
-        }}>{t("Remove saved address","சேமித்த முகவரியை நீக்கு")}</button><p role="status">{message}</p>
-      </details>}
-      <SetStorePassword key={user.id}/>
-      <OrderList key={user.id} userId={user.id}/>
-    </div>;
-    return isAdmin?<AdminSecurity>{content}</AdminSecurity>:content;
-  }
-  return <Access checkout={checkout}/>;
+  const {t}=usePreferences();
+  if(loading) return <p role="status">{t('Please wait…','காத்திருக்கவும்…')}</p>;
+  if(user?.app_metadata?.store_role!=='admin') return <Navigate to="/shop" replace/>;
+  return <AdminSecurity><div className="section-container account-home">
+    <SetStorePassword key={user.id} reset={recovery}/>
+    <button className="store-action" onClick={signOut}>{t('Sign out','வெளியேறு')}</button>
+  </div></AdminSecurity>;
 }

@@ -22,8 +22,6 @@ export default function Contact() {
   const [openFaq, setOpenFaq] = useState(0);
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
     subject: 'Rate Chart Soaps',
     message: ''
   });
@@ -165,8 +163,6 @@ export default function Contact() {
                         href={buildWhatsAppUrl([
                           `Hello Aruna, I have a question about ${formData.subject}.`,
                           formData.message.trim(),
-                          `From: ${formData.name.trim()}`,
-                          formData.phone.trim() && `Contact: ${formData.phone.trim()}`
                         ].filter(Boolean).join('\n'))}>
                         <MessageCircle size={16} /> {t("Continue to WhatsApp","வாட்ஸ்அப்பைத் திற")}
                       </a>
@@ -176,36 +172,6 @@ export default function Contact() {
                     </div>
                   ) : (
                     <form onSubmit={handleSubmit} className="contact-form">
-                      <div className="form-group">
-                        <label htmlFor="name" className="form-label">
-                          {t("Your Name","உங்கள் பெயர்")} <span className="req">*</span>
-                        </label>
-                        <input
-                          id="name"
-                          type="text"
-                          required
-                          value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                          placeholder={t("Enter your name","பெயரை உள்ளிடுங்கள்")}
-                          className="form-input"
-                        />
-                      </div>
-
-                      <div className="form-group">
-                        <label htmlFor="phone" className="form-label">
-                          {t("Your WhatsApp / Phone Number","வாட்ஸ்அப் அல்லது தொலைபேசி எண்")} <span className="req">*</span>
-                        </label>
-                        <input
-                          id="phone"
-                          type="tel"
-                          required
-                          value={formData.phone}
-                          onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                          placeholder={t("e.g. 9876543210","எ.கா. 9876543210")}
-                          className="form-input"
-                        />
-                      </div>
-
                       <div className="form-group">
                         <label htmlFor="subject" className="form-label">
                           {t("Product of Interest","விரும்பும் பொருள்")}

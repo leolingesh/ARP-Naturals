@@ -10,15 +10,15 @@ export default function TermsConditions() {
     </section>
     <section className="policy-section">
       <h2>{t("Order confirmation","ஆர்டர் உறுதி")}</h2>
-      <p>{t("Saving an order reserves stock. Check the receipt in My orders before submitting another order. The product subtotal excludes delivery until the shop confirms the charge.","சேமித்தவுடன் பொருட்கள் உங்களுக்காக ஒதுக்கப்படும். மீண்டும் ஆர்டர் செய்யும் முன் ‘என் ஆர்டர்கள்’ பகுதியில் ரசீதைப் பாருங்கள். கடை உறுதிப்படுத்தும் வரை பொருட்களின் மொத்தத்தில் விநியோகக் கட்டணம் சேராது.")}</p>
+      <p>{t("Sending your list is a request. Stock and the final price including delivery are confirmed by the shop on WhatsApp.", "பட்டியலை அனுப்புவது ஆர்டர் கோரிக்கை மட்டுமே. இருப்பையும் விநியோகம் உட்பட இறுதி விலையையும் கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Payment and support","பணம் மற்றும் உதவி")}</h2>
-      <p>{t("Verify the payee and total directly with the shop before paying by UPI. Pay once. If the bank debits your account but the bill still shows Pending, contact the shop with the reference before trying again. The shop checks payments manually.","UPI மூலம் செலுத்தும் முன் பெறுபவரையும் தொகையையும் கடையிடம் உறுதி செய்யுங்கள். ஒருமுறை மட்டும் செலுத்துங்கள். பணம் பிடித்தும் நிலுவையில் இருந்தால் மீண்டும் முயலும் முன் ஆர்டர் எண்ணுடன் கடையைத் தொடர்புகொள்ளுங்கள். கடை நேரடியாகச் சரிபார்க்கும்.")}</p>
+      <p>{t("Check the recipient and amount with the shop before paying. If money was debited, contact the shop before paying again. Never share a PIN or OTP.", "பெறுநரையும் தொகையையும் உறுதி செய்து பணம் செலுத்துங்கள். பணம் பிடித்திருந்தால் மீண்டும் செலுத்தும் முன் கடையைத் தொடர்புகொள்ளுங்கள். ரகசிய எண்ணைப் பகிர வேண்டாம்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Changes and delivery","மாற்றங்களும் விநியோகமும்")}</h2>
-      <p>{t("Check the delivery and cancellation guides before ordering. For changes to a saved order, contact the shop with your order reference.","ஆர்டர் செய்யும் முன் விநியோகம், ரத்து விதிகளைப் படியுங்கள். மாற்றங்களுக்கு ஆர்டர் எண்ணுடன் கடையைத் தொடர்புகொள்ளுங்கள்.")}</p>
+      <p>{t("Request changes in the same WhatsApp chat. Check the shipping and cancellation policies before ordering.", "மாற்றங்களுக்கு அதே வாட்ஸ்அப் உரையாடலில் தெரிவிக்கவும். ஆர்டர் செய்யும் முன் விநியோக மற்றும் ரத்து விதிகளைப் படிக்கவும்.")}</p>
     </section>
   </StoreGuide>;
 }

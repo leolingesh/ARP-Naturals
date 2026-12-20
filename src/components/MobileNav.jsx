@@ -1,4 +1,4 @@
-import {House,Store,Heart,ShoppingBag,UserRound} from 'lucide-react';
+import {House,Store,Heart,ShoppingBag,MessageCircle} from 'lucide-react';
 import {Link,useLocation} from 'react-router-dom';
 import {useCart} from '../context/useCart';
 import {usePreferences} from '../context/preferences';
@@ -15,7 +15,7 @@ export default function MobileNav(){
     ['/shop',Store,t('Shop','கடை')],
     ['/shop?saved=1',Heart,t('Saved','விருப்பம்'),wishlist.length],
     ['/cart',ShoppingBag,t('Bag','பை'),totalItems],
-    ['/account',UserRound,t('Account','கணக்கு')]
+    ['/contact',MessageCircle,t('Contact','தொடர்பு')]
   ];
   return <nav className="mobile-dock" aria-label={t('Shopping','ஷாப்பிங்')}>
     {links.map(([url,Icon,label,count])=><Link key={url} to={url} aria-current={active===url?'page':undefined}>

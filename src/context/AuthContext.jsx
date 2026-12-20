@@ -16,6 +16,7 @@ export function AuthProvider({children}){
   const [recovery,setRecovery]=useState(false);
   const [notice,setNotice]=useState('');
   useEffect(()=>{
+    forgetDrafts();
     if(!isSupabaseConfigured) return;
     const {data}=supabase.auth.onAuthStateChange((event,current)=>{
       if((event==='SIGNED_IN'||event==='PASSWORD_RECOVERY') && current?.user?.app_metadata?.store_role==='admin' && Date.now()-Date.parse(current.user.last_sign_in_at)<30000){
@@ -51,6 +52,13 @@ export function AuthProvider({children}){
       setNotice('Sign out failed. Reconnect and try again before leaving this device.');
     }
   },[]);
+  // Retire any legacy customer session without touching the owner session.
+  useEffect(()=>{
+    if(session?.user && session.user.app_metadata?.store_role!=='admin'){
+      const timer=setTimeout(()=>void signOut(),0);
+      return ()=>clearTimeout(timer);
+    }
+  },[session,signOut]);
   const adminId=session?.user?.app_metadata?.store_role==='admin'?session.user.id:null;
   useEffect(()=>{
     if(!adminId) return;

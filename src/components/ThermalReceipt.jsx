@@ -344,7 +344,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
               {t("Check the prefilled order in your chat with","வாட்ஸ்அப்பில் தயாரான செய்தியையும் கடை எண்ணையும் சரிபாருங்கள்")} <strong>{DISPLAY_WHATSAPP_NUMBER}</strong> {t("(R. A. Aruna). Please tap"," (ஆர். ஏ. அருணா). பிறகு")} <strong>{t("Send","அனுப்பு")}</strong> {t("inside WhatsApp to deliver your order.","என்பதை அழுத்துங்கள்.")}
             </p>
             <p className="instruction-sub">
-              {t("Your order is saved in My orders. Check My orders for updated payment and delivery details.","‘என் ஆர்டர்கள்’ பகுதியில் ஆர்டர் சேமிக்கப்பட்டது. பணம் மற்றும் விநியோக நிலையை அங்கே பார்க்கலாம்.")}
+              {t("Confirm payment and delivery with the shop on WhatsApp.","வாட்ஸ்அப்பில் பணம் மற்றும் விநியோக விவரங்களை உறுதி செய்யுங்கள்.")}
             </p>
           </div>
         </div>
@@ -576,7 +576,7 @@ export default function ThermalReceipt({ order, onEditOrder, onStartNewOrder }) 
                     * <strong>{t("Notice:","குறிப்பு")}</strong> {t("This order summary receipt is generated for customer review and is NOT a GST tax invoice.","இது வாடிக்கையாளர் சரிபார்ப்புக்கான ஆர்டர் சுருக்கம். GST வரி ரசீது அல்ல.")}
                   </p>
                   <p className="disclaimer-text">
-                    {t("* Delivery is estimated at ₹50–₹60/kg. Check My orders for your confirmed total and UPI payment.","* கிலோவுக்கு சுமார் ₹50–₹60. இறுதித் தொகைக்கும் UPI மூலம் செலுத்தவும் ‘என் ஆர்டர்கள்’ பகுதியைப் பாருங்கள்.")}
+                    {t("Confirm the final total with the shop on WhatsApp.","மொத்தத் தொகையை வாட்ஸ்அப்பில் உறுதி செய்யுங்கள்.")}
                   </p>
                   <p className="signoff-text">{t("Pure • Natural • Handmade • With Love","தூய்மை • இயற்கை • கைவினை • அன்புடன்")}</p>
                   <p className="biz-signoff">{t("Thanks & Regards,","நன்றியுடன்")} {t(BUSINESS_DETAILS.owner || 'R. A. Aruna','ஆர். ஏ. அருணா')}</p>

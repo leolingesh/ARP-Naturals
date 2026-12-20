@@ -1,6 +1,6 @@
 import {tamilProduct,label} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
-import {Sales,OrderAlert} from '../components/Sales';
+import {Sales} from '../components/Sales';
 import {useState} from 'react';
 import {ClipboardList, Package, LogOut, Plus, Pencil} from 'lucide-react';
 import './AdminDashboard.css';
@@ -74,7 +74,7 @@ export default function AdminDashboard() {
   const {user,signOut}=useAuth();
   const {products,refresh}=useCatalog();
   const [editing,setEditing]=useState(null);
-  const [tab,setTab]=useState('orders');
+  const [tab,setTab]=useState('products');
   const [notice,setNotice]=useState('');
   const [search,setSearch]=useState('');
   const [stockFilter,setStockFilter]=useState('all');
@@ -94,11 +94,11 @@ export default function AdminDashboard() {
       <button onClick={signOut}><LogOut size={16}/> {t('Sign out · வெளியேறு','வெளியேறு')}</button>
     </header>
     <nav className="management-nav" aria-label="Store management">
-      <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> {t('Orders','ஆர்டர்கள்')}</button>
+      <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> {t('Past orders','பழைய ஆர்டர்கள்')}</button>
       <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products and stock','பொருட்கள் மற்றும் இருப்பு')}</button>
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>{t('Sales','விற்பனை')}</button>
-      <OrderAlert/>
     </nav>
+    <p>{t('Confirm new orders and payments in WhatsApp. Update stock here after each sale. Reports only include past website orders.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். ஒவ்வொரு விற்பனைக்குப் பிறகும் இங்கே இருப்பை மாற்றுங்கள். அறிக்கையில் பழைய இணையதள ஆர்டர்கள் மட்டுமே இருக்கும்.')}</p>
     {(low>0 || out>0 || missing>0) && <div className="stock-alerts">
       <button onClick={()=>{setTab('products');setSearch('');setStockFilter('low');}}>{low} {t('low stock','இருப்பு குறைவு')}</button>
       {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setStockFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}

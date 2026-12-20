@@ -6,7 +6,7 @@ export default function RefundPolicy() {
   return <StoreGuide title={t("Cancellations & refunds","ரத்தும் பணத்தைத் திரும்பப் பெறுதலும்")}>
     <section className="policy-section">
       <h2>{t("Cancel a new order","புதிய ஆர்டரை ரத்து செய்ய")}</h2>
-      <p>{t("Open My orders and select Cancel order while the order is new, unpaid and awaiting a delivery quote. If the button is unavailable, contact the shop promptly with your order reference.","ஆர்டர் புதியதாகவும் பணம் செலுத்தாமலும் விநியோகக் கட்டணம் இன்னும் சேர்க்கப்படாமலும் இருந்தால் ‘என் ஆர்டர்கள்’ பகுதியில் ‘ஆர்டரை ரத்து செய்’ என்பதைத் தேர்வு செய்யுங்கள். அந்த வசதி இல்லாவிட்டால் ஆர்டர் எண்ணுடன் உடனே கடையைத் தொடர்புகொள்ளுங்கள்.")}</p>
+      <p>{t("To request cancellation, reply to your order in WhatsApp as soon as possible. Wait for confirmation from the shop.", "ரத்து செய்ய உடனே வாட்ஸ்அப்பில் உங்கள் ஆர்டருக்குப் பதில் அனுப்புங்கள். கடையின் உறுதிப்படுத்தலுக்குக் காத்திருங்கள்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Wrong, damaged or missing items","தவறான, சேதமான அல்லது விடுபட்ட பொருட்கள்")}</h2>

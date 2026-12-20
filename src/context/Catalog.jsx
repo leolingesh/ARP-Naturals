@@ -43,7 +43,7 @@ export function CatalogProvider({children}) {
       controller.abort();
       pending.current = null;
       setError(true);
-    }, 10000);
+    }, 20000);
     try {
       const {data,error} = await supabase.from('store_products').select('*')
         .order('id').abortSignal(controller.signal);
