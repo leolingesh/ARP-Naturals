@@ -10,7 +10,7 @@ export default function TermsConditions() {
     </section>
     <section className="policy-section">
       <h2>{t("Order confirmation","ஆர்டர் உறுதி")}</h2>
-      <p>{t("Sending your list is a request. Stock and the final price including delivery are confirmed by the shop on WhatsApp.", "பட்டியலை அனுப்புவது ஆர்டர் கோரிக்கை மட்டுமே. இருப்பையும் விநியோகம் உட்பட இறுதி விலையையும் கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.")}</p>
+      <p>{t("Sending your list is a request. The final price including delivery is confirmed by the shop on WhatsApp.", "பட்டியலை அனுப்புவது ஆர்டர் கோரிக்கை மட்டுமே. விநியோகம் உட்பட இறுதி விலையை கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Payment and support","பணம் மற்றும் உதவி")}</h2>

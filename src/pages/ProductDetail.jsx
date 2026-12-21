@@ -74,7 +74,7 @@ export default function ProductDetail() {
     ? PRODUCTS.filter((p) => p.variantGroup === product.variantGroup)
     : [];
 
-  const quantity = Math.min(qtyState.productId === id ? qtyState.value : 1, Math.max(1, product.stock ?? 99));
+  const quantity = qtyState.productId === id ? qtyState.value : 1;
   const selectedImageIdx = imageState.productId === id ? imageState.index : 0;
   const rawTab = tabState.productId === id ? tabState.value : 'ingredients';
   const activeTab = isHairOil && rawTab === 'care' ? 'ingredients' : rawTab;
@@ -83,7 +83,7 @@ export default function ProductDetail() {
     setQtyState((prev) => {
       const base = prev.productId === id ? prev.value : 1;
       const nextVal = typeof updater === 'function' ? updater(base) : updater;
-      return { productId: id, value: Math.max(1, Math.min(99, product.stock ?? 99, nextVal)) };
+      return { productId: id, value: Math.max(1, nextVal) };
     });
   };
 
@@ -273,15 +273,8 @@ export default function ProductDetail() {
                   </div>
                 )}
 
-                {product.stock===0 && <div className="availability-note">
-                  <p>{t('Currently out of stock. Ask the shop when this item will be available.','தற்போது இருப்பு இல்லை. மீண்டும் எப்போது கிடைக்கும் எனக் கடையிடம் கேட்கலாம்.')}</p>
-                  <a className="store-action" target="_blank" rel="noopener noreferrer" href={buildWhatsAppUrl(
-                    t('Hello, when will '+product.name+' ('+product.weight+') be available?',
-                      'வணக்கம், '+product.name+' ('+product.weight+') எப்போது கிடைக்கும்?')
-                  )}>{t('Ask on WhatsApp','WhatsApp மூலம் கேட்கவும்')}</a>
-                </div>}
                 <div className="purchase-action-area">
-                  <div className="quantity-control-group" hidden={product.stock===0}>
+                  <div className="quantity-control-group">
                     <span className="quantity-label">{t('Quantity','அளவு')}</span>
                     <div className="quantity-stepper">
                       <button
@@ -296,8 +289,7 @@ export default function ProductDetail() {
                       <span className="qty-value">{quantity}</span>
                       <button
                         type="button"
-                        onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-                        disabled={quantity >= Math.min(99, product.stock ?? 99)}
+                        onClick={() => setQuantity((q) => q + 1)}
                         aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                         className="qty-btn"
                       >
@@ -310,10 +302,10 @@ export default function ProductDetail() {
                     <button
                       type="button"
                       className={`btn btn-primary add-to-bag-btn ${justAdded ? 'btn-added-state' : ''}`}
-                      disabled={product.stock === 0} onClick={handleAddToCart}
+                      onClick={handleAddToCart}
                     >
                       {justAdded ? <Check size={18} /> : <ShoppingBag size={18} />}
-                      <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : justAdded ? t('Added to Bag!','சேர்க்கப்பட்டது') : `${t('Add to Cart','பையில் சேர்')} – ₹${(product.price * quantity).toFixed(2)}`}</span>
+                      <span>{justAdded ? t('Added to Bag!','சேர்க்கப்பட்டது') : `${t('Add to Cart','பையில் சேர்')} – ₹${(product.price * quantity).toFixed(2)}`}</span>
                     </button>
                   </Magnet>
                 </div>
@@ -321,7 +313,7 @@ export default function ProductDetail() {
 
               {/* Description */}
               <FadeContent blur={false} duration={0.6}>
-                {product.stock != null && <p>{product.stock} {t("units available","இருப்பில் உள்ளன")}</p>}
+
                 <p className="detail-description">{product.description}</p>
               </FadeContent>
 

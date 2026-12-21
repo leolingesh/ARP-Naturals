@@ -13,7 +13,7 @@ import {CATEGORIES} from '../data/products';
 import {DEFAULT_FALLBACK_IMAGE} from '../config/images';
 
 const needsPhoto=product=>!product.image || product.image===DEFAULT_FALLBACK_IMAGE;
-const empty={name:'',weight:'',category:CATEGORIES[1],price:'',stock:0,description:'',image:''};
+const empty={name:'',weight:'',category:CATEGORIES[1],price:'',description:'',image:''};
 function ProductEditor({product,onSaved}) {
   const {t}=usePreferences();
   const [fields,setFields]=useState(product || empty);
@@ -60,8 +60,8 @@ function ProductEditor({product,onSaved}) {
     finally {setBusy(false);}
   }
   return <form className="store-panel product-editor" onSubmit={save}><h3>{product?t('Edit product','பொருளைத் திருத்து'):t('Add product','பொருளைச் சேர்')}</h3>
-    {['name','weight','price','stock','image'].map(k=><label key={k}>{({name:t('Product name','பொருளின் பெயர்'),weight:t('Pack size','அளவு'),price:t('Unit price (₹)','விலை (₹)'),stock:t('Units in stock','இருப்பு எண்ணிக்கை'),image:t('Product photo URL or site path','படத்தின் இணைய முகவரி')})[k]}
-      <input {...field(k)} type={['price','stock'].includes(k)?'number':'text'} min={k==='price'?0.01:0} step={k==='price'?0.01:1} required={k!=='image'}/></label>)}
+    {['name','weight','price','image'].map(k=><label key={k}>{({name:t('Product name','பொருளின் பெயர்'),weight:t('Pack size','அளவு'),price:t('Unit price (₹)','விலை (₹)'),image:t('Product photo URL or site path','படத்தின் இணைய முகவரி')})[k]}
+      <input {...field(k)} type={k==='price'?'number':'text'} min={k==='price'?0.01:0} step={k==='price'?0.01:1} required={k!=='image'}/></label>)}
     <label>{t('Category','வகை')}<select {...field('category')}>{CATEGORIES.slice(1).map(c=><option key={c} value={c}>{t(c,label(c))}</option>)}</select></label>
     <label>{t('Upload product photo (5 MB max)','படத்தைப் பதிவேற்று (அதிகபட்சம் 5 எம்பி)')}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={photo}/>
       {fields.image && <img alt="Product preview" src={fields.image} width="90"/>}</label>
@@ -77,15 +77,11 @@ export default function AdminDashboard() {
   const [tab,setTab]=useState('products');
   const [notice,setNotice]=useState('');
   const [search,setSearch]=useState('');
-  const [stockFilter,setStockFilter]=useState('all');
-  const low=products.filter(p=>p.stock>0 && p.stock<=5).length;
-  const out=products.filter(p=>p.stock===0).length;
+  const [productFilter,setProductFilter]=useState('all');
   const missing=products.filter(needsPhoto).length;
   const visibleProducts=products.filter(product=>{
     const matchesName=[product.name,tamilProduct(product).name].some(name=>name.toLowerCase().includes(search.trim().toLowerCase()));
-    if (stockFilter==='photos') return matchesName && needsPhoto(product);
-    if (stockFilter==='out') return matchesName && product.stock===0;
-    if (stockFilter==='low') return matchesName && product.stock>0 && product.stock<=5;
+    if (productFilter==='photos') return matchesName && needsPhoto(product);
     return matchesName;
   });
   return <div className="section-container admin-workspace">
@@ -95,27 +91,25 @@ export default function AdminDashboard() {
     </header>
     <nav className="management-nav" aria-label="Store management">
       <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> {t('Past orders','பழைய ஆர்டர்கள்')}</button>
-      <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products and stock','பொருட்கள் மற்றும் இருப்பு')}</button>
+      <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products','பொருட்கள்')}</button>
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>{t('Sales','விற்பனை')}</button>
     </nav>
-    <p>{t('Confirm new orders and payments in WhatsApp. Update stock here after each sale. Record WhatsApp payments in Sales.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். ஒவ்வொரு விற்பனைக்குப் பிறகும் இங்கே இருப்பை மாற்றுங்கள். வாட்ஸ்அப் தொகையை விற்பனைப் பகுதியில் பதிவு செய்யுங்கள்.')}</p>
-    {(low>0 || out>0 || missing>0) && <div className="stock-alerts">
-      <button onClick={()=>{setTab('products');setSearch('');setStockFilter('low');}}>{low} {t('low stock','இருப்பு குறைவு')}</button>
-      {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setStockFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}
-      <button onClick={()=>{setTab('products');setSearch('');setStockFilter('out');}}>{out} {t('out of stock','இருப்பு இல்லை')}</button>
+    <p>{t('Confirm new orders and payments in WhatsApp. Record WhatsApp payments in Sales.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். வாட்ஸ்அப் தொகையை விற்பனைப் பகுதியில் பதிவு செய்யுங்கள்.')}</p>
+    {(missing>0) && <div className="stock-alerts">
+      {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setProductFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}
     </div>}
 
     {tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
-    <section className="store-panel"><div className="management-toolbar"><h2>{t('Products and stock','பொருட்கள் மற்றும் இருப்பு')}</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> {t('Add product','பொருளைச் சேர்')}</button></div>
+    <section className="store-panel"><div className="management-toolbar"><h2>{t('Products','பொருட்கள்')}</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> {t('Add product','பொருளைச் சேர்')}</button></div>
     <p role="status">{notice}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice(t('Product saved.','சேமிக்கப்பட்டது.'));}}/><button onClick={()=>{setEditing(null);refresh();}}>{t('Close editor','திருத்தத்தை மூடு')}</button></>}
     <div className="management-filters">
       <label>{t('Find product','பொருளைத் தேடு')}<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('Product name','பொருளின் பெயர்')} /></label>
-      <label>{t('Filter products','வகைப்படுத்து')}<select value={stockFilter} onChange={e=>setStockFilter(e.target.value)}>
-        <option value="all">{t('All products','அனைத்தும்')}</option><option value="photos">{t('Missing photos','படம் இல்லை')}</option><option value="low">{t('Low stock (1–5 units)','குறைந்த இருப்பு (1–5)')}</option><option value="out">{t('Out of stock','இருப்பு இல்லை')}</option>
+      <label>{t('Filter products','வகைப்படுத்து')}<select value={productFilter} onChange={e=>setProductFilter(e.target.value)}>
+        <option value="all">{t('All products','அனைத்தும்')}</option><option value="photos">{t('Missing photos','படம் இல்லை')}</option>
       </select></label>
     </div>
     <p role="status">{visibleProducts.length ? visibleProducts.length + t(' of ',' / ') + products.length + t(' products',' பொருட்கள்') : t('No products match these filters.','பொருட்கள் கிடைக்கவில்லை.')}</p>
-    {visibleProducts.map(p=><article className="inventory-row" key={p.id}><strong>{t(p.name,tamilProduct(p).name)}{needsPhoto(p) && <small style={{display:'block'}}>{t('Photo needed','படம் தேவை')}</small>}</strong><span>₹{p.price}</span><span className="stock-count">{p.stock == null ? t('Stock untracked','இருப்பு கண்காணிக்கப்படவில்லை') : p.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : p.stock + t(' in stock',' இருப்பில்')}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> {t('Edit','திருத்து')}</button></article>)}</section>}
+    {visibleProducts.map(p=><article className="inventory-row" key={p.id}><strong>{t(p.name,tamilProduct(p).name)}{needsPhoto(p) && <small style={{display:'block'}}>{t('Photo needed','படம் தேவை')}</small>}</strong><span>₹{p.price}</span><button onClick={()=>{setEditing(p);setNotice('');window.scrollTo(0,0);}} aria-label={'Edit '+p.name}><Pencil size={15}/> {t('Edit','திருத்து')}</button></article>)}</section>}
   </div>;
 }

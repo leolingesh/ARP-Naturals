@@ -67,11 +67,11 @@ export default function ProductCard({ product: source }) {
               <button
                 type="button"
                 className={`quick-add-btn ${addedAnim ? 'btn-added-state' : ''}`}
-                disabled={product.stock === 0} onClick={handleQuickAdd}
+                onClick={handleQuickAdd}
                 aria-label={t(`Quick add ${name} to shopping bag`,name+' பையில் சேர்')}
               >
                 {addedAnim ? <Check size={16} /> : <ShoppingBag size={16} />}
-                <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? t('Added!','சேர்த்தோம்') : t('Add to Bag','சேர்க்க')}</span>
+                <span>{addedAnim ? t('Added!','சேர்த்தோம்') : t('Add to Bag','சேர்க்க')}</span>
               </button>
             </Magnet>
           </div>
@@ -99,11 +99,11 @@ export default function ProductCard({ product: source }) {
             <button
               type="button"
               className={`mobile-quick-add-btn ${addedAnim ? 'btn-added-state' : ''}`}
-              disabled={product.stock === 0} onClick={handleQuickAdd}
+              onClick={handleQuickAdd}
               aria-label={`Add ${name} to cart`}
             >
               {addedAnim ? <Check size={15} /> : <ShoppingBag size={15} />}
-              <span>{product.stock === 0 ? t('Out of stock','இருப்பு இல்லை') : addedAnim ? t('Added','சேர்த்தோம்') : t('Add to Cart','சேர்க்க')}</span>
+              <span>{addedAnim ? t('Added','சேர்த்தோம்') : t('Add to Cart','சேர்க்க')}</span>
             </button>
           </div>
         </div>

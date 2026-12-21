@@ -5,7 +5,7 @@ function Retry(){
   const {refresh}=useCatalog();
   const {t}=usePreferences();
   return <div className="catalog-notice" role="status">
-    {t('Live prices and stock are unavailable.','விலை மற்றும் இருப்பு விவரங்கள் கிடைக்கவில்லை.')}
+    {t('Live prices are unavailable.','விலை விவரங்கள் கிடைக்கவில்லை.')}
     <button className="store-action" onClick={refresh}>{t('Try again','மீண்டும் முயற்சிக்கவும்')}</button>
   </div>;
 }

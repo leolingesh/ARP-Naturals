@@ -126,7 +126,6 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        disabled={item.quantity >= Math.min(99, item.stock ?? 99)}
                         aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                         className="qty-btn"
                       >
@@ -169,7 +168,7 @@ export default function CartPage() {
                 <span className="summary-val bold-text">₹{subtotal}</span>
               </div>
 
-              <p className="tax-inclusive-note">{t('The shop confirms stock and delivery on WhatsApp.','இருப்பையும் விநியோகக் கட்டணத்தையும் கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.')}</p>
+              <p className="tax-inclusive-note">{t('The shop confirms delivery charges on WhatsApp.','விநியோகக் கட்டணத்தை கடை வாட்ஸ்அப்பில் உறுதி செய்யும்.')}</p>
               <Link to="/checkout" className="btn btn-primary checkout-btn">
                   {t('Enter delivery details','டெலிவரி விவரங்களை உள்ளிடுக')}
                 </Link>

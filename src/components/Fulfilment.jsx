@@ -52,7 +52,7 @@ export default function Fulfilment({order,admin,reload}) {
       added+=count;
       if(count<item.quantity) missing.push(item.name);
     }
-    setMessage(missing.length?'Limited stock or bag limit: '+missing.join(', '):'');
+    setMessage(missing.length?'Could not add all items: '+missing.join(', '):'');
     if(added) openCart();
   }
   return <div className="fulfilment">
@@ -72,7 +72,7 @@ export default function Fulfilment({order,admin,reload}) {
     </details>}
     {!admin && <button className="store-action" disabled={!ready} onClick={reorder}>{t("Reorder at current prices","தற்போதைய விலையில் மீண்டும் வாங்கு")}</button>}
     {canCancel && <button className="store-action cancel-order" disabled={busy} onClick={()=>{
-      if(window.confirm(t('Cancel this order and return its items to stock?','இந்த ஆர்டரை ரத்து செய்யவா?'))) void update({status:'Cancelled'});
+      if(window.confirm(t('Cancel this order?','இந்த ஆர்டரை ரத்து செய்யவா?'))) void update({status:'Cancelled'});
     }}>{t("Cancel order","ஆர்டரை ரத்து செய்")}</button>}
     <p role="status">{message}</p>
   </div>;

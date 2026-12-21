@@ -128,7 +128,6 @@ export default function CartDrawer() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          disabled={item.quantity >= Math.min(99, item.stock ?? 99)}
                           aria-label={t("Increase quantity","எண்ணிக்கையைக் கூட்டு")}
                           className="qty-btn"
                         >

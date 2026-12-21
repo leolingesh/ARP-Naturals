@@ -780,7 +780,7 @@ export const FAQS = [
   },
   {
     q: "What are the sizes and rates of ARP Natural's Herbal Hair Growth Oil?",
-    a: "Choose a pack in the Herbal Hair Care section of the shop to see current prices and stock for each size."
+    a: "Choose a pack in the Herbal Hair Care section of the shop to see current prices for each size."
   },
   {
     q: "Are ARP Natural's soaps safe for daily family use?",

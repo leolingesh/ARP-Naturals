@@ -8,7 +8,10 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 
 
 const STORAGE_KEY = 'arp_naturals_cart_v1';
-const MAX_ITEM_QUANTITY = 99;
+// Only guard against unsafe arithmetic in persisted quantities and rupee totals.
+function safeQuantity(product) {
+  return Math.floor(Number.MAX_SAFE_INTEGER / Math.max(1, Math.round(product.price * 100)));
+}
 
 function restoreCartFromStorage(raw, PRODUCTS) {
   if (!raw) return [];
@@ -45,7 +48,7 @@ function reconcileCart(parsed, PRODUCTS) {
     }
     const existing = mergedById.get(entry.id);
     const nextQty = Math.min(
-      Math.min(MAX_ITEM_QUANTITY, catalogProduct.stock ?? MAX_ITEM_QUANTITY),
+      safeQuantity(catalogProduct),
       (existing ? existing.quantity : 0) + parsedQty
     );
     if (nextQty === 0) continue;
@@ -61,7 +64,7 @@ function reconcileCart(parsed, PRODUCTS) {
 export function CartProvider({ children }) {
   const {t}=usePreferences();
   const {products: PRODUCTS, ready} = useCatalog();
-  // A pending catalog is not an empty cart. Restore only after live stock arrives.
+  // A pending catalog is not an empty cart. Restore only after the catalogue arrives.
   const [savedItems,setCartItems] = useState(null);
   const cartItems = useMemo(() => {
     if (!ready) return [];
@@ -111,17 +114,17 @@ export function CartProvider({ children }) {
     const title=tamilProduct(catalogProduct).name;
     const requestedQty = Math.max(
       1,
-      Math.min(MAX_ITEM_QUANTITY, Math.floor(Number(quantity)) || 1)
+      Math.min(safeQuantity(catalogProduct), Math.floor(Number(quantity)) || 1)
     );
 
     const prev = cartRef.current;
     const existingIndex = prev.findIndex((item) => item.id === catalogProduct.id);
     const currentQty = existingIndex > -1 ? prev[existingIndex].quantity : 0;
-    const roomLeft = Math.max(0, Math.min(MAX_ITEM_QUANTITY, catalogProduct.stock ?? MAX_ITEM_QUANTITY) - currentQty);
+    const roomLeft = Math.max(0, safeQuantity(catalogProduct) - currentQty);
     const actualAdded = Math.min(requestedQty, roomLeft);
 
     if (actualAdded <= 0) {
-      showToast(t(`Available quantity limit reached for "${catalogProduct.name}"`,title+' இருப்பு வரம்பை எட்டிவிட்டீர்கள்'));
+      showToast(t(`Quantity is too large for "${catalogProduct.name}"`,title+' எண்ணிக்கை மிக அதிகம்'));
       return { added: 0, quantity: currentQty };
     }
 
@@ -142,7 +145,7 @@ export function CartProvider({ children }) {
 
     if (actualAdded < requestedQty) {
       showToast(
-        t(`Added ${actualAdded} × "${catalogProduct.name}" (available quantity reached)`,title+' × '+actualAdded+' பையில் சேர்க்கப்பட்டது')
+        t(`Added ${actualAdded} × "${catalogProduct.name}"`,title+' × '+actualAdded+' பையில் சேர்க்கப்பட்டது')
       );
     } else {
       showToast(t(`Added ${actualAdded} × "${catalogProduct.name}" to your bag`,title+' × '+actualAdded+' பையில் சேர்க்கப்பட்டது'));
@@ -160,13 +163,13 @@ export function CartProvider({ children }) {
 
   const updateQuantity = (productId, newQuantity) => {
     const parsedQty = Math.floor(Number(newQuantity));
-    if (isNaN(parsedQty) || parsedQty <= 0) {
+    if (!Number.isFinite(parsedQty) || parsedQty <= 0) {
       removeFromCart(productId);
       return;
     }
     const product = PRODUCTS.find(item => item.id === productId);
-    if (!product || product.stock === 0) return;
-    const clampedQty = Math.min(MAX_ITEM_QUANTITY, product.stock ?? MAX_ITEM_QUANTITY, parsedQty);
+    if (!product) return;
+    const clampedQty = Math.min(safeQuantity(product), parsedQty);
     const next = cartRef.current.map((item) =>
       item.id === productId ? { ...item, quantity: clampedQty } : item
     );

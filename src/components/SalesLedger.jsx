@@ -39,7 +39,7 @@ export function SalesLedger({orders,refresh,money,bucket}){
       [t('All paid sales','மொத்த விற்பனை'),total(paid)]
     ].map(([title,value])=><div key={title}>{title}<strong>{value}</strong></div>)}</div>
     <h3>{t('Record a WhatsApp payment','வாட்ஸ்அப் விற்பனையைப் பதிவு செய்க')}</h3>
-    <p>{t('After checking the payment, enter the last 8 characters of the bill number and the full amount received including delivery. Stock is updated separately.','பணம் வந்ததும் பில் எண்ணின் கடைசி 8 எழுத்துகள் அல்லது எண்களையும் விநியோகத்துடன் பெற்ற தொகையையும் பதிவிடுங்கள். இருப்பைத் தனியாக மாற்றவும்.')}</p>
+    <p>{t('After checking the payment, enter the last 8 characters of the bill number and the full amount received including delivery.','பணம் வந்ததும் பில் எண்ணின் கடைசி 8 எழுத்துகள் அல்லது எண்களையும் விநியோகத்துடன் பெற்ற தொகையையும் பதிவிடுங்கள்.')}</p>
     <form onSubmit={save} className="management-filters">
       <label>{t('Bill number after ARP-','ARP- க்குப் பின் வரும் எண்')}<input required name="code" maxLength={8} pattern="[A-Fa-f0-9]{8}" placeholder="12AB34CD" autoComplete="off"/></label>
       <label>{t('Amount received','பெற்ற தொகை')} ₹<input required name="amount" type="number" step=".01" min=".01" max="9999999" inputMode="decimal"/></label>
