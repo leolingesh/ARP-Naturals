@@ -1,0 +1,11 @@
+.my-orders{width:min(680px,92vw);margin:clamp(1rem,5vw,4rem) auto 5rem;line-height:1.65;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.my-orders h1{font-size:clamp(1.8rem,5vw,3rem)}
+.my-orders h2{font-size:1.45rem;line-height:1.5;color:inherit}
+.my-orders article,.order-success{margin:1.2rem 0;padding:clamp(1rem,4vw,1.65rem);border:1px solid var(--border-color);border-radius:16px;background:var(--bg-surface);display:grid;gap:.8rem}
+.my-orders :is(header,li,footer){display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.45rem;font-size:.94rem}
+.my-orders ul{display:grid;gap:.65rem;list-style:none;margin:0;padding:1rem 0;border-block:1px dashed var(--border-color)}
+.my-orders li span:last-child{margin-left:auto}
+.my-orders .store-action{justify-self:start}
+.my-orders .btn,.guest-bill .order-done{white-space:normal;letter-spacing:normal;line-height:1.5;max-width:100%}
+.order-success{grid-template-columns:auto 1fr;background:#164535;color:#fff8e7}
+.order-success p{color:inherit;margin:.45rem 0 0}

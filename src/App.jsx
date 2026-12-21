@@ -36,6 +36,7 @@ function Overlays(){
 const Account = lazy(() => import('./pages/Account'));
 const Shop = lazy(() => import('./pages/Shop'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const MyOrders = lazy(() => import('./pages/MyOrders'));
 const Bill = lazy(() => import('./pages/Bill'));
 const CartPage = lazy(() => import('./pages/CartPage'));
 
@@ -111,6 +112,7 @@ export default function App() {
                   <Route path="/product/:id" element={<CatalogSection><ProductDetail /></CatalogSection>} />
                   <Route path="/cart" element={<CatalogSection><CartPage /></CatalogSection>} />
                   <Route path="/account" element={<Account />} />
+                  <Route path="/my-orders" element={<MyOrders />} />
                   <Route path="/checkout" element={<CatalogSection><Bill /></CatalogSection>} />
                   <Route path="/gallery" element={<CatalogSection><Gallery /></CatalogSection>} />
                   <Route path="/about" element={<About />} />

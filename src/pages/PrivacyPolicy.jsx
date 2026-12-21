@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
     </section>
     <section className="policy-section">
       <h2>{t("Browser storage and requests","உலாவிச் சேமிப்பும் கோரிக்கைகளும்")}</h2>
-      <p>{t("Your bag, favourites and preferences are saved on this device. Supabase hosts the catalog, past orders, reviews and admin sign-in. Contact the shop for access, corrections or deletion.", "பை, விருப்பப் பட்டியல் மற்றும் அமைப்புகள் இந்தச் சாதனத்தில் சேமிக்கப்படும். சுபாபேஸில் பொருட்கள், பழைய ஆர்டர்கள், மதிப்புரைகள் மற்றும் நிர்வாக உள்நுழைவு நிர்வகிக்கப்படும். விவரங்களைப் பெற, திருத்த அல்லது நீக்கக் கடையைத் தொடர்புகொள்ளுங்கள்.")}</p>
+      <p>{t("This browser saves your bag, favourites, preferences and bill history (reference, date, products, prices, quantities and whether you marked a bill sent). My Orders excludes delivery details. Anyone using the same browser can see these bills. Remove them on shared devices. Supabase hosts the catalog, past orders, reviews and admin sign-in. Contact the shop for access, corrections or deletion.", "பை, விருப்பங்கள், அமைப்புகள், பில் எண், தேதி, பொருட்கள், விலை, எண்ணிக்கை, அனுப்பியதாகக் குறித்த நிலை ஆகியவை இந்த உலாவியில் சேமிக்கப்படும். முகவரியும் தொலைபேசி எண்ணும் ஆர்டர் வரலாற்றில் சேமிக்கப்படாது. பகிர்ந்து பயன்படுத்தும் சாதனத்தில் மற்றவர்களும் பில்களைப் பார்க்கலாம். பயன்படுத்தியதும் நீக்கவும். சுபாபேஸில் பொருட்கள், பழைய ஆர்டர்கள், மதிப்புரைகள் மற்றும் நிர்வாக உள்நுழைவு நிர்வகிக்கப்படும். விவரங்களைப் பெற, திருத்த அல்லது நீக்கக் கடையைத் தொடர்புகொள்ளுங்கள்.")}</p>
     </section>
   </StoreGuide>;
 }

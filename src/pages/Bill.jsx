@@ -1,6 +1,7 @@
 import DeliveryForm from '../components/DeliveryForm';
 import {useMemo,useState,useRef,useEffect} from 'react';
-import {Link,Navigate} from 'react-router-dom';
+import {saveBill,updateBill} from '../lib/guestOrders';
+import {Link,Navigate,useNavigate} from 'react-router-dom';
 import {useCart} from '../context/useCart';
 import {usePreferences} from '../context/preferences';
 import {tamilProduct} from '../data/tamil';
@@ -16,6 +17,9 @@ export default function Bill(){
 
 function Preview({products,subtotal}){
   const {t,tamil}=usePreferences();
+  const navigate=useNavigate();
+  const {clearCart}=useCart();
+  const [storageError,setStorageError]=useState(false);
   const [customer,setCustomer]=useState(null);
   const [editing,setEditing]=useState(true);
   const section=useRef(null);
@@ -27,10 +31,23 @@ function Preview({products,subtotal}){
     orderRef:'ARP-'+crypto.randomUUID().slice(0,8).toUpperCase(),
     orderDate:new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata'})
   }));
+  function review(details){
+    setCustomer(details);
+    setStorageError(!saveBill(bill,products));
+    setEditing(false);
+  }
+  function confirmSent(){
+    if(!saveBill(bill,products) || !updateBill(bill.orderRef)){
+      setStorageError(true);
+      return;
+    }
+    navigate('/my-orders',{replace:true,state:{placed:bill.orderRef}});
+    clearCart();
+  }
   const items=useMemo(()=>tamil?products.map(tamilProduct):products,[tamil,products]);
   return <section ref={section} tabIndex={-1} className="guest-bill">
     <Link className="store-action" to="/cart">← {t('Edit bag','பையைத் திருத்து')}</Link>
-    {editing ? <DeliveryForm customer={customer} onReview={details=>{setCustomer(details);setEditing(false)}}/> : <>
+    {editing ? <DeliveryForm customer={customer} onReview={review}/> : <>
     <button className="store-action" type="button" onClick={()=>setEditing(true)}>{t('Edit details','விவரங்களைத் திருத்து')}</button>
     <div className="bill-slot"/>
     <article className="bill-paper">
@@ -53,6 +70,13 @@ function Preview({products,subtotal}){
       <p>{t('Awaiting shop confirmation. Delivery is extra.','கடை உறுதி செய்ய வேண்டும். விநியோகக் கட்டணம் தனி.')}</p>
     </article>
     <WhatsAppOrder key={String(tamil)} items={items} bill={bill} customer={customer} subtotal={subtotal}/>
+    <div className="delivery-form">
+      <strong>{t('Sent your bill on WhatsApp?','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டீர்களா?')}</strong>
+      <small>{t('Confirm after sending to mark this order as placed and clear your bag.','அனுப்பிய பிறகு உறுதி செய்யுங்கள். ஆர்டர் பதிவாகி பை காலியாகும்.')}</small>
+      {storageError && <small role="alert">{t('History unavailable. Download your bill before leaving.','பில்லைச் சேமிக்க முடியவில்லை. வெளியேறும் முன் பதிவிறக்கவும்.')}</small>}
+      <button className="btn btn-primary order-done" type="button" onClick={confirmSent}>{t('I sent my bill on WhatsApp','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டேன்')}</button>
+      <Link className="store-action" to="/my-orders">{t('My Orders','என் ஆர்டர்கள்')} →</Link>
+    </div>
     </>}
   </section>;
 }
