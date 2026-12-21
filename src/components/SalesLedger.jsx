@@ -20,7 +20,7 @@ export function SalesLedger({orders,refresh,money,bucket}){
     setBusy(true);
     const {error}=await supabase.from('whatsapp_sales').insert({bill_ref:ref,amount}).select('bill_ref').single();
     setBusy(false);
-    if(error)return setFeedback(error.code==='23505'?t('Bill already recorded.','பில் ஏற்கனவே பதிவாகியுள்ளது.'):t('Could not save. Refresh before retrying.','சேமிக்க முடியவில்லை. புதுப்பித்துப் பார்க்கவும்.'));
+    if(error)return setFeedback(error.code==='23505'?['Bill already recorded.','பில் ஏற்கனவே பதிவாகியுள்ளது.']:['Could not save. Refresh before retrying.','சேமிக்க முடியவில்லை. புதுப்பித்துப் பார்க்கவும்.']);
     refresh();
   }
   async function change(row,status){
@@ -28,7 +28,7 @@ export function SalesLedger({orders,refresh,money,bucket}){
     setBusy(true);
     const {error}=await supabase.from('whatsapp_sales').update({payment_status:status}).eq('bill_ref',row.bill_ref).eq('payment_status','Paid').select('bill_ref').single();
     setBusy(false);
-    if(error)return setFeedback(t('Refresh and check this bill.','புதுப்பித்து பில்லைச் சரிபார்க்கவும்.'));
+    if(error)return setFeedback(['Refresh and check this bill.','புதுப்பித்து பில்லைச் சரிபார்க்கவும்.']);
     refresh();
   }
   return <div className="sale-book">
@@ -45,7 +45,7 @@ export function SalesLedger({orders,refresh,money,bucket}){
       <label>{t('Amount received','பெற்ற தொகை')} ₹<input required name="amount" type="number" step=".01" min=".01" max="9999999" inputMode="decimal"/></label>
       <button disabled={busy}>{t('Save payment','சேமி')}</button>
     </form>
-    {feedback&&<p role="alert">{feedback}</p>}
+    {feedback&&<p role="alert">{t(...feedback)}</p>}
     <details><summary>WhatsApp · {chat.length} {t('entries','பதிவுகள்')}</summary>
       {chat.reverse().map(o=><div className="management-toolbar" key={o.bill_ref}>
         <b>{o.bill_ref}</b> {bucket(o.created_at,'Daily')} · {money.format(o.subtotal)}

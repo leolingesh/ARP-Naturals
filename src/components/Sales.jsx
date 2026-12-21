@@ -28,7 +28,7 @@ export function Sales() {
           .select('id,created_at,subtotal,delivery_charge,payment_status,status')
           .order('created_at').order('id').range(rows.length,rows.length+499);
         if(!active) return;
-        if(error) {setError('Could not load sales. Retry to refresh.');return;}
+        if(error) {setError(['Could not load sales. Please retry.','விற்பனை விவரங்களைப் பெற முடியவில்லை. மீண்டும் முயற்சிக்கவும்.']);return;}
         rows.push(...data);
         if(data.length<500) break;
       }
@@ -38,7 +38,7 @@ export function Sales() {
           .select('bill_ref,amount,created_at,payment_status,tracked')
           .order('created_at').order('bill_ref').range(offset,offset+499);
         if(!active)return;
-        if(error){setError('WhatsApp sales unavailable. Retry / மீண்டும் முயற்சிக்கவும்');return}
+        if(error){setError(['WhatsApp sales unavailable. Please retry.','வாட்ஸ்அப் விற்பனை கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.']);return}
         for(const sale of data)rows.push({...sale,subtotal:sale.amount,delivery_charge:0});
         if(data.length<500)break;
         offset+=data.length;
@@ -68,7 +68,7 @@ export function Sales() {
       const header=['Order period (IST)','Orders','Paid INR','Refunded INR','Cancelled'];
       await write([header.map(value=>({value,fontWeight:'bold'})),...rows.map(r=>[r.date,r.count,r.paid/100,r.refunded/100,r.cancelled])],
         {columns:header.map(()=>({width:22}))}).toFile('ARP-'+period+'.xlsx');
-    } catch {setError('Excel download failed. Please retry.');}
+    } catch {setError(['Excel download failed. Please retry.','எக்செல் பதிவிறக்கம் தோல்வியடைந்தது. மீண்டும் முயற்சிக்கவும்.']);}
   }
   return <section className="store-panel">
     <div className="management-toolbar"><h2>{t('Sales reports','விற்பனை அறிக்கைகள்')}</h2>
@@ -77,7 +77,7 @@ export function Sales() {
     {orders&&<SalesLedger orders={orders} money={money} bucket={bucket} refresh={()=>{setOrders(null);setError('');setVersion(v=>v+1)}}/>}
     <label>{t('Group by','கால அளவு')}<select value={period} onChange={e=>setPeriod(e.target.value)}>{['Daily','Weekly','Monthly'].map(p=><option key={p} value={p}>{t(p,({Daily:'தினசரி',Weekly:'வாராந்திர',Monthly:'மாதாந்திர'})[p])}</option>)}</select></label>
     <p>{t('By website order date or WhatsApp entry date in India. Weeks start Monday. Paid totals include delivery and exclude refunded orders.','இந்திய நேரப்படி ஆர்டர் அல்லது வாட்ஸ்அப் பதிவு தேதி. வாரம் திங்கட்கிழமை தொடங்கும். விநியோகக் கட்டணம் சேர்க்கப்படும். திருப்பிய தொகைகள் சேராது.')}</p>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{t(...error)}</p>}
     {!orders && !error && <p>{t('Loading sales…','விற்பனை விவரங்கள் வருகின்றன…')}</p>}
     {orders?.length===0 && <p>{t('No orders yet.','ஆர்டர்கள் இல்லை.')}</p>}
     {rows.map(row=><div className="sales-row" key={row.date}>
