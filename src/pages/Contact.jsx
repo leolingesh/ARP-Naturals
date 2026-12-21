@@ -7,8 +7,7 @@ import {
   Send,
   ChevronDown,
   CheckCircle2,
-  Sparkles,
-  Heart
+  Sparkles
 } from 'lucide-react';
 import { FAQS } from '../data/products';
 import { buildWhatsAppUrl, DISPLAY_WHATSAPP_NUMBER, LOCAL_WHATSAPP_NUMBER } from '../config/whatsapp.js';
@@ -81,9 +80,8 @@ export default function Contact() {
               <div className="contact-details-list">
                 <AnimatedContent distance={25} direction="vertical" delay={100}>
                   <div className="contact-card">
-                    <div className="contact-card-icon">
-                      <Heart size={22} />
-                    </div>
+                    <img className="founder-avatar" src="/images/brand/aruna-profile.webp"
+                      width="64" height="64" alt="" decoding="async" />
                     <div className="contact-card-body">
                       <h3 className="card-label">{t("Founder & Artisan","நிறுவனர் மற்றும் கைவினைஞர்")}</h3>
                       <p className="card-val"><strong>{t("R. A. Aruna","ஆர். ஏ. அருணா")}</strong></p>

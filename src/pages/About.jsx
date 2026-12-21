@@ -1,7 +1,6 @@
 import {usePreferences} from '../context/preferences';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Leaf, Sparkles, Droplets, Heart } from 'lucide-react';
-import { SITE_ASSETS } from '../config/images.js';
 import BlurText from '../components/reactbits/BlurText';
 import AnimatedContent from '../components/reactbits/AnimatedContent';
 import FadeContent from '../components/reactbits/FadeContent';
@@ -63,35 +62,26 @@ export default function About() {
           <div className="story-layout">
             <AnimatedContent distance={25} duration={0.7} className="story-image-wrap">
               <img
-                src={SITE_ASSETS.aboutStory}
-                alt={t("Layered soaps with neem leaves and aavaram flowers on a wooden workbench","மர மேசையில் வேப்பிலையும் ஆவாரம்பூவும் சூழ்ந்த அடுக்குச் சோப்புகள்")}
-                width={1080} height={1080} decoding="async"
+                src="/images/brand/aruna-studio.webp"
+                alt={t("Aruna at her worktable with handmade soaps and oils", "கைவினைச் சோப்புகள் மற்றும் எண்ணெய்களுடன் அருணா")}
+                width={800} height={800} decoding="async"
                 className="story-main-img"
               />
               <div className="story-image-caption">
-                {t("Small-batch soapmaking · Artist’s illustration","கைவினைச் சோப்புகள் · விளக்கப்படம்")}
+                {t("R. A. Aruna · Founder & Artisan", "ஆர். ஏ. அருணா · நிறுவனர் மற்றும் கைவினைஞர்")}
               </div>
             </AnimatedContent>
 
             <AnimatedContent distance={25} delay={120} duration={0.7} className="story-text-column">
-              <span className="section-kicker">{t("The Journey","எங்கள் பயணம்")}</span>
-              <h2 className="story-heading">{t("Slow Skincare in an Impatient World","அவசர உலகில் நிதானமான சருமப் பராமரிப்பு")}</h2>
+              <span className="section-kicker">{t("Our story","எங்கள் கதை")}</span>
+              <h2 className="story-heading">{t("At Aruna’s worktable","அருணாவின் கைவண்ணம்")}</h2>
               <p className="story-p">
-                {t("Commercial industrialization transformed how soap was manufactured. To maximize profit, corporations replaced traditional plant oils with petrochemical detergents and stripped out naturally occurring vegetable glycerin.","தொழிற்சாலை உற்பத்தி அதிகரித்ததால் பாரம்பரிய சோப்பு தயாரிப்பு முறைகள் மாறின.")}
+                {t("R. A. Aruna founded ARP Naturals to share the soaps and herbal hair oil she makes at home. Familiar ingredients like neem, tulsi and aavaram flowers are at the heart of her collection.", "வீட்டில் தயாரிக்கும் சோப்புகளையும் மூலிகைத் தலை எண்ணெயையும் அனைவருக்கும் அறிமுகப்படுத்த ஆர். ஏ. அருணா தொடங்கியதே ஏ.ஆர்.பி. நேச்சுரல்ஸ். வேம்பு, துளசி, ஆவாரம்பூ போன்ற நமக்குப் பழக்கமான மூலிகைகளை அவர் பயன்படுத்துகிறார்.")}
               </p>
               <p className="story-p">
-                {t("The result? Everyday routines that stripped the skin’s protective moisture barrier, leaving behind dryness and sensitivity.","சில சுத்திகரிப்புப் பொருட்கள் சருமத்தின் இயல்பான ஈரப்பதத்தைக் குறைக்கலாம்.")}
+                {t("Some bars feature a single favourite ingredient. Others bring several together, like her three-layer soap with saffron goat milk, manjistha and papaya.", "சில சோப்புகளில் ஒரு மூலிகை முக்கிய இடம் பெறுகிறது. அருணாவின் மூன்றடுக்கு சோப்பில் குங்குமப்பூ கலந்த ஆட்டுப்பால், மஞ்சிஷ்டா, பப்பாளி ஆகியவை தனித்தனி அடுக்குகளாக இருக்கின்றன.")}
               </p>
-              <p className="story-p">
-                <strong>{t("ARP NATURALS","ARP NATURALS")}</strong> {t("was founded with an unyielding commitment to the slow, six-week cold-process discipline. We never cut corners. We do not use commercial \"melt and pour\" pre-made detergent bases. Every single bar begins as raw botanical butters, food-grade oils, and mineral-dense herbs hand-measured in small batches.","பாரம்பரிய முறையிலும் தாவர எண்ணெய்களைக் கொண்டும் சோப்புகளைத் தயாரிக்கத் தொடங்கியது.")}
-              </p>
-
-              <div className="founder-quote-box">
-                <blockquote className="founder-quote">
-                  {t("\"Use naturals care your skin and health. If an ingredient doesn't benefit your skin and health, it has no place in our homemade creations.\"","“இயற்கைப் பொருட்களால் சருமத்தையும் நலத்தையும் பேணுவோம்”")}
-                </blockquote>
-                <div className="founder-signoff">{t("— R. A. Aruna, Founder & Artisan, ARP Natural's","— ஆர். ஏ. அருணா, நிறுவனர் மற்றும் கைவினைஞர்")}</div>
-              </div>
+              <Link to="/contact" className="view-all-link">{t("Ask Aruna about a custom soap","அருணாவிடம் கேளுங்கள்")} <ArrowRight size={17} /></Link>
             </AnimatedContent>
           </div>
         </div>

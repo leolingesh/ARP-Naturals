@@ -6856,3 +6856,43 @@ img[src$="/herbal-soap.webp"] { object-position: 39% 50%; }
   .receipt-meta-row .mono-label { flex-shrink:0; }
 }
 .gallery-caption { margin: 12px 0; color: var(--text-muted); font-size: .875rem; line-height: 1.6; }
+
+.founder-section {
+  padding: clamp(42px, 6vw, 84px) 6%;
+  border-bottom: 1px solid var(--border-light);
+}
+.founder-inner {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  align-items: center;
+  gap: clamp(32px, 7vw, 96px);
+  max-width: 960px;
+  margin: auto;
+}
+.founder-inner img {
+  width: 100%;
+  height: auto;
+  border-radius: 46% 46% var(--radius-lg) var(--radius-lg);
+  outline: 1px solid #b49a62;
+  outline-offset: 6px;
+}
+.founder-inner h2 {
+  font: 500 clamp(2rem, 4vw, 3.65rem)/1.3 var(--font-serif);
+}
+.founder-inner p {
+  margin: 16px 0 24px;
+  color: var(--text-muted);
+  line-height: 1.85;
+}
+.founder-avatar {
+  flex: none;
+  border-radius: 50%;
+  outline: 1px solid #b49a62;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .founder-inner { grid-template-columns: 1fr; text-align: center; }
+  .founder-inner img { width: min(72%, 270px); margin: auto; }
+  .founder-inner .view-all-link { justify-content: center; }
+  .founder-avatar { width: 48px; height: 48px; }
+}

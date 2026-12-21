@@ -44,6 +44,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="founder-section" aria-labelledby="founder-name">
+        <AnimatedContent distance={18} className="founder-inner">
+          <img src="/images/brand/aruna-home.webp" width="720" height="900"
+            loading="lazy" decoding="async" alt={t('R. A. Aruna', 'ஆர். ஏ. அருணா')} />
+          <div>
+            <span className="section-kicker">{t('Meet the founder', 'நிறுவனரைச் சந்திப்போம்')}</span>
+            <h2 id="founder-name">{t('R. A. Aruna', 'ஆர். ஏ. அருணா')}</h2>
+            <p>{t('Aruna makes our soaps and herbal hair oil by hand, in small batches. Have a favourite ingredient in mind? You can ask her directly about a custom soap.', 'அருணா சோப்புகளையும் மூலிகைத் தலை எண்ணெயையும் சிறிய அளவில் கையால் தயாரிக்கிறார். உங்களுக்குப் பிடித்த மூலிகையைச் சேர்த்து சோப்பு செய்ய விரும்பினால் அவரிடமே கேட்கலாம்.')}</p>
+            <Link to="/about" className="view-all-link">
+              {t('Our story', 'எங்கள் கதை')} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
+        </AnimatedContent>
+      </section>
+
       {/* 3. FEATURED PRODUCTS GRID */}
       <section className="featured-section">
         <div className="section-container">
