@@ -49,7 +49,7 @@ export function SalesLedger({orders,refresh,money,bucket}){
     <details><summary>WhatsApp · {chat.length} {t('entries','பதிவுகள்')}</summary>
       {chat.reverse().map(o=><div className="management-toolbar" key={o.bill_ref}>
         <b>{o.bill_ref}</b> {bucket(o.created_at,'Daily')} · {money.format(o.subtotal)}
-        {o.payment_status==='Paid'?<>
+        {o.tracked&&o.payment_status==='Paid'?t('Paid · Manage in Orders','பணம் வந்தது · ஆர்டர்களில் நிர்வகிக்கவும்'):o.payment_status==='Paid'?<>
           <button disabled={busy} onClick={()=>change(o,'Refunded')}>{t('Mark refunded','திருப்பிக் கொடுத்தேன்')}</button>
           <button disabled={busy} onClick={()=>change(o,'Void')}>{t('Void mistake','தவறான பதிவு')}</button>
         </>:o.payment_status==='Void'?t('Void','ரத்து'):t('Refunded','திருப்பிய தொகை')}

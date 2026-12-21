@@ -35,7 +35,7 @@ export function Sales() {
       let offset=0;
       while(active){
         const {data,error}=await supabase.from('whatsapp_sales')
-          .select('bill_ref,amount,created_at,payment_status')
+          .select('bill_ref,amount,created_at,payment_status,tracked')
           .order('created_at').order('bill_ref').range(offset,offset+499);
         if(!active)return;
         if(error){setError('WhatsApp sales unavailable. Retry / மீண்டும் முயற்சிக்கவும்');return}

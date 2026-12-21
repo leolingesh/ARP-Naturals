@@ -1,3 +1,4 @@
+import ShopQueue from '../components/ShopQueue';
 import {tamilProduct,label} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import {Sales} from '../components/Sales';
@@ -74,7 +75,7 @@ export default function AdminDashboard() {
   const {user,signOut}=useAuth();
   const {products,refresh}=useCatalog();
   const [editing,setEditing]=useState(null);
-  const [tab,setTab]=useState('products');
+  const [tab,setTab]=useState('queue');
   const [notice,setNotice]=useState('');
   const [search,setSearch]=useState('');
   const [productFilter,setProductFilter]=useState('all');
@@ -90,16 +91,17 @@ export default function AdminDashboard() {
       <button onClick={signOut}><LogOut size={16}/> {t('Sign out · வெளியேறு','வெளியேறு')}</button>
     </header>
     <nav className="management-nav" aria-label="Store management">
+      <button aria-pressed={tab==='queue'} onClick={()=>setTab('queue')}>{t('Orders','ஆர்டர்கள்')}</button>
       <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> {t('Past orders','பழைய ஆர்டர்கள்')}</button>
       <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products','பொருட்கள்')}</button>
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}>{t('Sales','விற்பனை')}</button>
     </nav>
-    <p>{t('Confirm new orders and payments in WhatsApp. Record WhatsApp payments in Sales.','புதிய ஆர்டர்களையும் பணம் வந்ததையும் வாட்ஸ்அப்பில் உறுதி செய்யுங்கள். வாட்ஸ்அப் தொகையை விற்பனைப் பகுதியில் பதிவு செய்யுங்கள்.')}</p>
+    <p>{t('Use Sales for manual entries only when a bill is missing from Orders.','ஆர்டர்களில் இல்லாத பில்களை மட்டும் விற்பனையில் நேரடியாகப் பதிவு செய்யுங்கள்.')}</p>
     {(missing>0) && <div className="stock-alerts">
       {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setProductFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}
     </div>}
 
-    {tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
+    {tab==='queue'?<ShopQueue/>:tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
     <section className="store-panel"><div className="management-toolbar"><h2>{t('Products','பொருட்கள்')}</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> {t('Add product','பொருளைச் சேர்')}</button></div>
     <p role="status">{notice}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice(t('Product saved.','சேமிக்கப்பட்டது.'));}}/><button onClick={()=>{setEditing(null);refresh();}}>{t('Close editor','திருத்தத்தை மூடு')}</button></>}

@@ -1,3 +1,4 @@
+import {retryText} from '../lib/tracking';
 import DeliveryForm from '../components/DeliveryForm';
 import {useMemo,useState,useRef,useEffect} from 'react';
 import {saveBill} from '../lib/guestOrders';
@@ -36,12 +37,20 @@ function Preview({products,subtotal}){
     setStorageError(!saveBill(bill,products));
     setEditing(false);
   }
-  function confirmSent(){
-    if(!saveBill(bill,products) || !placeOrder(bill.orderRef)){
+  const [busy,setBusy]=useState(false);
+  const [problem,setProblem]=useState('');
+  async function confirmSent(){
+    if(busy)return;
+    setBusy(true);
+    setProblem('');
+    try{
+    if(!saveBill(bill,products) || !await placeOrder(bill.orderRef)){
       setStorageError(true);
       return;
     }
     navigate('/my-orders',{replace:true,state:{placed:bill.orderRef}});
+    }catch(e){setProblem(retryText(t,e.message));}
+    finally{setBusy(false);}
   }
   const items=useMemo(()=>tamil?products.map(tamilProduct):products,[tamil,products]);
   return <section ref={section} tabIndex={-1} className="guest-bill">
@@ -73,7 +82,9 @@ function Preview({products,subtotal}){
       <strong>{t('Sent your bill on WhatsApp?','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டீர்களா?')}</strong>
       <small>{t('Confirm after sending to mark this order as placed and clear your bag.','அனுப்பிய பிறகு உறுதி செய்யுங்கள். ஆர்டர் பதிவாகி பை காலியாகும்.')}</small>
       {storageError && <small role="alert">{t('History unavailable. Download your bill before leaving.','பில்லைச் சேமிக்க முடியவில்லை. வெளியேறும் முன் பதிவிறக்கவும்.')}</small>}
-      <button className="btn btn-primary order-done" type="button" onClick={confirmSent}>{t('I sent my bill on WhatsApp','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டேன்')}</button>
+      <small>{t('Order number, items and prices go to the shop dashboard. Delivery details stay in your WhatsApp bill.','பில் எண், பொருட்கள், விலை மட்டும் கடைக்குப் பதிவாகும். முகவரி வாட்ஸ்அப் பில்லில் இருக்கும்.')}</small>
+      {problem && <p role="alert">{problem}</p>}
+      <button disabled={busy} className="btn btn-primary order-done" type="button" onClick={confirmSent}>{t('I sent my bill on WhatsApp','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டேன்')}</button>
       <Link className="store-action" to="/my-orders">{t('My Orders','என் ஆர்டர்கள்')} →</Link>
     </div>
     </>}

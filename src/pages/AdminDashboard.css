@@ -86,3 +86,7 @@
 .sale-book summary{cursor:pointer;padding:10px 0}
 .sale-book .management-filters{display:flex;align-items:end;flex-wrap:wrap}
 .sale-book label{min-width:0;flex:1 1 175px}
+.admin-workspace .my-orders :is(input,button,label,form,article) { min-width:0;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere }
+.admin-workspace .my-orders input { width:14rem;border:1px solid #abbbaa;border-radius:.55rem;padding:.6rem;font:inherit }
+.admin-workspace .my-orders article { grid-template-columns:minmax(0,1fr) }
+.admin-workspace .my-orders .management-nav { margin:.25rem 0 }
