@@ -1,3 +1,5 @@
+import {remainingCart} from '../lib/cartOrders';
+import {guestOrders,updateBill} from '../lib/guestOrders';
 import {tamilProduct} from '../data/tamil';
 import {usePreferences} from './preferences';
 import { useCatalog } from '../context/useCatalog';
@@ -13,17 +15,11 @@ function safeQuantity(product) {
   return Math.floor(Number.MAX_SAFE_INTEGER / Math.max(1, Math.round(product.price * 100)));
 }
 
-function restoreCartFromStorage(raw, PRODUCTS) {
-  if (!raw) return [];
-  let parsed;
+function readCart(fallback = []) {
   try {
-    parsed = JSON.parse(raw);
-  } catch (e) {
-    console.error('Failed reading cart from localStorage', e);
-    return [];
-  }
-
-  return reconcileCart(parsed, PRODUCTS);
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(parsed) ? parsed.filter(item => typeof item?.id === 'string') : [];
+  } catch { return fallback; }
 }
 
 function reconcileCart(parsed, PRODUCTS) {
@@ -54,6 +50,7 @@ function reconcileCart(parsed, PRODUCTS) {
     if (nextQty === 0) continue;
     mergedById.set(entry.id, {
       ...catalogProduct,
+      lineId: existing?.lineId ?? entry.lineId,
       quantity: nextQty,
     });
   }
@@ -64,37 +61,46 @@ function reconcileCart(parsed, PRODUCTS) {
 export function CartProvider({ children }) {
   const {t}=usePreferences();
   const {products: PRODUCTS, ready} = useCatalog();
-  // A pending catalog is not an empty cart. Restore only after the catalogue arrives.
-  const [savedItems,setCartItems] = useState(null);
-  const cartItems = useMemo(() => {
-    if (!ready) return [];
-    if (savedItems !== null) return reconcileCart(savedItems, PRODUCTS);
+  // Keep raw lines independent of catalogue loading. A refresh must never write
+  // an old tab's cart back over a completed checkout.
+  const [savedItems,setCartItems] = useState(() => readCart());
+  const cartItems = useMemo(() => ready ? reconcileCart(savedItems, PRODUCTS) : [],
+    [ready, PRODUCTS, savedItems]);
+  const cartRef = useRef(savedItems);
+  const localOnly = useRef(false);
+  function currentLines() {
+    return localOnly.current ? cartRef.current : readCart(cartRef.current);
+  }
+  function commitCart(items) {
+    const lines = items.map(({id,quantity,lineId})=>({id,quantity,lineId}));
     try {
-      return restoreCartFromStorage(localStorage.getItem(STORAGE_KEY), PRODUCTS);
-    } catch {
-      return [];
+      if (lines.length) localStorage.setItem(STORAGE_KEY,JSON.stringify(lines));
+      else localStorage.removeItem(STORAGE_KEY);
+      localOnly.current=false;
+    } catch { localOnly.current=true; }
+    cartRef.current=lines;
+    setCartItems(lines);
+  }
+  useEffect(()=>{
+    function sync(event) {
+      if (event.type==='storage' && event.key!==null && event.key!==STORAGE_KEY) return;
+      if (localOnly.current) return;
+      const latest=readCart(cartRef.current);
+      cartRef.current=latest;
+      setCartItems(latest);
     }
-  }, [ready, PRODUCTS, savedItems]);
-
-  const cartRef = useRef(cartItems);
-  useEffect(() => {
-    cartRef.current = cartItems;
-  }, [cartItems]);
+    window.addEventListener('storage',sync);
+    window.addEventListener('pageshow',sync);
+    return ()=>{
+      window.removeEventListener('storage',sync);
+      window.removeEventListener('pageshow',sync);
+    };
+  },[]);
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [toast, setToast] = useState({ message: '', visible: false });
   const toastTimerRef = useRef(null);
-
-  // Sync to localStorage
-  useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(cartItems.map(({id,quantity})=>({id,quantity}))));
-    } catch (e) {
-      console.error('Failed writing cart to localStorage', e);
-    }
-  }, [cartItems,ready]);
 
   const showToast = (message) => {
     if (toastTimerRef.current) {
@@ -110,14 +116,15 @@ export function CartProvider({ children }) {
     if (!ready || !product || !product.id) {
       return { added: 0, quantity: 0 };
     }
-    const catalogProduct = PRODUCTS.find((p) => p.id === product.id) || product;
+    const catalogProduct = PRODUCTS.find((p) => p.id === product.id);
+    if (!catalogProduct) return {added:0,quantity:0};
     const title=tamilProduct(catalogProduct).name;
     const requestedQty = Math.max(
       1,
       Math.min(safeQuantity(catalogProduct), Math.floor(Number(quantity)) || 1)
     );
 
-    const prev = cartRef.current;
+    const prev = reconcileCart(currentLines(), PRODUCTS);
     const existingIndex = prev.findIndex((item) => item.id === catalogProduct.id);
     const currentQty = existingIndex > -1 ? prev[existingIndex].quantity : 0;
     const roomLeft = Math.max(0, safeQuantity(catalogProduct) - currentQty);
@@ -133,15 +140,14 @@ export function CartProvider({ children }) {
     if (existingIndex > -1) {
       next = [...prev];
       next[existingIndex] = {
-        ...catalogProduct,
+        ...prev[existingIndex],
         quantity: newTotal,
       };
     } else {
-      next = [...prev, { ...catalogProduct, quantity: newTotal }];
+      next = [...prev, { ...catalogProduct, lineId:crypto.randomUUID(), quantity: newTotal }];
     }
 
-    cartRef.current = next;
-    setCartItems(next);
+    commitCart(next);
 
     if (actualAdded < requestedQty) {
       showToast(
@@ -155,9 +161,8 @@ export function CartProvider({ children }) {
   };
 
   const removeFromCart = (productId) => {
-    const next = cartRef.current.filter((item) => item.id !== productId);
-    cartRef.current = next;
-    setCartItems(next);
+    const next = currentLines().filter((item) => item.id !== productId);
+    commitCart(next);
     showToast(t('Item removed from your bag','பையிலிருந்து நீக்கப்பட்டது'));
   };
 
@@ -170,16 +175,27 @@ export function CartProvider({ children }) {
     const product = PRODUCTS.find(item => item.id === productId);
     if (!product) return;
     const clampedQty = Math.min(safeQuantity(product), parsedQty);
-    const next = cartRef.current.map((item) =>
+    const next = currentLines().map((item) =>
       item.id === productId ? { ...item, quantity: clampedQty } : item
     );
-    cartRef.current = next;
-    setCartItems(next);
+    commitCart(next);
   };
 
   const clearCart = () => {
-    cartRef.current = [];
-    setCartItems([]);
+    commitCart([]);
+  };
+
+  const placeOrder = (ref) => {
+    const order=guestOrders()?.find(row=>row.orderRef===ref);
+    if (!order) return false;
+    if (order.placed) return true;
+    const remaining=remainingCart(currentLines(), order.items);
+    if (!updateBill(ref)) return false;
+    commitCart(remaining);
+    setIsCartOpen(false);
+    clearTimeout(toastTimerRef.current);
+    setToast({message:'',visible:false});
+    return true;
   };
 
   const totalItems = cartItems.reduce(
@@ -209,6 +225,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeFromCart,
         clearCart,
+        placeOrder,
         toast,
         hideToast: () => setToast({ message: '', visible: false }),
       }}

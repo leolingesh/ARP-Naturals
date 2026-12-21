@@ -8,8 +8,8 @@ export function saveBill(bill, products) {
     const key = prefix + bill.orderRef;
     const previous = JSON.parse(localStorage.getItem(key));
     if (previous?.placed) return true;
-    const items = products.map(({id,name,weight,price,quantity}) => ({
-      id,name,weight,price: Number(price),quantity: Number(quantity)
+    const items = products.map(({id,name,weight,price,quantity,lineId}) => ({
+      id,name,weight,lineId,price: Number(price),quantity: Number(quantity)
     }));
     localStorage.setItem(key, JSON.stringify({
       orderRef: bill.orderRef, created: previous?.created || Date.now(), items, placed: false

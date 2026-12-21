@@ -1,6 +1,6 @@
 import DeliveryForm from '../components/DeliveryForm';
 import {useMemo,useState,useRef,useEffect} from 'react';
-import {saveBill,updateBill} from '../lib/guestOrders';
+import {saveBill} from '../lib/guestOrders';
 import {Link,Navigate,useNavigate} from 'react-router-dom';
 import {useCart} from '../context/useCart';
 import {usePreferences} from '../context/preferences';
@@ -11,14 +11,14 @@ import './Bill.css';
 export default function Bill(){
   const {cartItems,subtotal}=useCart();
   if(!cartItems.length) return <Navigate replace to="/cart"/>;
-  const key=JSON.stringify(cartItems.map(({id,quantity,price,weight,name})=>[id,quantity,price,weight,name]));
+  const key=JSON.stringify(cartItems.map(({id,quantity,price,weight,name,lineId})=>[id,quantity,price,weight,name,lineId]));
   return <Preview key={key} products={cartItems} subtotal={subtotal}/>;
 }
 
 function Preview({products,subtotal}){
   const {t,tamil}=usePreferences();
   const navigate=useNavigate();
-  const {clearCart}=useCart();
+  const {placeOrder}=useCart();
   const [storageError,setStorageError]=useState(false);
   const [customer,setCustomer]=useState(null);
   const [editing,setEditing]=useState(true);
@@ -37,12 +37,11 @@ function Preview({products,subtotal}){
     setEditing(false);
   }
   function confirmSent(){
-    if(!saveBill(bill,products) || !updateBill(bill.orderRef)){
+    if(!saveBill(bill,products) || !placeOrder(bill.orderRef)){
       setStorageError(true);
       return;
     }
     navigate('/my-orders',{replace:true,state:{placed:bill.orderRef}});
-    clearCart();
   }
   const items=useMemo(()=>tamil?products.map(tamilProduct):products,[tamil,products]);
   return <section ref={section} tabIndex={-1} className="guest-bill">

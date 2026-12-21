@@ -2,27 +2,47 @@ import {useState,useEffect} from 'react';
 import {Preferences} from './preferences';
 
 function read(key,fallback) {
-  try {return JSON.parse(localStorage.getItem(key)) ?? fallback;}
-  catch {return fallback;}
+  try {
+    const value=JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(fallback)) return Array.isArray(value) ? value.filter(id=>typeof id==='string') : fallback;
+    return typeof value==='boolean' ? value : fallback;
+  } catch {return fallback;}
 }
+
+const emptyWishlist=[];
+// Write only the preference the visitor changed. A stale tab must never
+// replace another tab's saved products when changing language or theme.
+function usePreference(key,fallback) {
+  const [value,setValue]=useState(()=>read(key,fallback));
+  useEffect(()=>{
+    function refresh(event) {
+      if (event.type==='pageshow' || event.key===key || event.key===null) setValue(read(key,fallback));
+    }
+    window.addEventListener('storage',refresh);
+    window.addEventListener('pageshow',refresh);
+    return ()=>{
+      window.removeEventListener('storage',refresh);
+      window.removeEventListener('pageshow',refresh);
+    };
+  },[key,fallback]);
+  function save(next){
+    setValue(next);
+    try { localStorage.setItem(key,JSON.stringify(next)); }
+    catch { /* Preferences still work for this visit. */ }
+  }
+  return [value,save];
+}
+
 export default function PreferencesProvider({children}) {
-  const [dark,setDark]=useState(()=>read('arp-dark',false));
-  const [tamil,setTamil]=useState(()=>read('arp-tamil',false));
-  const [wishlist,setWishlist]=useState(()=>{
-    const saved=read('arp-wishlist',[]);
-    return Array.isArray(saved)?saved:[];
-  });
+  const [dark,setDark]=usePreference('arp-dark',false);
+  const [tamil,setTamil]=usePreference('arp-tamil',false);
+  const [wishlist,setWishlist]=usePreference('arp-wishlist',emptyWishlist);
   useEffect(()=>{
     document.documentElement.lang=tamil?'ta':'en';
     document.documentElement.classList.toggle('night',dark);
-    try {
-      localStorage.setItem('arp-dark',JSON.stringify(dark));
-      localStorage.setItem('arp-tamil',JSON.stringify(tamil));
-      localStorage.setItem('arp-wishlist',JSON.stringify(wishlist));
-    } catch { /* Preferences still work for this visit. */ }
-  },[dark,tamil,wishlist]);
+  },[dark,tamil]);
   function toggle(id) {
-    setWishlist(ids=>ids.includes(id)?ids.filter(value=>value!==id):[...ids,id]);
+    setWishlist(wishlist.includes(id)?wishlist.filter(value=>value!==id):[...wishlist,id]);
   }
-  return <Preferences.Provider value={{dark,setDark,tamil,setTamil,wishlist,toggle,t:(en,ta)=>tamil?ta:en}}>{children}</Preferences.Provider>;
+  return <Preferences.Provider value={{dark,setDark,tamil,setTamil,t:(en,ta)=>tamil?ta:en,wishlist,toggle}}>{children}</Preferences.Provider>;
 }

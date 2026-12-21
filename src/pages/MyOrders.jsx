@@ -1,3 +1,4 @@
+import {useCart} from '../context/useCart';
 import {useEffect,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {CheckCircle2,ReceiptText} from 'lucide-react';
@@ -10,6 +11,7 @@ const amount = cents => '₹'+(cents/100).toFixed(2);
 
 export default function MyOrders(){
   const {t,tamil}=usePreferences();
+  const {placeOrder}=useCart();
   const {state}=useLocation();
   const [rows,setRows]=useState(guestOrders);
   const [recent,setRecent]=useState(state?.placed);
@@ -22,9 +24,9 @@ export default function MyOrders(){
   },[]);
   function change(ref,remove=false){
     if(remove && !window.confirm(t('Remove this bill from this browser? This will not cancel the order.','இந்த உலாவியிலிருந்து பில்லை நீக்கவா? ஆர்டர் ரத்து ஆகாது.')))return;
-    const ok=updateBill(ref,remove);
+    const ok=remove ? updateBill(ref,true) : placeOrder(ref);
     setError(!ok);
-    if(ok && !remove)setRecent(ref);
+    if(ok && !remove){setRecent(ref);window.scrollTo(0,0);}
     setRows(guestOrders());
   }
   return <section className="my-orders">
