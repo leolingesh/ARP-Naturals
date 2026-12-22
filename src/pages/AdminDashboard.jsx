@@ -72,7 +72,7 @@ function ProductEditor({product,onSaved}) {
 }
 export default function AdminDashboard() {
   const {t}=usePreferences();
-  const {user,signOut}=useAuth();
+  const {user,signOut,keep,remember}=useAuth();
   const {products,refresh}=useCatalog();
   const [editing,setEditing]=useState(null);
   const [tab,setTab]=useState('queue');
@@ -92,7 +92,10 @@ export default function AdminDashboard() {
         <g stroke="currentColor" fill="none" strokeWidth="1.1"><path d="M30 198 Q123 94 252 -9"/>
         {[ [66,159,-14],[83,143,101],[122,105,2],[147,84,97],[184,48,2],[210,26,86] ].map(([x,y,a])=><use key={x} href="#arp-leaf" transform={`translate(${x} ${y}) rotate(${a})`}/>)}</g>
       </svg><div><span className="admin-kicker">ARP NATURALS</span><h1>{t('Store management','கடை நிர்வாகம்')}</h1></div>
-      <button onClick={signOut}><LogOut size={16}/> {t('Sign out','வெளியேறு')}</button>
+      <div className="admin-session">
+        <label><input type="checkbox" checked={!!keep} onChange={e=>remember(e.target.checked)}/>{t('Keep me signed in on this private device','என் சொந்தச் சாதனத்தில் உள்நுழைந்தே இருக்கவும்')}</label>
+        <button onClick={signOut}><LogOut size={16}/> {t('Sign out','வெளியேறு')}</button>
+      </div>
     </header>
     <nav className="management-nav" aria-label={t('Store management','கடை நிர்வாகம்')}>
       <button aria-pressed={tab==='queue'} onClick={()=>setTab('queue')}><ShoppingBag size={18}/> {t('Orders','ஆர்டர்கள்')}</button>

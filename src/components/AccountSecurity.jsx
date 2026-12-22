@@ -107,7 +107,7 @@ function Verification({children}){
     </form>}
     {phase==='error' && <><p role="alert">{denied}</p><button className="access-help" onClick={()=>{setPhase('checking');setRetry(n=>n+1);}}>{t('Try again','மீண்டும் முயலுங்கள்')}</button></>}
     <p role="status">{phase==='checking'||phase==='verified'?t('Checking access…','சரிபார்க்கிறோம்…'):message}</p>
-    <p className="owner-time">{t('After 15 minutes without activity, this browser signs you out.','15 நிமிடம் பயன்படுத்தாவிட்டால் தானாக வெளியேறும்.')}</p>
+    <p className="owner-time">{t('Shared devices sign out after 15 minutes of inactivity.','பகிரும் சாதனத்தில் 15 நிமிடம் பயன்படுத்தாவிட்டால் தானாக வெளியேறும்.')}</p>
     <button className="access-switch" onClick={signOut}>{t('Sign out','வெளியேறு')}</button>
   </section>;
 }

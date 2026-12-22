@@ -1,3 +1,4 @@
+import DeliveryPanel from './DeliveryPanel';
 import {Search,RefreshCw,PackageOpen,Inbox,Clock3,Truck,Wallet,MessageCircle,SearchX} from 'lucide-react';
 import {useEffect,useState} from 'react';
 import {request,stages} from '../lib/tracking';
@@ -91,6 +92,7 @@ export default function ShopQueue(){
   {rows?.map(row=><article key={row.ref}>
    <header><strong>{row.ref}</strong><time>{new Date(row.created).toLocaleString(tamil?'ta-IN':'en-IN',{timeZone:'Asia/Kolkata'})}</time></header>
    <b className={"queue-status "+row.stage}>{t(...stages[row.stage])}</b>
+   <DeliveryPanel row={row}/>
    <ul>{row.items.map(i=><li key={i.id}><span>{tamil?tamilProduct(i).name:i.name} · {i.weight} × {i.quantity}</span><span>₹{(i.quantity*i.price).toFixed(2)}</span></li>)}</ul>
    <footer><span>₹{row.subtotal}{row.delivery!=null?' + ₹'+row.delivery:''}</span><strong>₹{(Number(row.subtotal)+Number(row.delivery)).toFixed(2)}</strong></footer>
    <form onSubmit={e=>advance(e,row)} className="management-nav">

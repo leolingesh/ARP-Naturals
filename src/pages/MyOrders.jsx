@@ -4,7 +4,9 @@ import {useEffect,useState} from 'react';
 import {Link,useLocation} from 'react-router-dom';
 import {CheckCircle2,ReceiptText} from 'lucide-react';
 import {usePreferences} from '../context/preferences';
-import {guestOrders,updateBill} from '../lib/guestOrders';
+import DeliveryForm from '../components/DeliveryForm';
+import './Bill.css';
+import {guestOrders,updateBill,pendingDelivery} from '../lib/guestOrders';
 import {tamilProduct} from '../data/tamil';
 import './MyOrders.css';
 
@@ -26,15 +28,17 @@ export default function MyOrders(){
   const {progress,failed}=useProgress(rows);
   const [busy,setBusy]=useState(false);
   const [problem,setProblem]=useState('');
-  async function change(ref,remove=false){
+  const [editing,setEditing]=useState(null);
+  async function change(ref,remove=false,customer=pendingDelivery(ref)){
     if(busy)return;
+    if(!remove && !customer){setEditing(ref);return;}
     if(remove && !window.confirm(t('Remove this bill from this browser? This will not cancel the order.','இந்த உலாவியிலிருந்து பில்லை நீக்கவா? ஆர்டர் ரத்து ஆகாது.')))return;
     setBusy(true);
     setProblem('');
     try{
-    const ok=remove ? updateBill(ref,true) : await placeOrder(ref);
+    const ok=remove ? updateBill(ref,true) : await placeOrder(ref,customer);
     setError(!ok);
-    if(ok && !remove){setRecent(ref);window.scrollTo(0,0);}
+    if(ok && !remove){setEditing(null);setRecent(ref);window.scrollTo(0,0);}
     setRows(guestOrders());
     }catch(e){setProblem(retryText(t,e.message));window.scrollTo(0,0);}
     finally{setBusy(false);}
@@ -62,7 +66,9 @@ export default function MyOrders(){
       })}</ul>
       <footer><strong>{t('Subtotal before delivery','விநியோகக் கட்டணம் தவிர')}</strong><strong>{amount(items.reduce((n,i)=>n+Math.round(i.price*100)*i.quantity,0))}</strong></footer>
       {info?.delivery!=null && <footer><span>{t('Delivery','விநியோகம்')} ₹{info.delivery}</span><strong>{t('Total','மொத்தம்')} {amount(sum+Math.round(info.delivery*100))}</strong></footer>}
-      {!placed && <button disabled={busy} className="btn btn-primary" onClick={()=>change(orderRef)}>{t('I sent this bill on WhatsApp','இந்த பில்லை வாட்ஸ்அப்பில் அனுப்பிவிட்டேன்')}</button>}
+      {!placed && <small>{t('Confirming shares your name, phone and address with the shop for delivery and billing.','உறுதி செய்தால் உங்கள் பெயர், கைப்பேசி எண், முகவரி கடைக்கு அனுப்பப்படும்.')}</small>}
+      {!placed && editing===orderRef && <DeliveryForm busy={busy} onReview={c=>change(orderRef,false,c)} submitLabel={t('Confirm sent bill','அனுப்பிய பில்லை உறுதி செய்')}/>}
+      {!placed && editing!==orderRef && <button disabled={busy} className="btn btn-primary" onClick={()=>change(orderRef)}>{t('I sent this bill on WhatsApp','இந்த பில்லை வாட்ஸ்அப்பில் அனுப்பிவிட்டேன்')}</button>}
       <button disabled={busy} className="store-action" onClick={()=>change(orderRef,true)}>{t('Remove from this device','இந்தச் சாதனத்திலிருந்து நீக்கு')}</button>
     </article>})}
     <Link className="btn btn-primary" to="/shop">{t('Continue shopping','கடைக்குச் செல்லவும்')}</Link>

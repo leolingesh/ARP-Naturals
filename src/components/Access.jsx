@@ -9,7 +9,7 @@ import '../pages/Account.css';
 export default function Access(){
   const owner=useOwnerLanguage();
   const {t}=owner;
-  const {isConfigured}=useAuth();
+  const {isConfigured,remember}=useAuth();
   const [mode,setMode]=useState('login');
   const [busy,setBusy]=useState(false);
   const [visible,setVisible]=useState(false);
@@ -34,7 +34,10 @@ export default function Access(){
       } else {
         const result=await supabase.auth.signInWithPassword({email,password});
         if(result.error) throw result.error;
-        if(result.data.session) return;
+        if(result.data.session){
+          if(result.data.user?.app_metadata?.store_role==='admin')remember(fields.has('trusted'));
+          return;
+        }
       }
       setSent(true);form.reset();
       setMessage(t('If an account exists, open the reset email in this same browser.','கணக்கு இருந்தால் இதே உலாவியில் இணைப்பைத் திறக்கவும்.'));
@@ -62,6 +65,7 @@ export default function Access(){
             <input key={mode} id="access-password" name="password" type={visible?'text':'password'} autoComplete="current-password" required/>
             <button type="button" aria-label={visible?t('Hide password','மறை'):t('Show password','காட்டு')} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
           </div>
+          <label className="trust-choice"><input type="checkbox" name="trusted" style={{width:20,height:20,minHeight:20,marginRight:8,verticalAlign:'middle'}}/>{t('Keep me signed in on this private device','என் சொந்தச் சாதனத்தில் உள்நுழைந்தே இருக்கவும்')}</label>
         </>}
         <button className="btn btn-primary" disabled={busy||!isConfigured}>{busy?t('Please wait…','காத்திருக்கவும்…'):reset?t('Send reset link','இணைப்பை அனுப்பு'):t('Sign in','உள்நுழைக')}</button>
       </>}

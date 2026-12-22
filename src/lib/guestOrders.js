@@ -1,4 +1,9 @@
 // Each bill has its own key so simultaneous tabs cannot overwrite other orders.
+// Keep the active draft only in memory. Never persist delivery details in browser storage.
+let draft;
+export function holdDelivery(ref,customer){draft={ref,customer};}
+export function pendingDelivery(ref){return draft?.ref===ref?draft.customer:null;}
+export function forgetDelivery(ref){if(draft?.ref===ref)draft=null;}
 const prefix = 'arp:guest-order:v1:';
 const validRef = ref => /^ARP-[0-9A-F]{8}$/.test(ref);
 
@@ -41,6 +46,7 @@ export function updateBill(ref, remove = false) {
   try {
     const row = guestOrders()?.find(item => item.orderRef === ref);
     if (!row) return false;
+    forgetDelivery(ref);
     if (remove) localStorage.removeItem(prefix + ref);
     else localStorage.setItem(prefix + ref, JSON.stringify({...row,placed:true}));
     return true;

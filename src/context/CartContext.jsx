@@ -186,7 +186,7 @@ export function CartProvider({ children }) {
     commitCart([]);
   };
 
-  const placeOrder = async (ref) => {
+  const placeOrder = async (ref,customer) => {
     const order=guestOrders()?.find(row=>row.orderRef===ref);
     if (!order) return false;
     if (order.placed) return true;
@@ -195,7 +195,7 @@ export function CartProvider({ children }) {
       order.token=guestOrders()?.find(r=>r.orderRef===ref)?.token;
     }
     if(!order.token)return false;
-    await request('submit_guest',{p_ref:ref,p_token:order.token,p_items:order.items.map(({id,quantity,price})=>({id,quantity,price}))});
+    await request('place_guest_delivery',{p_customer:customer,p_ref:ref,p_token:order.token,p_items:order.items.map(({id,quantity,price})=>({id,quantity,price}))});
     const saved=guestOrders()?.find(r=>r.orderRef===ref);
     if(!saved || saved.token!==order.token)return false;
     if(saved.placed)return true;

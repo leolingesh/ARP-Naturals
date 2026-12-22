@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {usePreferences} from '../context/preferences';
 import {deliveryDetails} from '../lib/delivery';
 
-export default function DeliveryForm({customer,onReview}){
+export default function DeliveryForm({customer,onReview,submitLabel,busy=false,admin=false}){
   const {t}=usePreferences();
   const [errors,setErrors]=useState([]);
   const fields=[
@@ -32,7 +32,7 @@ export default function DeliveryForm({customer,onReview}){
         {invalid && <small id={key+'-error'} role="alert">{message}</small>}
       </div>;
     })}
-    <small>{t('Your bill image and PDF include these details. Check the recipient before sharing.','இந்த விவரங்கள் பில் படத்திலும் PDF கோப்பிலும் இருக்கும். பகிரும் முன் பெறுநரைச் சரிபாருங்கள்.')}</small>
-    <button className="btn btn-primary" type="submit">{t('Review bill','பில்லைப் பார்க்கவும்')} →</button>
+    {!admin && <small>{t('Your bill image and PDF include these details. Check the recipient before sharing.','இந்த விவரங்கள் பில் படத்திலும் PDF கோப்பிலும் இருக்கும். பகிரும் முன் பெறுநரைச் சரிபாருங்கள்.')}</small>}
+    <button disabled={busy} className="btn btn-primary" type="submit">{submitLabel||t('Review bill','பில்லைப் பார்க்கவும்')} →</button>
   </form>;
 }

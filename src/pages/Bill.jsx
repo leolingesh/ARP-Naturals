@@ -1,7 +1,7 @@
 import {retryText} from '../lib/tracking';
 import DeliveryForm from '../components/DeliveryForm';
 import {useMemo,useState,useRef,useEffect} from 'react';
-import {saveBill} from '../lib/guestOrders';
+import {saveBill,holdDelivery} from '../lib/guestOrders';
 import {Link,Navigate,useNavigate} from 'react-router-dom';
 import {useCart} from '../context/useCart';
 import {usePreferences} from '../context/preferences';
@@ -33,6 +33,7 @@ function Preview({products,subtotal}){
     orderDate:new Date().toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata'})
   }));
   function review(details){
+    holdDelivery(bill.orderRef,details);
     setCustomer(details);
     setStorageError(!saveBill(bill,products));
     setEditing(false);
@@ -44,7 +45,7 @@ function Preview({products,subtotal}){
     setBusy(true);
     setProblem('');
     try{
-    if(!saveBill(bill,products) || !await placeOrder(bill.orderRef)){
+    if(!saveBill(bill,products) || !await placeOrder(bill.orderRef,customer)){
       setStorageError(true);
       return;
     }
@@ -82,7 +83,7 @@ function Preview({products,subtotal}){
       <strong>{t('Sent your bill on WhatsApp?','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டீர்களா?')}</strong>
       <small>{t('Confirm after sending to mark this order as placed and clear your bag.','அனுப்பிய பிறகு உறுதி செய்யுங்கள். ஆர்டர் பதிவாகி பை காலியாகும்.')}</small>
       {storageError && <small role="alert">{t('History unavailable. Download your bill before leaving.','பில்லைச் சேமிக்க முடியவில்லை. வெளியேறும் முன் பதிவிறக்கவும்.')}</small>}
-      <small>{t('Order number, items and prices go to the shop dashboard. Delivery details stay in your WhatsApp bill.','பில் எண், பொருட்கள், விலை மட்டும் கடைக்குப் பதிவாகும். முகவரி வாட்ஸ்அப் பில்லில் இருக்கும்.')}</small>
+      <small>{t('Confirming saves your name, phone and delivery address with this order for the shop to fulfil it and download your bill.','உறுதி செய்தால், கடை ஆர்டரை அனுப்பவும் பில்லைப் பதிவிறக்கவும் உங்கள் பெயர், தொலைபேசி எண், முகவரி ஆர்டருடன் சேமிக்கப்படும்.')}</small>
       {problem && <p role="alert">{problem}</p>}
       <button disabled={busy} className="btn btn-primary order-done" type="button" onClick={confirmSent}>{t('I sent my bill on WhatsApp','வாட்ஸ்அப்பில் பில்லை அனுப்பிவிட்டேன்')}</button>
       <Link className="store-action" to="/my-orders">{t('My Orders','என் ஆர்டர்கள்')} →</Link>

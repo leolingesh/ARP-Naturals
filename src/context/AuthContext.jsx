@@ -14,6 +14,19 @@ export function AuthProvider({children}){
   const [session,setSession]=useState(null);
   const [loading,setLoading]=useState(isSupabaseConfigured);
   const [recovery,setRecovery]=useState(false);
+  const [keep,setKeep]=useState(()=>{try{return localStorage.getItem('arp_trusted_admin')==='yes';}catch{return false;}});
+  const remember=useCallback(value=>{
+    try{
+      if(value)localStorage.setItem('arp_trusted_admin','yes');
+      else localStorage.removeItem('arp_trusted_admin');
+      setKeep(value);
+    }catch{setKeep(false);}
+  },[]);
+  useEffect(()=>{
+    function syncTrust(e){if(e.key==='arp_trusted_admin')setKeep(e.newValue==='yes');}
+    window.addEventListener('storage',syncTrust);
+    return ()=>window.removeEventListener('storage',syncTrust);
+  },[]);
   const [notice,setNotice]=useState('');
   useEffect(()=>{
     forgetDrafts();
@@ -23,7 +36,7 @@ export function AuthProvider({children}){
         try {localStorage.setItem('arp_admin_activity_'+current.user.id,String(Date.now()));} catch { /* Storage unavailable. */ }
       }
       if(event==='PASSWORD_RECOVERY'){
-        setRecovery(true);
+        remember(false);setRecovery(true);
         if(location.pathname!=='/account'){
           history.replaceState(null,'','/account');
           window.dispatchEvent(new PopStateEvent('popstate'));
@@ -31,7 +44,7 @@ export function AuthProvider({children}){
       }
       if(!current){
         setRecovery(false);
-        if(event==='SIGNED_OUT') forgetDrafts();
+        if(event==='SIGNED_OUT'){forgetDrafts();remember(false);}
       }
       setSession(current);
       setLoading(false);
@@ -39,8 +52,9 @@ export function AuthProvider({children}){
     });
     const timer=setTimeout(()=>setLoading(false),12000);
     return ()=>{clearTimeout(timer);data.subscription.unsubscribe();};
-  },[]);
+  },[remember]);
   const signOut=useCallback(async()=>{
+    remember(false);
     forgetDrafts();
     try {
       const {error}=await supabase.auth.signOut({scope:'local'});
@@ -51,7 +65,7 @@ export function AuthProvider({children}){
       setSession(null);
       setNotice('Sign out failed. Reconnect and try again before leaving this device.');
     }
-  },[]);
+  },[remember]);
   // Retire any legacy customer session without touching the owner session.
   useEffect(()=>{
     if(session?.user && session.user.app_metadata?.store_role!=='admin'){
@@ -61,7 +75,7 @@ export function AuthProvider({children}){
   },[session,signOut]);
   const adminId=session?.user?.app_metadata?.store_role==='admin'?session.user.id:null;
   useEffect(()=>{
-    if(!adminId) return;
+    if(!adminId || keep) return;
     const limit=15*60*1000;
     const key='arp_admin_activity_'+adminId;
     let last=Date.now();
@@ -103,9 +117,9 @@ export function AuthProvider({children}){
       window.removeEventListener('storage',sync);
       document.removeEventListener('visibilitychange',tick);
     };
-  },[adminId,signOut]);
+  },[adminId,signOut,keep]);
   if(notice) return <section className="store-panel"><p role="alert">{notice}</p><button className="store-action" onClick={signOut}>Retry sign out</button></section>;
-  return <AuthContext.Provider value={{session,user:session?.user??null,loading,recovery,signOut,isConfigured:isSupabaseConfigured}}>
+  return <AuthContext.Provider value={{keep,remember,session,user:session?.user??null,loading,recovery,signOut,isConfigured:isSupabaseConfigured}}>
     {children}
   </AuthContext.Provider>;
 }

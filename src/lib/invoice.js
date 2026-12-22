@@ -71,7 +71,7 @@ export function createInvoice({orderRef,orderDate,customer,fullAddress,items,sub
     y+=8;
     for(const value of [customer.name,customer.phone,customer.address+' - '+customer.pincode])lines(value,175);
     room(12);y+=3;
-    text('Delivery and payment to be confirmed with the shop on WhatsApp.',17,y,10,false,muted);
+    text(payment?'Payment status: '+payment:'Delivery and payment to be confirmed with the shop on WhatsApp.',17,y,10,false,muted);
   } else {
   text('DELIVER TO',17,y,9,true,muted);
   text('PAYMENT  /  UPI',193,y,9,true,muted,'right');
