@@ -70,7 +70,7 @@ export default function ShopQueue({stage,title}){
   setDraft(value);setQuery(value.trim());move(0);setRefresh(v=>v+1);
  }
  const cards=[
-  [Inbox,t('Orders','ஆர்டர்கள்'),result?.total],
+  [Inbox,t('All orders','மொத்த ஆர்டர்கள்'),result?.all_orders],
   [Clock3,t('To confirm','உறுதி செய்ய'),result?.new],
   [Wallet,t('Awaiting payment','பணம் வர வேண்டும்'),result?.confirmed],
   [Truck,t('Ready to ship','அனுப்பத் தயார்'),result?.paid]
@@ -82,7 +82,7 @@ export default function ShopQueue({stage,title}){
   </div>}
   <div className="queue-panel">
    <div className="queue-tools">
-    <h2><MessageCircle size={22}/>{title||t('WhatsApp orders','வாட்ஸ்அப் ஆர்டர்கள்')}{title&&result&&!failed&&<span className="stage-total">{result.total}</span>}</h2>
+    <h2><MessageCircle size={22}/>{title||t('Awaiting confirmation','உறுதிக்காகக் காத்திருப்பவை')}{result&&!failed&&<span className="stage-total">{result.total}</span>}</h2>
     <form onSubmit={e=>{e.preventDefault();search(draft);}}>
      <input name="ref" type="search" value={draft} onChange={e=>setDraft(e.target.value)} maxLength="12" aria-label={t('Bill number','பில் எண்')} placeholder={t('Enter bill number','பில் எண்ணை உள்ளிடவும்')}/>
      <button className="management-primary"><Search size={17}/>{t('Search','தேடு')}</button>
@@ -92,7 +92,7 @@ export default function ShopQueue({stage,title}){
    {query && <button type="button" onClick={()=>search('')}>{query} × {t('Clear search','தேடலை நீக்கு')}</button>}
    {failed?<p role="alert">{t('Unable to refresh. Check admin sign-in.','புதுப்பிக்க முடியவில்லை. நிர்வாக உள்நுழைவைச் சரிபார்க்கவும்.')}</p>:!rows?<p role="status">{t('Loading orders…','ஆர்டர்கள் வருகின்றன…')}</p>:!rows.length?<div className="queue-empty">
     <span>{empty?<SearchX size={32}/>:<PackageOpen size={34}/>}</span>
-    <h3>{empty?t('No matching orders','பொருந்தும் ஆர்டர்கள் இல்லை'):t('No orders yet','இன்னும் ஆர்டர்கள் இல்லை')}</h3>
+    <h3>{empty?t('No matching orders','பொருந்தும் ஆர்டர்கள் இல்லை'):stage==='queue'?t('No orders awaiting confirmation','உறுதி செய்ய வேண்டிய ஆர்டர்கள் இல்லை'):t('No orders yet','இன்னும் ஆர்டர்கள் இல்லை')}</h3>
     <p>{empty?t('Check the bill number or clear the search.','பில் எண்ணைச் சரிபார்க்கவும் அல்லது தேடலை நீக்கவும்.'):title?t('Orders will appear here when their status changes to this stage.','இந்த நிலைக்கு மாறும் ஆர்டர்கள் இங்கே தெரியும்.'):t('New orders appear here when customers mark their WhatsApp bill as sent.','வாட்ஸ்அப்பில் பில்லை அனுப்பியதாக வாடிக்கையாளர் குறித்ததும் ஆர்டர் இங்கே தெரியும்.')}</p>
    </div>:<p className="queue-tip">{t('Check the bill number and items against WhatsApp before confirming. Paid orders are added to Sales automatically.','வாட்ஸ்அப் பில் எண்ணையும் பொருட்களையும் சரிபார்த்து உறுதி செய்யுங்கள். பணம் வந்ததாகக் குறித்தால் விற்பனையில் தானாகச் சேரும்.')}</p>}
    {notice && <p role="status">{t(...notice)}</p>}
