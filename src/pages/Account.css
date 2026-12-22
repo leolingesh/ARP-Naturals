@@ -87,3 +87,25 @@
 .customer-access:lang(ta) :is(h1,p,label,button,small) {line-height:1.65;letter-spacing:normal;overflow-wrap:anywhere}
 .customer-access:lang(ta) h1 {font-size:1.45rem}
 .customer-access:lang(ta) .btn {height:auto;padding:.7rem}
+
+.customer-access.store-panel label.trust-choice {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: .65rem;
+  line-height: 1.5;
+  min-height: 44px;
+  padding-block: .65rem;
+  margin: .5rem 0;
+  cursor: pointer;
+}
+.customer-access.store-panel .trust-choice input[type="checkbox"] {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  margin: .1rem 0 0;
+  accent-color: #24533f;
+  cursor: pointer;
+}

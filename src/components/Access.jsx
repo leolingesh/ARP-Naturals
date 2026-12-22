@@ -65,7 +65,7 @@ export default function Access(){
             <input key={mode} id="access-password" name="password" type={visible?'text':'password'} autoComplete="current-password" required/>
             <button type="button" aria-label={visible?t('Hide password','மறை'):t('Show password','காட்டு')} onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
           </div>
-          <label className="trust-choice"><input type="checkbox" name="trusted" style={{width:20,height:20,minHeight:20,marginRight:8,verticalAlign:'middle'}}/>{t('Keep me signed in on this private device','என் சொந்தச் சாதனத்தில் உள்நுழைந்தே இருக்கவும்')}</label>
+          <label className="trust-choice"><input type="checkbox" name="trusted"/><span>{t('Keep me signed in on this private device','என் சொந்தச் சாதனத்தில் உள்நுழைந்தே இருக்கவும்')}</span></label>
         </>}
         <button className="btn btn-primary" disabled={busy||!isConfigured}>{busy?t('Please wait…','காத்திருக்கவும்…'):reset?t('Send reset link','இணைப்பை அனுப்பு'):t('Sign in','உள்நுழைக')}</button>
       </>}
