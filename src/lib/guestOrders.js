@@ -26,6 +26,8 @@ export function saveBill(bill, products) {
 // Launch cleanup covers only placed demo bills. Keep drafts and all later orders.
 const demoRefs = new Set(['ARP-194B4D40','ARP-2D4EBCBC','ARP-3652070A','ARP-D75A0C2D','ARP-265E19BB','ARP-2343193E','ARP-710D41B7']);
 const demoEnd = Date.parse('2026-12-22T06:49:56.824Z');
+const finalDemoRefs = new Set(['ARP-0667F0B1','ARP-76F910D0','ARP-F8BEE41F','ARP-5436657A']);
+const finalDemoEnd = Date.parse('2026-12-22T07:15:52.808Z');
 export function guestOrders() {
   const rows = [];
   try {
@@ -39,7 +41,8 @@ export function guestOrders() {
             typeof i.id === 'string' && typeof i.name === 'string' && typeof i.weight === 'string' &&
             Number.isFinite(i.price) && i.price >= 0 && Number.isSafeInteger(i.quantity) && i.quantity > 0
           )) {
-          if (row.placed && demoRefs.has(row.orderRef) && row.created <= demoEnd) {
+          if (row.placed && ((demoRefs.has(row.orderRef) && row.created <= demoEnd) ||
+              (finalDemoRefs.has(row.orderRef) && row.created <= finalDemoEnd))) {
             localStorage.removeItem(key);
             continue;
           }

@@ -39,11 +39,12 @@ test('launch cleanup removes placed demo bills only',()=>{
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});
   try {
     const cutoff=Date.parse('2026-12-22T06:49:56.824Z');
-    for(const [orderRef,created,placed] of [['ARP-194B4D40',cutoff,true],['ARP-00000002',cutoff-100,false],['ARP-265E19BB',cutoff+1,true],['ARP-00000004',cutoff-5,true]]){
+    for(const [orderRef,created,placed] of [['ARP-5436657A',cutoff+1200000,true],['ARP-194B4D40',cutoff,true],['ARP-00000002',cutoff-100,false],['ARP-265E19BB',cutoff+1,true],['ARP-00000004',cutoff-5,true]]){
       storage[prefix+orderRef]=JSON.stringify({orderRef,created,placed,items:[{id:'soap',name:'Soap',price:40,weight:'100g',quantity:1}]});
     }
     assert.deepEqual(guestOrders().map(x=>x.orderRef),['ARP-265E19BB','ARP-00000004','ARP-00000002']);
     assert.equal(storage[prefix+'ARP-194B4D40'],undefined);
+    assert.equal(storage[prefix+'ARP-5436657A'],undefined);
     assert.equal(storage.cart,'keep');
   } finally {delete globalThis.localStorage;}
 });
