@@ -156,3 +156,7 @@
 .delivery-info svg{vertical-align:middle}
 .delivery-info button{justify-self:start}
 .delivery-panel .delivery-form input{width:100%}
+.admin-workspace>nav.management-nav{align-items:stretch}
+.admin-workspace>nav.management-nav button:nth-child(n+5):not([aria-pressed=true]){background:var(--wash);color:var(--ink)}
+.admin-workspace>nav.management-nav button svg{flex:none}
+.stage-total{padding:.12rem .65rem;border-radius:2rem;background:var(--wash);color:var(--ink);font-size:.95rem}

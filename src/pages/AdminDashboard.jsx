@@ -3,7 +3,7 @@ import {tamilProduct,label} from '../data/tamil';
 import {usePreferences} from '../context/preferences';
 import {Sales} from '../components/Sales';
 import {useState} from 'react';
-import {ChartNoAxesCombined,ShoppingBag,ClipboardList, Package, LogOut, Plus, Pencil} from 'lucide-react';
+import {ClipboardCheck,BadgeCheck,Truck,PackageCheck,ChartNoAxesCombined,ShoppingBag,ClipboardList, Package, LogOut, Plus, Pencil} from 'lucide-react';
 import './AdminDashboard.css';
 import {useAuth} from '../context/useAuth';
 import {useCatalog} from '../context/useCatalog';
@@ -76,6 +76,13 @@ export default function AdminDashboard() {
   const {products,refresh}=useCatalog();
   const [editing,setEditing]=useState(null);
   const [tab,setTab]=useState('queue');
+  const statusTabs=[
+    ['confirmed',ClipboardCheck,t('Confirmed','உறுதியானவை')],
+    ['paid',BadgeCheck,t('Payment verified','பணம் பெற்றவை')],
+    ['shipped',Truck,t('Shipped','அனுப்பியவை')],
+    ['delivered',PackageCheck,t('Delivered','வழங்கியவை')]
+  ];
+  const selected=statusTabs.find(([stage])=>stage===tab);
   const [notice,setNotice]=useState('');
   const [search,setSearch]=useState('');
   const [productFilter,setProductFilter]=useState('all');
@@ -102,13 +109,18 @@ export default function AdminDashboard() {
       <button aria-pressed={tab==='orders'} onClick={()=>setTab('orders')}><ClipboardList size={18}/> {t('Past orders','பழைய ஆர்டர்கள்')}</button>
       <button aria-pressed={tab==='products'} onClick={()=>setTab('products')}><Package size={18}/> {t('Products','பொருட்கள்')}</button>
       <button aria-pressed={tab==='sales'} onClick={()=>setTab('sales')}><ChartNoAxesCombined size={18}/> {t('Sales','விற்பனை')}</button>
+      {statusTabs.map(([stage,Icon,title])=>
+        <button key={stage} aria-pressed={tab===stage} onClick={()=>setTab(stage)}>
+          <Icon size={18}/><span>{title}</span>
+        </button>
+      )}
     </nav>
     {tab==='sales' && <p className="ledger-note">{t('Use Sales for manual entries only when a bill is missing from Orders.','ஆர்டர்களில் இல்லாத பில்களை மட்டும் விற்பனையில் நேரடியாகப் பதிவு செய்யுங்கள்.')}</p>}
     {(missing>0) && <div className="stock-alerts">
       {missing>0 && <button onClick={()=>{setTab('products');setSearch('');setProductFilter('photos');}}>{missing} {t('missing photos','படம் தேவை')}</button>}
     </div>}
 
-    {tab==='queue'?<ShopQueue/>:tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
+    {tab==='queue'||selected?<ShopQueue key={tab} stage={tab} title={selected?.[2]}/>:tab==='sales'?<Sales/>:tab==='orders'?<OrderList admin userId={user.id}/>:
     <section className="store-panel"><div className="management-toolbar"><h2>{t('Products','பொருட்கள்')}</h2><button className="management-primary" onClick={()=>{setNotice('');setEditing({});}}><Plus size={16}/> {t('Add product','பொருளைச் சேர்')}</button></div>
     <p role="status">{notice && t(...notice)}</p>
     {editing && <><ProductEditor key={editing.id || 'new'} product={editing.id?editing:null} onSaved={async()=>{await refresh();setEditing(null);setNotice(['Product saved.','சேமிக்கப்பட்டது.']);}}/><button onClick={()=>{setEditing(null);refresh();}}>{t('Close editor','திருத்தத்தை மூடு')}</button></>}
