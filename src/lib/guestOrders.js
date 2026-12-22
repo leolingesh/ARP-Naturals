@@ -23,6 +23,9 @@ export function saveBill(bill, products) {
   } catch { return false; }
 }
 
+// Launch cleanup covers only placed demo bills. Keep drafts and all later orders.
+const demoRefs = new Set(['ARP-194B4D40','ARP-2D4EBCBC','ARP-3652070A','ARP-D75A0C2D','ARP-265E19BB','ARP-2343193E','ARP-710D41B7']);
+const demoEnd = Date.parse('2026-12-22T06:49:56.824Z');
 export function guestOrders() {
   const rows = [];
   try {
@@ -35,7 +38,13 @@ export function guestOrders() {
           Array.isArray(row.items) && row.items.length && row.items.every(i =>
             typeof i.id === 'string' && typeof i.name === 'string' && typeof i.weight === 'string' &&
             Number.isFinite(i.price) && i.price >= 0 && Number.isSafeInteger(i.quantity) && i.quantity > 0
-          )) rows.push(row);
+          )) {
+          if (row.placed && demoRefs.has(row.orderRef) && row.created <= demoEnd) {
+            localStorage.removeItem(key);
+            continue;
+          }
+          rows.push(row);
+        }
       } catch { /* Ignore a damaged entry without hiding the other bills. */ }
     }
     return rows.sort((a,b)=>b.created-a.created);

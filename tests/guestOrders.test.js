@@ -28,3 +28,22 @@ test('bill history separates drafts and sent orders and excludes delivery detail
   assert.equal(guestOrders(),null);
   delete globalThis.localStorage;
 });
+
+test('launch cleanup removes placed demo bills only',()=>{
+  const prefix='arp:guest-order:v1:';
+  const storage={
+    getItem(k){return this[k]??null},
+    removeItem(k){delete this[k]},
+    cart:'keep'
+  };
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:storage});
+  try {
+    const cutoff=Date.parse('2026-12-22T06:49:56.824Z');
+    for(const [orderRef,created,placed] of [['ARP-194B4D40',cutoff,true],['ARP-00000002',cutoff-100,false],['ARP-265E19BB',cutoff+1,true],['ARP-00000004',cutoff-5,true]]){
+      storage[prefix+orderRef]=JSON.stringify({orderRef,created,placed,items:[{id:'soap',name:'Soap',price:40,weight:'100g',quantity:1}]});
+    }
+    assert.deepEqual(guestOrders().map(x=>x.orderRef),['ARP-265E19BB','ARP-00000004','ARP-00000002']);
+    assert.equal(storage[prefix+'ARP-194B4D40'],undefined);
+    assert.equal(storage.cart,'keep');
+  } finally {delete globalThis.localStorage;}
+});
