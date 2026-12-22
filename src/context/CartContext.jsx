@@ -60,7 +60,7 @@ function reconcileCart(parsed, PRODUCTS) {
 }
 
 export function CartProvider({ children }) {
-  const {t}=usePreferences();
+  const {t,tamil}=usePreferences();
   const {products: PRODUCTS, ready} = useCatalog();
   // Keep raw lines independent of catalogue loading. A refresh must never write
   // an old tab's cart back over a completed checkout.
@@ -195,7 +195,7 @@ export function CartProvider({ children }) {
       order.token=guestOrders()?.find(r=>r.orderRef===ref)?.token;
     }
     if(!order.token)return false;
-    await request('place_guest_delivery',{p_customer:customer,p_ref:ref,p_token:order.token,p_items:order.items.map(({id,quantity,price})=>({id,quantity,price}))});
+    await request('place_guest_delivery',{p_customer:{...customer,bill_tamil:tamil,bill_date:order.orderDate||new Date(order.created).toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata'})},p_ref:ref,p_token:order.token,p_items:order.items.map(({id,quantity,price})=>({id,quantity,price}))});
     const saved=guestOrders()?.find(r=>r.orderRef===ref);
     if(!saved || saved.token!==order.token)return false;
     if(saved.placed)return true;

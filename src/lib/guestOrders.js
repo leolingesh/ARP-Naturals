@@ -17,7 +17,7 @@ export function saveBill(bill, products) {
       id,name,weight,lineId,price: Number(price),quantity: Number(quantity)
     }));
     localStorage.setItem(key, JSON.stringify({
-      orderRef: bill.orderRef, token: previous?.token || crypto.randomUUID(), created: previous?.created || Date.now(), items, placed: false
+      orderRef: bill.orderRef, orderDate:bill.orderDate, token: previous?.token || crypto.randomUUID(), created: previous?.created || Date.now(), items, placed: false
     }));
     return true;
   } catch { return false; }
