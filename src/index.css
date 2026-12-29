@@ -6572,7 +6572,6 @@ ul, ol {
   flex-direction: column;
   flex: 1;
   width: 100%;
-  height: 100%;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
