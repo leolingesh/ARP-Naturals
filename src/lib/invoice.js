@@ -67,7 +67,7 @@ export function createInvoice({orderRef,orderDate,customer,fullAddress,items,sub
   }
   header();
   if(guest){
-    text('DELIVER TO',17,y,9,true,muted);
+    text(customer.name?'DELIVER TO':'ORDER RECEIPT',17,y,9,true,muted);
     y+=8;
     for(const value of [customer.name,customer.phone,[customer.address,customer.pincode].filter(Boolean).join(' - ')])lines(value,175);
     room(12);y+=3;

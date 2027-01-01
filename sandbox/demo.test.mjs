@@ -124,3 +124,31 @@ test('notification transports receive only event summaries', async () => {
   assert.deepEqual(sent, [events[0].subject, events[0].subject]);
   assert.ok(!sent.join().includes(request.customer.phone));
 });
+
+import { handle } from '../functions/api/payment.js';
+test('payment endpoint rejects production, cross-origin and browser success claims', async () => {
+  const env = {
+    TEST_DB_URL: 'https://db.example.org',
+    TEST_DB_SECRET: 'mock',
+    TEST_MID: 'mock',
+    TEST_MERCHANT_KEY: 'mock',
+    TEST_ORIGIN: 'https://preview.example.org',
+  };
+  const post = (origin) =>
+    new Request(env.TEST_ORIGIN + '/api/payment', {
+      method: 'POST',
+      headers: { origin, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        ref: 'ARP-11111111',
+        token: crypto.randomUUID(),
+        action: 'success',
+      }),
+    });
+  assert.equal(
+    (await handle(post('https://other.example.org'), env)).status,
+    403,
+  );
+  assert.equal((await handle(post(env.TEST_ORIGIN), env)).status, 400);
+  env.TEST_ORIGIN = 'https://arpnaturals.online';
+  assert.equal((await handle(post(env.TEST_ORIGIN), env)).status, 404);
+});

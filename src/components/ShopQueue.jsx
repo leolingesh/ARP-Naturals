@@ -1,6 +1,6 @@
 import DeliveryPanel from './DeliveryPanel';
 import {Search,RefreshCw,PackageOpen,Inbox,Clock3,Truck,Wallet,MessageCircle,SearchX} from 'lucide-react';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef} from 'react';
 import {request,stages} from '../lib/tracking';
 import {usePreferences} from '../context/preferences';
 import {tamilProduct} from '../data/tamil';
@@ -20,6 +20,15 @@ export default function ShopQueue({stage,title}){
  const {t,tamil}=usePreferences();
  const [result,setResult]=useState(null);
  const rows=result?.rows;
+ const audio=useRef(null);
+ const counts=useRef(null);
+ const [sound,setSound]=useState(false);
+ async function toggleSound(){
+  if(sound){setSound(false);await audio.current?.close();audio.current=null;return}
+  try{audio.current=new AudioContext();await audio.current.resume();setSound(true)}
+  catch{setNotice(t('Sound unavailable','ஒலி கிடைக்கவில்லை'))}
+ }
+ useEffect(()=>()=>{audio.current?.close()},[]);
  const [draft,setDraft]=useState('');
  const [syncing,setSyncing]=useState(false);
  const [query,setQuery]=useState('');
@@ -40,6 +49,14 @@ export default function ShopQueue({stage,title}){
      setResult(null);
      setPage(Math.max(0,Math.ceil(data.total/25)-1));
      return;
+    }
+    if(!query){
+     const prev=counts.current,ctx=audio.current;
+     if(ctx&&prev&&(data.new>prev.new||data.paid>prev.paid)){
+      const tone=ctx.createOscillator(),gain=ctx.createGain();
+      gain.gain.value=.05;tone.connect(gain).connect(ctx.destination);tone.start();tone.stop(ctx.currentTime+.22);
+     }
+     counts.current={new:data.new,paid:data.paid};
     }
     setResult(data);setFailed(false);
    }catch{if(active)setFailed(true);}
@@ -77,6 +94,7 @@ export default function ShopQueue({stage,title}){
  ];
  const empty=!!query || page>0;
  return <section className="my-orders shop-queue">
+  <button type="button" className="store-action" onClick={toggleSound} aria-pressed={sound}>{sound?t('Mute order alerts','ஒலியை நிறுத்து'):t('Enable order alerts in this tab','இந்தப் பக்கத்தில் ஒலி அறிவிப்பை இயக்கு')}</button>
   {stage==='queue' && <div className="queue-counts">
    {cards.map(([Icon,title,count])=><div key={title}><span><Icon size={21}/></span><div>{title}<strong>{failed?'—':count??'…'}</strong></div></div>)}
   </div>}

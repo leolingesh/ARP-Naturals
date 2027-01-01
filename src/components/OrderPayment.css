@@ -1,0 +1,32 @@
+.arp-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.arp-pay:empty {
+  display: none;
+}
+.arp-pay a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  color: inherit;
+}
+.arp-pay small,
+.arp-test {
+  flex-basis: 100%;
+}
+.arp-test,
+.arp-estimate {
+  padding: 1rem;
+  border-radius: 14px;
+  background: #e7f1e7;
+  color: #173c2c;
+  border: 1px solid #bdcebf;
+  line-height: 1.6;
+}
+.arp-test button {
+  background: #204b37;
+  color: white;
+}

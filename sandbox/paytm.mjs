@@ -31,7 +31,7 @@ export function staging({ mid, merchantKey, callbackUrl, request = fetch }) {
   function details(order) {
     if (
       order.state !== 'pending' ||
-      !Number.isSafeInteger(order.total) ||
+      !Number.isSafeInteger(Math.round(order.total*100)) ||
       order.total <= 0 ||
       !order.attempt
     )
