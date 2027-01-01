@@ -1,3 +1,5 @@
+import {estimate} from '../lib/courier';
+import '../components/OrderPayment.css';
 import {retryText} from '../lib/tracking';
 import DeliveryForm from '../components/DeliveryForm';
 import {useMemo,useState,useRef,useEffect} from 'react';
@@ -53,6 +55,7 @@ function Preview({products,subtotal}){
     }catch(e){setProblem(retryText(t,e.message));}
     finally{setBusy(false);}
   }
+  const courier=estimate(products);
   const items=useMemo(()=>tamil?products.map(tamilProduct):products,[tamil,products]);
   return <section ref={section} tabIndex={-1} className="guest-bill">
     <Link className="store-action" to="/cart">← {t('Edit bag','பையைத் திருத்து')}</Link>
@@ -76,7 +79,8 @@ function Preview({products,subtotal}){
       </li>)}</ol>
       <div className="bill-line"><span>{t('Total units','மொத்த எண்ணிக்கை')}</span><strong>{items.reduce((n,item)=>n+Number(item.quantity),0)}</strong></div>
       <div className="bill-line bill-sum"><b>{t('Subtotal' ,'பொருட்களின் விலை')}</b><b>₹{subtotal.toFixed(2)}</b></div>
-      <p>{t('Awaiting shop confirmation. Delivery is extra.','கடை உறுதி செய்ய வேண்டும். விநியோகக் கட்டணம் தனி.')}</p>
+      <div className="arp-estimate">{courier==null?t('Shop will quote delivery by packed weight and distance.','எடை மற்றும் தூரத்தின்படி கட்டணத்தை கடை தெரிவிக்கும்.'): <>{t('Estimated delivery','தோராயமான விநியோகக் கட்டணம்')} ₹{courier}<br/><strong>{t('Estimated total','தோராயமான மொத்தம்')} ₹{(Number(subtotal)+courier).toFixed(2)}</strong></>}</div>
+      <p>{t('Final charge depends on packed weight and distance. Wait for shop confirmation.','எடை மற்றும் தூரத்தின்படி கடை இறுதிக் கட்டணத்தை உறுதி செய்யும்.')}</p>
     </article>
     <WhatsAppOrder key={String(tamil)} items={items} bill={bill} customer={customer} subtotal={subtotal}/>
     <div className="delivery-form">

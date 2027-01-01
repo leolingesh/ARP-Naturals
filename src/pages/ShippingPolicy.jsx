@@ -10,7 +10,7 @@ export default function ShippingPolicy() {
     </section>
     <section className="policy-section">
       <h2>{t("Courier charge","விநியோகக் கட்டணம்")}</h2>
-      <p>{t("Delivery is estimated at ₹50–₹60 per kg. The shop confirms the charge based on packed weight and destination.", "விநியோகக் கட்டணம் கிலோவுக்கு சுமார் ₹50–₹60. பார்சல் எடைக்கும் ஊருக்கும் ஏற்ப கடை கட்டணத்தை உறுதி செய்யும்.")}</p>
+      <p>{t("India-wide delivery usually takes 3–4 days depending on distance. Estimated courier fee is ₹50 below 1 kg and ₹60 at exactly 1 kg. The shop confirms the final rate for all parcels, including oils and larger orders, by packed weight and destination.","இந்தியா முழுவதும் தூரத்தைப் பொறுத்து பொதுவாக 3–4 நாட்களில் விநியோகம். 1 கிலோவுக்குக் கீழே ₹50, சரியாக 1 கிலோவுக்கு ₹60 என மதிப்பிடப்படுகிறது. எண்ணெய் மற்றும் பெரிய ஆர்டர்கள் உட்பட அனைத்துக்கும் பொதி எடை மற்றும் தூரத்தின்படி கடை கட்டணத்தை உறுதி செய்யும்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Dispatch and tracking","அனுப்புதல் மற்றும் கண்காணிப்பு")}</h2>

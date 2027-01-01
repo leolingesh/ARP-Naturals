@@ -1,3 +1,4 @@
+import OrderPayment from '../components/OrderPayment';
 import {stages,useProgress,retryText} from '../lib/tracking';
 import {useCart} from '../context/useCart';
 import {useEffect,useState} from 'react';
@@ -66,6 +67,7 @@ export default function MyOrders(){
       })}</ul>
       <footer><strong>{t('Subtotal before delivery','விநியோகக் கட்டணம் தவிர')}</strong><strong>{amount(items.reduce((n,i)=>n+Math.round(i.price*100)*i.quantity,0))}</strong></footer>
       {info?.delivery!=null && <footer><span>{t('Delivery','விநியோகம்')} ₹{info.delivery}</span><strong>{t('Total','மொத்தம்')} {amount(sum+Math.round(info.delivery*100))}</strong></footer>}
+      {placed&&token&&info&&<OrderPayment {...{orderRef,token,info,created}}/>}
       {!placed && <small>{t('Confirming shares your name, phone and address with the shop for delivery and billing.','உறுதி செய்தால் உங்கள் பெயர், கைப்பேசி எண், முகவரி கடைக்கு அனுப்பப்படும்.')}</small>}
       {!placed && editing===orderRef && <DeliveryForm busy={busy} onReview={c=>change(orderRef,false,c)} submitLabel={t('Confirm sent bill','அனுப்பிய பில்லை உறுதி செய்')}/>}
       {!placed && editing!==orderRef && <button disabled={busy} className="btn btn-primary" onClick={()=>change(orderRef)}>{t('I sent this bill on WhatsApp','இந்த பில்லை வாட்ஸ்அப்பில் அனுப்பிவிட்டேன்')}</button>}

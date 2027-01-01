@@ -6,7 +6,7 @@ export default function RefundPolicy() {
   return <StoreGuide title={t("Cancellations & refunds","ரத்தும் பணத்தைத் திரும்பப் பெறுதலும்")}>
     <section className="policy-section">
       <h2>{t("Cancel a new order","புதிய ஆர்டரை ரத்து செய்ய")}</h2>
-      <p>{t("To request cancellation, reply to your order in WhatsApp as soon as possible. Wait for confirmation from the shop.", "ரத்து செய்ய உடனே வாட்ஸ்அப்பில் உங்கள் ஆர்டருக்குப் பதில் அனுப்புங்கள். கடையின் உறுதிப்படுத்தலுக்குக் காத்திருங்கள்.")}</p>
+      <p>{t("To request cancellation, reply to your order in WhatsApp within 48 hours of placing it. The shop aims to process approved refunds within 3 days. Bank credit may take longer. Wait for confirmation from the shop.", "ரத்து செய்ய ஆர்டர் செய்த 48 மணி நேரத்திற்குள் வாட்ஸ்அப்பில் உங்கள் ஆர்டருக்குப் பதில் அனுப்புங்கள். கடையின் உறுதிக்குக் காத்திருங்கள். ஒப்புதல் பெற்ற பிறகு 3 நாட்களுக்குள் தொகையைத் திருப்பி அனுப்புவதே இலக்கு. வங்கியில் வரவு வைக்க கூடுதல் நேரம் ஆகலாம்.")}</p>
     </section>
     <section className="policy-section">
       <h2>{t("Wrong, damaged or missing items","தவறான, சேதமான அல்லது விடுபட்ட பொருட்கள்")}</h2>
